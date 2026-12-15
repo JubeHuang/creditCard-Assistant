@@ -117,6 +117,8 @@ function scopeMatches(scope, ctx, card) {
   if (scope.payment_method_in) {
     if (!effPay || !effPay.some(p => scope.payment_method_in.includes(p))) return false;
   }
+  if (scope.merchant_exact && normMerchant(ctx.merchant || '') !== normMerchant(scope.merchant_exact)) return false;
+  if (scope.merchant_group_not_in && ctx.merchant && scope.merchant_group_not_in.some(g => merchantInGroup(ctx.merchant, card, g))) return false;
   // merchant_group
   if (scope.merchant_group) {
     if (!ctx.merchant) return false;
