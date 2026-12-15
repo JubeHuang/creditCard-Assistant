@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "card_id": "",
+  "period": {
+    "from": "",
+    "until": ""
+  },
+  "checked_on": "",
+  "status": "blocked",
+  "reviewer": "",
+  "sources": [
+    {
+      "id": "",
+      "url": "",
+      "section": "",
+      "status": "blocked",
+      "retrieval": "",
+      "archive": null
+    }
+  ],
+  "images": [],
+  "image_inventory_complete": false,
+  "checklist": {
+    "official_sources": "blocked",
+    "official_text_archive": "blocked",
+    "embedded_images": "blocked",
+    "old_new_diff": "blocked",
+    "merchant_rates_exclusions": "blocked",
+    "official_examples_tests": "blocked",
+    "unknowns_flagged": "blocked",
+    "regression_tests": "blocked",
+    "independent_review": "blocked"
+  },
+  "findings": [],
+  "open_issues": [
+    {
+      "id": "",
+      "section": "",
+      "detail": "",
+      "code": "",
+      "status": "open"
+    }
+  ],
+  "official_examples": [],
+  "regression": {
+    "status": "blocked",
+    "tested_commit": "",
+    "run_url": "",
+    "note": ""
+  }
+}

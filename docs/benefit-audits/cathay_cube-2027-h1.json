@@ -1,0 +1,389 @@
+{
+  "schema_version": 1,
+  "card_id": "cathay_cube",
+  "period": {
+    "from": "2027-01-01",
+    "until": "2027-06-30"
+  },
+  "checked_on": "2026-12-15",
+  "status": "blocked",
+  "reviewer": "未完成人工覆核",
+  "sources": [
+    {
+      "id": "rights",
+      "url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list?cub_prerender=true",
+      "section": "新權益頁籤：台塑家至注意事項；同頁目前權益用作前版對照",
+      "status": "partial",
+      "retrieval": "已取得可見文字；未完整查閱活動子頁及圖片",
+      "archive": null
+    },
+    {
+      "id": "cap",
+      "url": "https://www.cathay-cube.com.tw/cathaybk/personal/about/news/announcement/announcement/2026/1215?cub_prerender=true",
+      "section": "2026/12/15 指定消費回饋上限調整公告",
+      "status": "partial",
+      "retrieval": "搜尋摘要及權益頁確認 3/1 改制；直接開啟公告失敗",
+      "archive": null
+    }
+  ],
+  "images": [
+    {
+      "name": "treepoint.svg",
+      "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/treepoint.svg",
+      "section": "各方案標題",
+      "status": "blocked",
+      "retrieval": "工具無法開啟；未取得檔案或圖像",
+      "classification": "unknown",
+      "evidence": "未完成視覺核對，不判定為裝飾圖"
+    },
+    {
+      "name": "gas.svg",
+      "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/gas.svg",
+      "section": "加油、充電",
+      "status": "blocked",
+      "retrieval": "工具無法開啟；未取得檔案或圖像",
+      "classification": "unknown",
+      "evidence": "未完成視覺核對，不判定為裝飾圖"
+    },
+    {
+      "name": "supermarket.svg",
+      "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/supermarket.svg",
+      "section": "健康生活、量販超市",
+      "status": "blocked",
+      "retrieval": "工具無法開啟；未取得檔案或圖像",
+      "classification": "unknown",
+      "evidence": "未完成視覺核對，不判定為裝飾圖"
+    },
+    {
+      "name": "convenient.svg",
+      "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/convenient.svg",
+      "section": "超商",
+      "status": "blocked",
+      "retrieval": "工具無法開啟；未取得檔案或圖像",
+      "classification": "unknown",
+      "evidence": "未完成視覺核對，不判定為裝飾圖"
+    },
+    {
+      "name": "cart-cube.svg",
+      "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/cart-cube.svg",
+      "section": "國內全支付、百貨",
+      "status": "blocked",
+      "retrieval": "工具無法開啟；未取得檔案或圖像",
+      "classification": "unknown",
+      "evidence": "未完成視覺核對，不判定為裝飾圖"
+    },
+    {
+      "name": "insurance.svg",
+      "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/insurance.svg",
+      "section": "AI工具",
+      "status": "blocked",
+      "retrieval": "工具無法開啟；未取得檔案或圖像",
+      "classification": "unknown",
+      "evidence": "未完成視覺核對，不判定為裝飾圖"
+    },
+    {
+      "name": "video.svg",
+      "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/video.svg",
+      "section": "串流",
+      "status": "blocked",
+      "retrieval": "工具無法開啟；未取得檔案或圖像",
+      "classification": "unknown",
+      "evidence": "未完成視覺核對，不判定為裝飾圖"
+    },
+    {
+      "name": "shop.svg",
+      "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/shop.svg",
+      "section": "網購",
+      "status": "blocked",
+      "retrieval": "工具無法開啟；未取得檔案或圖像",
+      "classification": "unknown",
+      "evidence": "未完成視覺核對，不判定為裝飾圖"
+    },
+    {
+      "name": "phone-cart.svg",
+      "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/phone-cart.svg",
+      "section": "國際電商",
+      "status": "blocked",
+      "retrieval": "工具無法開啟；未取得檔案或圖像",
+      "classification": "unknown",
+      "evidence": "未完成視覺核對，不判定為裝飾圖"
+    },
+    {
+      "name": "food.svg",
+      "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/food.svg",
+      "section": "餐飲活動",
+      "status": "blocked",
+      "retrieval": "工具無法開啟；未取得檔案或圖像",
+      "classification": "unknown",
+      "evidence": "未完成視覺核對，不判定為裝飾圖"
+    },
+    {
+      "name": "delivery.svg",
+      "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/delivery.svg",
+      "section": "外送",
+      "status": "blocked",
+      "retrieval": "工具無法開啟；未取得檔案或圖像",
+      "classification": "unknown",
+      "evidence": "未完成視覺核對，不判定為裝飾圖"
+    },
+    {
+      "name": "tableware.svg",
+      "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/tableware.svg",
+      "section": "餐飲",
+      "status": "blocked",
+      "retrieval": "擷取結果空白，未取得可視內容",
+      "classification": "unknown",
+      "evidence": "未完成視覺核對，不判定為裝飾圖"
+    },
+    {
+      "name": "drugstore.svg",
+      "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/drugstore.svg",
+      "section": "藥妝",
+      "status": "blocked",
+      "retrieval": "工具無法開啟；未取得檔案或圖像",
+      "classification": "unknown",
+      "evidence": "未完成視覺核對，不判定為裝飾圖"
+    },
+    {
+      "name": "oversea-airplane.svg",
+      "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/oversea-airplane.svg",
+      "section": "海外消費、航空",
+      "status": "blocked",
+      "retrieval": "工具無法開啟；未取得檔案或圖像",
+      "classification": "unknown",
+      "evidence": "未完成視覺核對，不判定為裝飾圖"
+    },
+    {
+      "name": "balloon.svg",
+      "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/balloon.svg",
+      "section": "遊樂園",
+      "status": "blocked",
+      "retrieval": "工具無法開啟；未取得檔案或圖像",
+      "classification": "unknown",
+      "evidence": "未完成視覺核對，不判定為裝飾圖"
+    },
+    {
+      "name": "car-key.svg",
+      "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/car-key.svg",
+      "section": "交通、停車",
+      "status": "blocked",
+      "retrieval": "工具無法開啟；未取得檔案或圖像",
+      "classification": "unknown",
+      "evidence": "未完成視覺核對，不判定為裝飾圖"
+    },
+    {
+      "name": "luggage.svg",
+      "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/luggage.svg",
+      "section": "住宿",
+      "status": "blocked",
+      "retrieval": "工具無法開啟；未取得檔案或圖像",
+      "classification": "unknown",
+      "evidence": "未完成視覺核對，不判定為裝飾圖"
+    },
+    {
+      "name": "travel.svg",
+      "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/travel.svg",
+      "section": "訂房平台",
+      "status": "blocked",
+      "retrieval": "工具無法開啟；未取得檔案或圖像",
+      "classification": "unknown",
+      "evidence": "未完成視覺核對，不判定為裝飾圖"
+    },
+    {
+      "name": "map.svg",
+      "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/map.svg",
+      "section": "旅行社",
+      "status": "blocked",
+      "retrieval": "工具無法開啟；未取得檔案或圖像",
+      "classification": "unknown",
+      "evidence": "未完成視覺核對，不判定為裝飾圖"
+    }
+  ],
+  "image_inventory_complete": false,
+  "checklist": {
+    "official_sources": "partial",
+    "official_text_archive": "blocked",
+    "embedded_images": "blocked",
+    "old_new_diff": "partial",
+    "merchant_rates_exclusions": "partial",
+    "official_examples_tests": "partial",
+    "unknowns_flagged": "complete",
+    "regression_tests": "complete",
+    "independent_review": "blocked"
+  },
+  "findings": [
+    {
+      "id": "F01",
+      "source": "rights",
+      "section": "玩數位（新權益）",
+      "summary": "2027 上半年 AI 與串流延續，淘寶、天貓不在新名單；商品與地區有限制。",
+      "code": "cardBenefitOverrides.js: play_digital",
+      "test": "CUBE merchant changes, channel restrictions and non-stacking plans",
+      "status": "partial"
+    },
+    {
+      "id": "F02",
+      "source": "rights",
+      "section": "樂饗購",
+      "summary": "餐飲與指定百貨；有分店、簽單商家及品項限制。",
+      "code": "cardBenefitOverrides.js: le_savor",
+      "test": "CUBE merchant changes, channel restrictions and non-stacking plans",
+      "status": "partial"
+    },
+    {
+      "id": "F03",
+      "source": "rights",
+      "section": "趣旅行",
+      "summary": "新訂房名單不含 Booking.com、Airbnb；航空、住宿及交通有交易資格。",
+      "code": "cardBenefitOverrides.js: fun_travel",
+      "test": "CUBE merchant changes, channel restrictions and non-stacking plans",
+      "status": "partial"
+    },
+    {
+      "id": "F04",
+      "source": "rights",
+      "section": "集精選",
+      "summary": "2%；指定充電、停車、超市、加油及全家。",
+      "code": "cardBenefitOverrides.js: selected",
+      "test": "CUBE merchant changes, channel restrictions and non-stacking plans",
+      "status": "partial"
+    },
+    {
+      "id": "F05",
+      "source": "rights",
+      "section": "台塑家",
+      "summary": "2%；指定超商、加油與健康通路，支付及商品有限制。",
+      "code": "cardBenefitOverrides.js: cube_formosa",
+      "test": "CUBE merchant changes, channel restrictions and non-stacking plans",
+      "status": "partial"
+    },
+    {
+      "id": "F06",
+      "source": "rights",
+      "section": "全支付",
+      "summary": "2%；全聯兩種指定錢包、大全聯限全支付；排除部分商品及交易。",
+      "code": "cardBenefitOverrides.js: cube_allpay",
+      "test": "CUBE 全支付 / PX Pay distinct from 全盈+Pay",
+      "status": "partial"
+    },
+    {
+      "id": "F07",
+      "source": "rights",
+      "section": "固定回饋",
+      "summary": "一般合格非保費 1.2%，海外實體 2.5%。",
+      "code": "cardBenefitOverrides.js: fixed",
+      "test": "CUBE foreign offline and fixed plan are distinct",
+      "status": "partial"
+    },
+    {
+      "id": "F08",
+      "source": "cap",
+      "section": "上限公告摘要",
+      "summary": "3/1 起按消費當日信用額度加 20 萬；原為加 50 萬。",
+      "code": "app.js: calcRewardForCard",
+      "test": "CUBE March 1 cap, partial overflow, excluded base",
+      "status": "partial"
+    }
+  ],
+  "open_issues": [
+    {
+      "id": "digital-items",
+      "section": "玩數位",
+      "detail": "PChome 儲值/電子票券、小樹購電子票券及酷澎台灣限制尚未完整實作",
+      "code": "cardBenefitOverrides.js: play_digital",
+      "status": "open"
+    },
+    {
+      "id": "digital-alias",
+      "section": "玩數位",
+      "detail": "官網新版列 HBO Max；Max 別名仍待確認，不應視為另一獨立通路",
+      "code": "cardBenefitOverrides.js: play_digital",
+      "status": "open"
+    },
+    {
+      "id": "department",
+      "section": "樂饗購",
+      "detail": "指定分店、百貨店中櫃、簽單特店與餐券限制未完整實作",
+      "code": "cardBenefitOverrides.js: le_savor",
+      "status": "open"
+    },
+    {
+      "id": "travel-items",
+      "section": "趣旅行",
+      "detail": "航空公司限合格機票、飯店直訂及套票排除、短程叫車及旅行社直營限制未完整實作",
+      "code": "cardBenefitOverrides.js: fun_travel",
+      "status": "open"
+    },
+    {
+      "id": "selected-items",
+      "section": "集精選",
+      "detail": "車麻吉限停車、uTagGo 排除月租；充電第三方金流資格待補",
+      "code": "cardBenefitOverrides.js: selected",
+      "status": "open"
+    },
+    {
+      "id": "formosa-items",
+      "section": "台塑家",
+      "detail": "加油支付方式、本島限制、儲值/掃碼及健康生活門市限制未完整實作",
+      "code": "cardBenefitOverrides.js: cube_formosa",
+      "status": "open"
+    },
+    {
+      "id": "allpay-items",
+      "section": "全支付",
+      "detail": "指定商品及繳費、儲值、跨境等排除未完整實作；不得將全盈+Pay當全支付",
+      "code": "cardBenefitOverrides.js: cube_allpay",
+      "status": "open"
+    },
+    {
+      "id": "general",
+      "section": "共同條款",
+      "detail": "一般消費排除、實際扣款日、支付限制、分期、外幣及方案切換條件尚未逐項驗證",
+      "code": "app.js: calcRewardForCard",
+      "status": "open"
+    },
+    {
+      "id": "cap",
+      "section": "上限",
+      "detail": "公告全文無法直接開啟，僅搜尋摘要與權益頁；消費日額度、跨月退款、前兩月月底計算差異待完整查核",
+      "code": "app.js: calcRewardForCard",
+      "status": "open"
+    },
+    {
+      "id": "image",
+      "section": "全部",
+      "detail": "19 個 SVG 均未取得可視內容，未確認其他圖片、CSS 背景、延遲載入及活動子頁",
+      "code": "docs/benefit-audits/cathay_cube-2027-h1.json",
+      "status": "open"
+    },
+    {
+      "id": "archive",
+      "section": "全部",
+      "detail": "僅有可追溯文字摘要及網址，尚無完整官方頁面存檔或截圖",
+      "code": "docs/benefit-audits/cathay_cube-2027-h1.json",
+      "status": "open"
+    },
+    {
+      "id": "official-tests",
+      "section": "上限",
+      "detail": "公告摘要數字可作為測試依據，但缺完整前置條件與正式對照測試，不能宣稱官方範例已驗證",
+      "code": "tests/preferences.test.cjs",
+      "status": "open"
+    }
+  ],
+  "official_examples": [
+    {
+      "source": "cap",
+      "section": "公告範例（二）搜尋摘要",
+      "summary": "兩筆各30萬，第一筆9,000點、第二筆3,600點，合計12,600點；退款範例扣7,500點。",
+      "status": "partial",
+      "test": "尚無完整來源及前置條件，未聲稱已通過官方範例測試"
+    }
+  ],
+  "regression": {
+    "status": "complete",
+    "tested_commit": "e63cde2c2425d515885c23a378368fe350dda26d",
+    "run_url": "https://github.com/JubeHuang/creditCard-Assistant/actions/runs/49550726366",
+    "note": "12 組既有與新增計算測試通過；僅表示實作符合已寫入規則，不證明資料完整。"
+  }
+}

@@ -12,7 +12,21 @@
     ],
     "source_priority": "official_bank_only",
     "review_embedded_images": true,
-    "review_rule": "更新權益時必須同時檢查官方頁面的可見文字、權益圖卡與圖片內文字；不得只依 HTML 可擷取文字判斷。"
+    "review_rule": "更新權益時必須同時檢查官方頁面的可見文字、權益圖卡與圖片內文字；不得只依 HTML 可擷取文字判斷。",
+    "audit": {
+      "required": true,
+      "policy_path": "docs/benefit-audit-policy.md",
+      "record_directory": "docs/benefit-audits",
+      "template_path": "docs/benefit-audit-template.json",
+      "validator": "scripts/validate-benefit-audit.cjs",
+      "require_complete_before_release": true,
+      "require_source_archive": true,
+      "require_image_inventory": true,
+      "require_rule_traceability": true,
+      "require_official_example_tests": true,
+      "require_independent_review": true,
+      "unverified_action": "不得標示已完成，不得合併部署；保留待查核與實作缺漏清單。"
+    }
   },
   "cards": [
     {
