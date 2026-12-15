@@ -508,6 +508,13 @@ function toggleCardList() {
 
 function updatePaymentAvailability() {
   const country = document.getElementById('country').value;
+  const koreaQualification = document.getElementById('kumamon-korea-qualification');
+  const koreaCheckbox = document.getElementById('kumamon-korea-qualified');
+  const isKorea = country === 'KR';
+  koreaQualification.hidden = !isKorea;
+  koreaQualification.style.display = isKorea ? '' : 'none';
+  koreaCheckbox.disabled = !isKorea;
+  if (!isKorea) koreaCheckbox.checked = false;
   document.querySelectorAll('#payment-group .toggle').forEach(button => {
     const available = isPaymentAvailableInCountry(button.dataset.val, country);
     button.hidden = !available;
@@ -588,7 +595,7 @@ function calculate() {
     }
   }
 
-  const ctx = { amount, currency, country, channel, merchant, kumamonKoreaQualified: document.getElementById('kumamon-korea-qualified')?.checked === true, payments: specifiedPayments.length > 0 ? specifiedPayments : null };
+  const ctx = { amount, currency, country, channel, merchant, kumamonKoreaQualified: country === 'KR' && document.getElementById('kumamon-korea-qualified')?.checked === true, payments: specifiedPayments.length > 0 ? specifiedPayments : null };
   const amountTWD = currency === 'TWD' ? amount : amount * fxRate;
 
   // Calculate all cards
