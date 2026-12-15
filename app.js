@@ -49,7 +49,7 @@ const ALL_MERCHANTS = (() => {
 
 // Keep the buttons and automatic recommendations on the same country policy.
 const PAYMENTS_BY_COUNTRY = {
-  TW: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay', 'fullpay'],
+  TW: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay', 'fullpay', 'jkopay'],
   JP: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay_plus', 'paypay'],
   KR: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay_plus'],
 };
@@ -58,6 +58,9 @@ function isPaymentAvailableInCountry(pm, country) {
 }
 
 function isPaymentAllowed(pm, merchant, card) {
+  if (pm === 'jkopay') {
+    return card.card_id === 'esun_kumamon_jpy' && !/^(7-?11|7-eleven|全家|萊爾富|ok超商)$/.test(normMerchant(merchant || '')) && !/繳稅|稅費|非一般消費|繳費/.test(merchant || '');
+  }
   if (!merchant) return true;
   const restrictions = card.merchant_payment_restrictions || {};
   const nm = normMerchant(merchant);
@@ -79,6 +82,8 @@ function merchantInGroup(merchant, card, groupKey) {
 }
 
 function scopeMatches(scope, ctx, card) {
+  if (scope.currency && ctx.currency !== scope.currency) return false;
+  if (scope.kumamon_korea_qualified && !ctx.kumamonKoreaQualified) return false;
   // country
   if (scope.country && scope.country !== 'ANY') {
     if (ctx.country !== scope.country) return false;
@@ -103,6 +108,7 @@ function scopeMatches(scope, ctx, card) {
   }
   // Use _allowedPayments (filtered by merchant restrictions) if available
   const effPay = ctx._allowedPayments !== undefined ? ctx._allowedPayments : ctx.payments;
+  if (scope.payment_method_not_in && effPay?.some(p => scope.payment_method_not_in.includes(p))) return false;
   // payment_method (single — exact match required)
   if (scope.payment_method) {
     if (!effPay || !effPay.includes(scope.payment_method)) return false;
@@ -160,12 +166,17 @@ function getSpendingLimitNotes(ruleDetails) {
   return notes;
 }
 
+function taipeiBenefitDate() {
+  return new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
 function calcRewardForCard(card, ctx, fxRate) {
   // Pre-filter payments by merchant restrictions
+  const benefitDate = ctx.benefitDate || taipeiBenefitDate();
   const _allowedPayments = ctx.payments
-    ? ctx.payments.filter(pm => isPaymentAvailableInCountry(pm, ctx.country) && isPaymentAllowed(pm, ctx.merchant, card))
+    ? ctx.payments.filter(pm => isPaymentAvailableInCountry(pm, ctx.country) && isPaymentAllowed(pm, ctx.merchant, card) && (pm !== 'jkopay' || (benefitDate >= '2027-01-01' && benefitDate <= '2027-03-31')))
     : null;
-  if (ctx.payments && ctx.merchant && _allowedPayments.length === 0) {
+  if (ctx.payments && (ctx.merchant || ctx.payments.includes('jkopay')) && _allowedPayments.length === 0) {
     return {
       card,
       amountTWD: ctx.currency === 'TWD' ? ctx.amount : ctx.amount * fxRate,
@@ -192,7 +203,9 @@ function calcRewardForCard(card, ctx, fxRate) {
 
   // ctx.payments is an array of selected payment methods
   // Filter applicable rules
-  const applicableRules = card.reward_rules.filter(r => scopeMatches(r.scope || {}, effectiveCtx, card));
+  // Enforce dated rules for the two updated cards without changing other cards' legacy behavior.
+  const datedCard = ['esun_kumamon_jpy', 'taishin_richart'].includes(card.card_id);
+  const applicableRules = card.reward_rules.filter(r => (!datedCard || ((!r.valid_from || r.valid_from <= benefitDate) && (!r.valid_until || r.valid_until >= benefitDate))) && scopeMatches(r.scope || {}, effectiveCtx, card));
 
   // Exclusive group handling: among same exclusive_group, keep max rate
   const exclusiveGroups = {};
@@ -262,6 +275,9 @@ function calcRewardForCard(card, ctx, fxRate) {
   };
 
   const notes = getSpendingLimitNotes(ruleDetails);
+  if (card.card_id === 'esun_kumamon_jpy' && ctx.country === 'KR' && benefitDate >= '2027-01-01' && benefitDate <= '2027-03-31' && !ctx.kumamonKoreaQualified) {
+    notes.push({ type: 'info', text: '韓國實體2.5%須另登錄且累積滿NT$6,666；未確認達標不列入試算。' });
+  }
   for (const label of new Set(finalRules.map(r => r.display_name).filter(Boolean))) {
     notes.push({ type: 'info', text: label });
   }
@@ -370,6 +386,7 @@ const PAY_NAMES = {
   taishin_pay_plus: '台新Pay+',
   fullpay: '全盈+Pay',
   paypay: 'PayPay',
+  jkopay: '街口支付',
 };
 
 function getPaymentActionText(result, paymentMethod) {
@@ -569,7 +586,7 @@ function calculate() {
     }
   }
 
-  const ctx = { amount, currency, country, channel, merchant, payments: specifiedPayments.length > 0 ? specifiedPayments : null };
+  const ctx = { amount, currency, country, channel, merchant, kumamonKoreaQualified: document.getElementById('kumamon-korea-qualified')?.checked === true, payments: specifiedPayments.length > 0 ? specifiedPayments : null };
   const amountTWD = currency === 'TWD' ? amount : amount * fxRate;
 
   // Calculate all cards
