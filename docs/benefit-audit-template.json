@@ -18,7 +18,18 @@
       "archive": null
     }
   ],
-  "images": [],
+  "images": [
+    {
+      "name": "",
+      "url": "",
+      "section": "",
+      "status": "blocked",
+      "retrieval": "",
+      "classification": "unknown",
+      "evidence": "",
+      "review_notes": ""
+    }
+  ],
   "image_inventory_complete": false,
   "checklist": {
     "official_sources": "blocked",
@@ -31,21 +42,43 @@
     "regression_tests": "blocked",
     "independent_review": "blocked"
   },
-  "findings": [],
+  "findings": [
+    {
+      "id": "",
+      "source": "",
+      "section": "",
+      "summary": "",
+      "code": "",
+      "test": "",
+      "status": "blocked"
+    }
+  ],
   "open_issues": [
     {
       "id": "",
       "section": "",
       "detail": "",
       "code": "",
-      "status": "open"
+      "status": "open",
+      "resolution": ""
     }
   ],
-  "official_examples": [],
+  "official_examples": [
+    {
+      "source": "",
+      "section": "",
+      "summary": "",
+      "status": "blocked",
+      "test": "",
+      "reason": ""
+    }
+  ],
   "regression": {
     "status": "blocked",
     "tested_commit": "",
     "run_url": "",
     "note": ""
-  }
+  },
+  "reviewed_on": "",
+  "no_images_reason": ""
 }
