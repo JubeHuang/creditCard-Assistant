@@ -1,0 +1,45 @@
+// Run from repository root: node tests/benefits-2027.cjs
+const fs = require("node:fs");
+const assert = require("node:assert/strict");
+const sources = ["cards.js","cardBenefitOverrides.js","userProfile.js"].map(p=>fs.readFileSync(p,"utf8")).join("\n");
+const app = fs.readFileSync("app.js","utf8").split("// UI helpers")[0];
+const { CARDS, calcRewardForCard } = new Function(sources+"\n"+app+"\nreturn { CARDS, calcRewardForCard };")();
+
+const tests = [
+  ["2026 Japan cap", "esun_kumamon_jpy","2026-12-31",{},600],
+  ["2027 Japan cap", "esun_kumamon_jpy","2027-01-01",{},500],
+  ["Japan new merchant","esun_kumamon_jpy","2027-01-01",{merchant:"PARCO"},500],
+  ["Japan quarter end","esun_kumamon_jpy","2027-03-31",{},500],
+  ["Japan Q2 base","esun_kumamon_jpy","2027-04-01",{},100],
+  ["Japan after Q2","esun_kumamon_jpy","2027-07-01",{},0],
+  ["2026 PayPay","esun_kumamon_jpy","2026-12-31",{payments:["paypay"]},100],
+  ["2027 PayPay","esun_kumamon_jpy","2027-01-01",{payments:["paypay"]},400],
+  ["PayPay after Q1","esun_kumamon_jpy","2027-04-01",{payments:["paypay"]},0],
+  ["Korea qualified","esun_kumamon_jpy","2027-01-01",{country:"KR",currency:"KRW",merchant:"Olive Young",kumamonKoreaQualified:true},500],
+  ["Korea not qualified","esun_kumamon_jpy","2027-01-01",{country:"KR",currency:"KRW",merchant:"Olive Young"},250],
+  ["Korea currency mismatch","esun_kumamon_jpy","2027-01-01",{country:"KR",currency:"TWD",merchant:"Olive Young",kumamonKoreaQualified:true},250],
+  ["NOL online only","esun_kumamon_jpy","2027-01-01",{country:"KR",currency:"KRW",merchant:"NOL World",channel:"online",kumamonKoreaQualified:true},250],
+  ["NOL offline no bonus","esun_kumamon_jpy","2027-01-01",{country:"KR",currency:"KRW",merchant:"NOL World",kumamonKoreaQualified:true},0],
+  ["JKOPay","esun_kumamon_jpy","2027-01-01",{country:"TW",merchant:"餐廳",payments:["jkopay"]},450],
+  ["JKOPay convenience excluded","esun_kumamon_jpy","2027-01-01",{country:"TW",merchant:"全家",payments:["jkopay"]},0],
+  ["JKOPay before Q1","esun_kumamon_jpy","2026-12-31",{country:"TW",merchant:"餐廳",payments:["jkopay"]},0],
+  ["Richart LINE Pay","taishin_richart","2027-01-01",{country:"TW",merchant:"餐廳",payments:["line_pay"]},230],
+  ["Richart Chill 2026","taishin_richart","2026-12-31",{country:"TW",merchant:"海底撈"},1000],
+  ["Richart Chill expired","taishin_richart","2027-01-01",{country:"TW",merchant:"海底撈"},30],
+  ["Richart Pay+","taishin_richart","2027-12-31",{country:"KR",merchant:"GS25",payments:["taishin_pay_plus"]},380],
+  ["Richart qualified insurance","taishin_richart","2027-01-01",{country:"TW",merchant:"合格一次付清保費"},130],
+  ["Richart unspecified insurance","taishin_richart","2027-01-01",{country:"TW",merchant:"保費"},30]
+];
+function runTests(CARDS, calcRewardForCard) {
+  return tests.map(([name,id,benefitDate,ctx,expected]) => {
+    const card=CARDS.find(c=>c.card_id===id);
+    const result=calcRewardForCard(card,{amount:10000,currency:"TWD",country:"JP",channel:"offline",merchant:"BicCamera",payments:["physical_card"],benefitDate,...ctx},1);
+    return {name,expected,actual:result.netRewardTWD,pass:Math.abs(result.netRewardTWD-expected)<0.0001};
+  });
+}
+
+for (const { name, expected, actual, pass } of runTests(CARDS,calcRewardForCard)) {
+  assert.ok(pass, name+": expected "+expected+", got "+actual);
+  console.log("PASS "+name);
+}
+console.log(tests.length+" benefit tests passed");
