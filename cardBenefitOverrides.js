@@ -394,7 +394,8 @@
     k.promo_until = "2027-06-30";
     k.merchant_groups.kumamon_japan_specified_2027 = [...k.merchant_groups.kumamon_japan_specified,
       "PARCO", "atre", "LUMINE", "吉卜力公園", "Onitsuka Tiger", "鬼塚虎", "Pokémon Center", "Pokemon Center", "寶可夢中心", "LAWSON Ticket"];
-    k.merchant_groups.kumamon_korea_specified_2027 = ["T-money", "Olive Young", "現代百貨", "樂天百貨", "樂天超市", "新世界免稅店", "NOL World"];
+    k.merchant_groups.kumamon_korea_specified_2027 = ["T-money", "Olive Young", "現代百貨", "樂天百貨", "樂天超市", "新世界免稅店"];
+    k.merchant_groups.kumamon_korea_ticket_2027 = ["NOL World"];
     k.reward_rules = k.reward_rules.map(r => {
       if (r.rule_id === "kumamon_japan_2_5pct") return { ...r, scope: { ...r.scope, payment_method_not_in: ["paypay"] }, valid_until: "2027-06-30" };
       if (r.rule_id === "kumamon_domestic_0_5pct") return { ...r, valid_until: "2027-06-30" };
@@ -409,9 +410,10 @@
     k.reward_rules.push(
       bonus("kumamon_jp_specified_2027", { country: "JP", merchant_group: "kumamon_japan_specified_2027", payment_method_not_in: ["paypay"] }, "日本指定商店 +6%（每期台日韓共用400元；需登錄）"),
       bonus("kumamon_kr_specified_2027", { country: "KR", merchant_group: "kumamon_korea_specified_2027", payment_method_in: ["physical_card", "apple_pay"] }, "韓國指定商店 +6%（每期共用400元；需登錄）"),
+      bonus("kumamon_nol_2027", { country: "KR", channel: ["online"], merchant_group: "kumamon_korea_ticket_2027", payment_method: "physical_card" }, "NOL World官方線上購票6%（每期共用400元；需登錄）"),
       bonus("kumamon_jkopay_2027", { country: "TW", payment_method: "jkopay" }, "街口支付一般消費 +6%（每期共用400元；需登錄；超商及非一般消費排除）"),
       bonus("kumamon_paypay_2027", { country: "JP", payment_method: "paypay" }, "日本PayPay 6%（每期共用400元；需登錄；新台幣扣款，不疊加一般消費）", { stackable: false, priority: 10 }),
-      { rule_id: "kumamon_kr_offline_2027", scope: { country: "KR", currency: "KRW", channel: ["offline"], kumamon_korea_qualified: true, payment_method_in: ["physical_card", "apple_pay"] },
+      { rule_id: "kumamon_kr_offline_2027", scope: { country: "KR", currency: "KRW", channel: ["offline"], kumamon_korea_qualified: true, merchant_group_not_in: ["kumamon_korea_ticket_2027"], payment_method_in: ["physical_card", "apple_pay"] },
         rate: 0.025, cap: null, stackable: true, priority: 1, ...q1,
         description: "韓國韓元實體消費2.5%（需另登錄且活動累積滿NT$6,666；2027年5月起回饋）" }
     );
@@ -422,7 +424,7 @@
     r.reward_rules = r.reward_rules.map(x => ({ ...x, valid_until: x.valid_until || "2027-12-31" }));
     r.merchant_groups.richart_eligible_insurance = ["合格一次付清保費"];
     r.reward_rules.push({
-      rule_id: "richart_insurance_2027", scope: { country: "TW", merchant_group: "richart_eligible_insurance", payment_method: "physical_card" },
+      rule_id: "richart_insurance_2027", scope: { country: "TW", merchant_exact: "合格一次付清保費", payment_method: "physical_card" },
       rate: 0.01, cap: null, stackable: true, priority: 2, exclusive_group: "richart_plan_bonus",
       valid_from: "2027-01-01", valid_until: "2027-12-31",
       description: "合格國內一次付清保費加碼1%（含一般0.3%共1.3%；不含躉繳、投資型、彈性繳及0利率分期）"
