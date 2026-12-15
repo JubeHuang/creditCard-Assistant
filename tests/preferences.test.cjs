@@ -71,7 +71,7 @@ test('page initializes and calculates without a holiday input', () => {
 
 test('country changes show exactly the requested payments and clear hidden selections', () => {
   const expected = {
-    TW: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay', 'fullpay'],
+    TW: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay', 'fullpay', 'allpay', 'pxpay'],
     JP: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay_plus', 'paypay'],
     KR: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay_plus'],
   };
@@ -154,4 +154,61 @@ test('Korean Pay+ merchants are searchable and use the existing country/payment 
     assert.equal(result.notes.some(n => n.text.includes('韓國台新Pay+合作店家')), eligible);
     if (eligible) { assert.equal(result.netRewardTWD, 38); assert.equal(result.fxFee, 0); }
   }
+});
+
+function cubeQuote(merchant, transactionDate, overrides={}) {
+  const ctx={amount:1000,currency:'TWD',country:'TW',channel:'online',merchant,payments:['physical_card'],transactionDate,...overrides};
+  return run("calcRewardForCard(CARDS.find(c=>c.card_id==='cathay_cube'),"+JSON.stringify(ctx)+",1)");
+}
+test('CUBE date boundaries use Taipei midnight, retain 2026, expire 2027 H1',()=>{
+  assert.equal(cubeQuote('淘寶','2026-12-31').netRewardTWD,30);
+  assert.equal(cubeQuote('淘寶','2027-01-01').netRewardTWD,3);
+  assert.equal(cubeQuote('Booking.com','2026-12-31T15:59:59Z').netRewardTWD,30);
+  assert.equal(cubeQuote('Booking.com','2026-12-31T16:00:00Z').netRewardTWD,3);
+  assert.equal(cubeQuote('ChatGPT','2027-06-30').netRewardTWD,30);
+  assert.equal(cubeQuote('ChatGPT','2027-07-01').netRewardTWD,0);
+  assert.match(run("JSON.stringify(CARDS.find(c=>c.card_id==='cathay_cube'))"),/淘寶/);
+  assert.equal(run("getAllMerchants('2027-01-01')['淘寶']?.includes('CUBE 卡')||false"),false);
+  assert.equal(run("getAllMerchants('2027-01-01')['東橫INN'].includes('CUBE 卡')"),true);
+});
+test('CUBE merchant changes, channel restrictions and non-stacking plans',()=>{
+  for(const m of ['淘寶','天貓','Booking.com','Airbnb','Hotels.com','Expedia','IKEA 宜家家居','TAIL','臺鐵','iRent','和運租車','拓元售票']) assert.equal(cubeQuote(m,'2027-01-01').netRewardTWD,3,m);
+  for(const m of ['ChatGPT','Claude','HBO Max','Agoda','Trip.com','東橫INN','台灣高鐵']) assert.equal(cubeQuote(m,'2027-01-01').netRewardTWD,30,m);
+  assert.ok(cubeQuote('Uber Eats','2027-01-01').notes.some(n=>n.text.includes('樂饗購')));
+  const family=cubeQuote('全家','2027-01-01',{channel:'offline'});
+  assert.equal(family.netRewardTWD,20);assert.equal(family.ruleDetails.length,1);
+  assert.equal(cubeQuote('7-11','2027-01-01',{channel:'offline'}).netRewardTWD,20);
+  assert.equal(cubeQuote('7-11','2027-01-01',{channel:'offline',payments:['line_pay']}).netRewardTWD,0);
+  assert.equal(cubeQuote('7-11','2027-01-01').netRewardTWD,0);
+  assert.equal(cubeQuote('LOPIA','2027-01-01',{channel:'offline'}).netRewardTWD,20);
+  assert.equal(cubeQuote('Netflix','2027-01-01',{payments:['line_pay']}).netRewardTWD,3);
+  assert.equal(cubeQuote('Netflix','2027-01-01',{installment:true}).netRewardTWD,3);
+  assert.equal(cubeQuote('SUICA','2027-01-01',{payments:['apple_pay']}).netRewardTWD,30);
+});
+test('CUBE 全支付 / PX Pay distinct from 全盈+Pay',()=>{
+  for(const payment of ['allpay','pxpay']){
+    const result=cubeQuote('全聯','2027-01-01',{channel:'offline',payments:[payment]});
+    assert.equal(result.netRewardTWD,20);assert.ok(result.notes.some(n=>n.text.includes('全支付')));
+  }
+  assert.equal(cubeQuote('大全聯','2027-01-01',{channel:'offline',payments:['pxpay']}).netRewardTWD,0);
+  assert.equal(cubeQuote('大全聯','2027-01-01',{channel:'offline',payments:['allpay']}).netRewardTWD,20);
+  for(const payment of ['fullpay','physical_card','line_pay']) assert.equal(cubeQuote('全聯','2027-01-01',{channel:'offline',payments:[payment]}).netRewardTWD,0);
+  assert.equal(run("calcWithBestPayment(CARDS.find(c=>c.card_id==='cathay_cube'),{amount:1000,currency:'TWD',country:'TW',channel:'offline',merchant:'全聯',payments:null,transactionDate:'2027-01-01'},1).suggestedPayment"),'allpay');
+});
+test('CUBE March 1 cap, partial overflow, excluded base',()=>{
+  const known={cubeCreditLimitTWD:100000,cubeMonthlySpecifiedSpendTWD:299500};
+  assert.equal(cubeQuote('ChatGPT','2027-02-28',known).netRewardTWD,30);
+  assert.equal(cubeQuote('ChatGPT','2027-03-01',known).netRewardTWD,17);
+  assert.equal(cubeQuote('ChatGPT','2027-03-01',{...known,cubeMonthlySpecifiedSpendTWD:300000}).netRewardTWD,3);
+  assert.equal(cubeQuote('7-11','2027-03-01',{...known,channel:'offline'}).netRewardTWD,10);
+  assert.ok(cubeQuote('ChatGPT','2027-03-01').notes.some(n=>n.text.includes('未填永久信用額度')));
+  assert.ok(cubeQuote('ChatGPT','2027-02-28').notes.some(n=>n.text.includes('500,000')));
+  assert.ok(cubeQuote('ChatGPT','2027-03-01').notes.some(n=>n.text.includes('200,000')));
+});
+test('CUBE foreign offline and fixed plan are distinct',()=>{
+  assert.equal(cubeQuote('任意海外實體店','2027-01-01',{country:'JP',channel:'offline'}).netRewardTWD,15);
+  assert.equal(cubeQuote('任意海外實體店','2027-01-01',{country:'JP',channel:'offline',cubePlan:'fixed'}).netRewardTWD,10);
+  assert.equal(cubeQuote('ChatGPT','2027-01-01',{cubePlan:'fixed'}).netRewardTWD,12);
+  assert.equal(cubeQuote('任意店家','2027-01-01').netRewardTWD,3);
+  assert.equal(cubeQuote('保費','2027-01-01',{cubePlan:'fixed'}).netRewardTWD,3);
 });

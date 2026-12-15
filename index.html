@@ -110,10 +110,20 @@
         <button class="toggle" data-val="taishin_pay" onclick="toggleMulti(this)">台新Pay</button>
         <button class="toggle" data-val="taishin_pay_plus" onclick="toggleMulti(this)">台新Pay+</button>
         <button class="toggle" data-val="fullpay" onclick="toggleMulti(this)">全盈+Pay</button>
+        <button class="toggle" data-val="allpay" onclick="toggleMulti(this)">全支付</button>
+        <button class="toggle" data-val="pxpay" onclick="toggleMulti(this)">PX Pay</button>
         <button class="toggle" data-val="paypay" onclick="toggleMulti(this)">PayPay</button>
       </div>
     </div>
 
+    <details style="margin-bottom:14px">
+      <summary>CUBE 2027 額度與方案（選填）</summary>
+      <div class="input-row" style="margin-top:10px">
+        <div class="field"><label for="cube-credit-limit">永久信用額度（NT$）</label><input type="number" id="cube-credit-limit" min="0" step="1" placeholder="不含臨時調額、溢繳"></div>
+        <div class="field"><label for="cube-monthly-spend">本月已用指定消費（NT$）</label><input type="number" id="cube-monthly-spend" min="0" step="1" placeholder="本筆消費前累計"></div>
+      </div>
+      <label><input type="checkbox" id="cube-fixed"> 已選定 CUBE 固定回饋方案</label>
+    </details>
     <button class="calc-btn" onclick="calculate()">計算最佳回饋 →</button>
   </div>
 
