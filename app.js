@@ -211,7 +211,7 @@ function calcRewardForCard(card, ctx, fxRate) {
       if(r.scope?.plan==='fixed' && ctx.cubePlan!=='fixed') return false;
       // A specified plan is the final plan for the authorization day, not a per-transaction switch.
       if(r.cube_specified && ctx.cubePlan && ctx.cubePlan!=='auto' && r.scope?.plan!==ctx.cubePlan) return false;
-      if(r.cube_specified && ctx.cubeSmallPayment && !['le_savor','selected','formosa','allpay'].includes(r.scope?.plan)) return false;
+      // Small-payment processing excludes general rewards; specified rewards still follow plan terms.
       if(r.cube_specified && ctx.cubeIneligibleAccount) return false;
       if(!r.cube_specified && ctx.cubeSmallPayment) return false;
       if(r.cube_specified && (ctx.installment || ctx.cubeExcludedSpecified)) return false;

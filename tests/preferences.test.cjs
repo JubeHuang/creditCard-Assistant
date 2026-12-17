@@ -261,6 +261,7 @@ test('CUBE common terms 4,12,14-15,17,19: exclusions and cross-border fee',()=>{
   assert.equal(cubeQuote('ChatGPT','2027-03-01',{payments:['line_pay']}).netRewardTWD,3);
   assert.equal(cubeQuote('ChatGPT','2027-03-01',{cubeIneligibleAccount:true}).netRewardTWD,0);
   assert.equal(cubeQuote('任意小額支付店家','2027-03-01',{cubeSmallPayment:true}).netRewardTWD,0);
+  assert.equal(cubeQuote('全家','2027-03-01',{channel:'offline',cubeSmallPayment:true,cubePlan:'selected'}).netRewardTWD,20);
   assert.equal(cubeQuote('ChatGPT','2027-03-01',{cubeCrossBorder:true}).fxFee,15);
   assert.equal(cubeQuote('ChatGPT','2027-03-01',{cubeCrossBorder:true}).netRewardTWD,15);
   assert.equal(cubeQuote('ChatGPT','2027-03-01',{currency:'USD'}).fxFee,15);
