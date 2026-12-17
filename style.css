@@ -640,3 +640,8 @@
 
 /* Hidden country-specific payment buttons must not retain layout space. */
 #payment-group .toggle[hidden] { display: none; }
+
+/* Transaction qualification reminders */
+.micro-payment-notice { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text2); font-size: 12px; line-height: 1.65; }
+#micro-payment-field a, .micro-payment-notice a { color: #357fb0; text-underline-offset: 2px; }
+#micro-payment-field[hidden] { display: none; }
