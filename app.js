@@ -59,7 +59,7 @@ function isPaymentAvailableInCountry(pm, country) {
 
 function isPaymentAllowed(pm, merchant, card) {
   if (pm === 'jkopay') {
-    return card.card_id === 'esun_kumamon_jpy' && !/^(7-?11|7-eleven|全家|萊爾富|ok超商)$/.test(normMerchant(merchant || '')) && !/繳稅|稅費|非一般消費|繳費/.test(merchant || '');
+    return ['esun_kumamon_jpy', 'esun_ubear'].includes(card.card_id);
   }
   if (!merchant) return true;
   const restrictions = card.merchant_payment_restrictions || {};
@@ -172,11 +172,21 @@ function taipeiBenefitDate() {
   return new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
+// NCCC status is a transaction attribute, not an amount or brand inference.
+function isEsunExcludedMerchant(merchant) {
+  const name = (merchant || '').trim().toLowerCase().replace(/\s+/g, '');
+  return /^(7[-–]?11|711|7[-–]?eleven|統一超商|全家(便利商店)?|familymart|萊爾富|hilife|ok(超商|便利商店|mart)?|全聯(福利中心|線上購)?|大全聯|pxmart|pxgo!?)(?:$|[（(]|門市|分店)/i.test(name)
+    || /繳稅|稅款|稅費|政府規費|非一般消費|繳費平台|電子票證加值|電子支付儲值|水電瓦斯費|醫療費用|學費/.test(name);
+}
+function isJKOPayInPeriod(card, date) {
+  return card.card_id === 'esun_ubear' ? date <= '2027-02-28' :
+    card.card_id === 'esun_kumamon_jpy' && date >= '2027-01-01' && date <= '2027-03-31';
+}
 function calcRewardForCard(card, ctx, fxRate) {
   // Pre-filter payments by merchant restrictions
   const benefitDate = ctx.benefitDate || taipeiBenefitDate();
   const _allowedPayments = ctx.payments
-    ? ctx.payments.filter(pm => isPaymentAvailableInCountry(pm, ctx.country) && isPaymentAllowed(pm, ctx.merchant, card) && (pm !== 'jkopay' || (benefitDate >= '2027-01-01' && benefitDate <= '2027-03-31')))
+    ? ctx.payments.filter(pm => isPaymentAvailableInCountry(pm, ctx.country) && isPaymentAllowed(pm, ctx.merchant, card) && (pm !== 'jkopay' || isJKOPayInPeriod(card, benefitDate)))
     : null;
   if (ctx.payments && (ctx.merchant || ctx.payments.includes('jkopay')) && _allowedPayments.length === 0) {
     return {
@@ -206,8 +216,10 @@ function calcRewardForCard(card, ctx, fxRate) {
   // ctx.payments is an array of selected payment methods
   // Filter applicable rules
   // Enforce dated rules for the two updated cards without changing other cards' legacy behavior.
-  const datedCard = ['esun_kumamon_jpy', 'taishin_richart'].includes(card.card_id);
-  const applicableRules = card.reward_rules.filter(r => (!datedCard || ((!r.valid_from || r.valid_from <= benefitDate) && (!r.valid_until || r.valid_until >= benefitDate))) && scopeMatches(r.scope || {}, effectiveCtx, card));
+  const datedCard = ['esun_kumamon_jpy', 'esun_ubear', 'taishin_richart'].includes(card.card_id);
+  const esunExcluded = card.bank === '玉山銀行' && ctx.country === 'TW' && (ctx.microPayment === true || isEsunExcludedMerchant(ctx.merchant));
+  const ubearBonusExcluded = card.card_id === 'esun_ubear' && /保費|保險/.test(ctx.merchant || '');
+  const applicableRules = card.reward_rules.filter(r => (!datedCard || ((!r.valid_from || r.valid_from <= benefitDate) && (!r.valid_until || r.valid_until >= benefitDate))) && !esunExcluded && !(ubearBonusExcluded && r.exclusive_group === 'ubear_online_bonus') && scopeMatches(r.scope || {}, effectiveCtx, card));
 
   // Exclusive group handling: among same exclusive_group, keep max rate
   const exclusiveGroups = {};
@@ -277,6 +289,9 @@ function calcRewardForCard(card, ctx, fxRate) {
   };
 
   const notes = getSpendingLimitNotes(ruleDetails);
+  if (esunExcluded) notes.push({ type: 'warning', text: '玉山一般消費排除項目（含小額支付平台）：本筆不提供回饋。' });
+  if (ubearBonusExcluded) notes.push({ type: 'info', text: 'U Bear 保費不列入網路消費加碼；基本回饋仍須符合一般消費定義。' });
+  if (ctx.country === 'TW' && ctx.microPayment && card.bank !== '玉山銀行') notes.push({ type: 'warning', text: '小額支付交易可能不適用本卡回饋；此卡例外尚未完整建模，請以銀行認列為準。' });
   if (card.card_id === 'esun_kumamon_jpy' && ctx.country === 'KR' && benefitDate >= '2027-01-01' && benefitDate <= '2027-03-31' && !ctx.kumamonKoreaQualified) {
     notes.push({ type: 'info', text: '韓國實體2.5%須另登錄且累積滿NT$6,666；未確認達標不列入試算。' });
   }
@@ -510,6 +525,11 @@ function updatePaymentAvailability() {
   const country = document.getElementById('country').value;
   const koreaQualification = document.getElementById('kumamon-korea-qualification');
   const koreaCheckbox = document.getElementById('kumamon-korea-qualified');
+  const microField = document.getElementById('micro-payment-field');
+  const microCheck = document.getElementById('micro-payment');
+  microField.hidden = country !== 'TW';
+  microCheck.disabled = country !== 'TW';
+  if (country !== 'TW') microCheck.checked = false;
   const isKorea = country === 'KR';
   koreaQualification.hidden = !isKorea;
   koreaQualification.style.display = isKorea ? '' : 'none';
@@ -595,7 +615,7 @@ function calculate() {
     }
   }
 
-  const ctx = { amount, currency, country, channel, merchant, kumamonKoreaQualified: country === 'KR' && document.getElementById('kumamon-korea-qualified')?.checked === true, payments: specifiedPayments.length > 0 ? specifiedPayments : null };
+  const ctx = { amount, currency, country, channel, merchant, microPayment: country === 'TW' && document.getElementById('micro-payment')?.checked === true, kumamonKoreaQualified: country === 'KR' && document.getElementById('kumamon-korea-qualified')?.checked === true, payments: specifiedPayments.length > 0 ? specifiedPayments : null };
   const amountTWD = currency === 'TWD' ? amount : amount * fxRate;
 
   // Calculate all cards
@@ -634,6 +654,9 @@ function renderResults(top3, ctx, amountTWD, currency, fxRate, allResults) {
     <span class="context-summary">${ctx.merchant || '一般消費'} · ${amountTWD.toFixed(0)} TWD</span>
   </div>`;
 
+  if (ctx.country === 'TW') {
+    html += `<div class="micro-payment-notice">${ctx.microPayment ? '已標記小額支付：玉山排除回饋；其他銀行尚未完整建模，以下排名僅供參考。' : '一般消費試算：若交易走小額支付平台，部分回饋可能不適用。'} <a href="https://www.nccc.com.tw/wps/wcm/connect/zh/home/BusinessOperations/CardBusiness/MicroPayment" target="_blank" rel="noopener noreferrer">查詢特約商店</a></div>`;
+  }
   for (let i = 0; i < top3.length; i++) {
     const r = top3[i];
     if (r.netRewardTWD <= 0 && i > 0) continue;
