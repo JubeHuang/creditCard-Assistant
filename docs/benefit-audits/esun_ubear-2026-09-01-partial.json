@@ -156,5 +156,15 @@
     "note": "已執行本次程式回歸與新增案例；GitHub CI 尚待確認；不是完整資料查核。"
   },
   "reviewed_on": "",
-  "no_images_reason": ""
+  "no_images_reason": "",
+  "scope_decisions": [
+    {
+      "id": "single_purchase_ui",
+      "status": "accepted",
+      "approved_by": "user",
+      "approved_on": "2026-12-17",
+      "scope": "使用者確認單筆消費前比較的功能範圍：不記錄當期已使用回饋額度、不處理退款退貨、不新增小額支付欄位、不計算新戶限定活動、不記錄每日已切換方案。此為功能範圍核准，非官方證據或最終資料查核核准；仍須查明銀行交易排除、額度與回饋條件。",
+      "approved_against": "281a585d25829519da145afad7fb189dc31622cd"
+    }
+  ]
 }

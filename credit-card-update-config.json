@@ -88,8 +88,10 @@
           "assume_allowance_available": true,
           "show_quota": false,
           "show_merchant_conditions": true,
-          "keep_cross_border": true,
-          "keep_detailed_calculation_tests": true
+          "keep_cross_border": false,
+          "keep_detailed_calculation_tests": true,
+          "cross_border_input": "country",
+          "keep_channel": true
         }
       }
     }

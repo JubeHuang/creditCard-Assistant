@@ -9,6 +9,18 @@ const elements = Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(([, 
   value: '', innerHTML: '', style: {}, dataset: {},
   classList: { remove() {}, add() {}, toggle() {} }, addEventListener() {},
 }]));
+// Stateful attributes/classes for the accessible card disclosure.
+const listHeader = elements['card-list-header'];
+const listAttributes = new Map([['aria-expanded','false']]);
+listHeader.getAttribute = key => listAttributes.get(key) ?? null;
+listHeader.setAttribute = (key,value) => listAttributes.set(key,value);
+for(const [id, initial] of [['card-list-body',['hidden']],['card-list-toggle',[]]]){
+  const classes = new Set(initial);
+  elements[id].classList = {
+    contains: c => classes.has(c),
+    toggle(c,force = !classes.has(c)){if(force)classes.add(c);else classes.delete(c);return force;}
+  };
+}
 Object.assign(elements.amount, { value: '1000' });
 elements.currency.value = 'TWD';
 elements.country.value = 'TW';
@@ -314,15 +326,15 @@ test('CUBE common third-party gateway exclusions and charging exception',()=>{
   assert.ok(!q('全聯','eligible',{payments:['allpay'],channel:'offline',currency:'USD'}).ruleDetails.some(d=>d.rule.cube_specified));
 });
 
-test('CUBE quick comparison has only cross-border input; defaults to automatic plan and eligible estimate',()=>{
+test('CUBE quick comparison has no card-specific inputs; defaults to automatic plan and eligible estimate',()=>{
   for(const id of ['cube-credit-limit','cube-monthly-spend','cube-plan','cube-transaction-type','cube-small-payment','cube-installment','cube-ineligible-account','cube-excluded-specified','cube-excluded-all']){
     assert.equal(elements[id],undefined,id);
   }
-  assert.ok(elements['cube-cross-border']);
-  assert.match(html,/CUBE 跨境交易/);
+  assert.equal(elements['cube-cross-border'],undefined);
+  assert.doesNotMatch(html,/CUBE 跨境交易/);
   const source=fs.readFileSync(path.join(root,'app.js'),'utf8');
   assert.match(source,/cubePlan:'auto', cubeTransactionType:'unknown'/);
-  assert.doesNotMatch(source,/getElementById\('cube-(?:credit-limit|monthly-spend|plan|transaction-type|small-payment|installment|ineligible-account|excluded-specified|excluded-all)'\)/);
+  assert.doesNotMatch(source,/getElementById\('cube-(?:credit-limit|monthly-spend|plan|transaction-type|small-payment|installment|ineligible-account|excluded-specified|excluded-all|cross-border)'\)/);
   assert.equal(cubeQuote('PChome','2027-03-01',{cubePlan:'auto'}).netRewardTWD,30);
   assert.equal(cubeQuote('PChome','2027-03-01',{cubePlan:'auto',cubeTransactionType:'electronic_ticket'}).netRewardTWD,3);
 });
@@ -360,4 +372,90 @@ test('Kumamon Korea qualification is shown only in Korea and reset when leaving'
   elements.country.value='KR'; run('updatePaymentAvailability()');
   assert.equal(field.hidden,false); assert.equal(checkbox.checked,false);
   elements.country.value='TW'; run('updatePaymentAvailability()');
+});
+
+test('compact form keeps country and channel together, including mobile CSS',()=>{
+  const row=html.match(/<div class="input-row location-channel-row">([\s\S]*?)(?=<div class="field" style="margin-bottom:14px">)/);
+  assert.ok(row);
+  assert.match(row[1],/id="country"/);
+  assert.match(row[1],/id="channel-group"/);
+  assert.match(row[1],/data-val="online"/);
+  assert.match(row[1],/data-val="offline"/);
+  assert.doesNotMatch(row[1],/id="merchant"/);
+  const css=fs.readFileSync(path.join(root,'style.css'),'utf8');
+  assert.match(css,/\.input-row\.location-channel-row\s*\{\s*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(css,/#channel-group\s*\{\s*display: grid/);
+});
+test('country and channel still distinguish overseas fees and physical-store bonuses',()=>{
+  const online=cubeQuote('ChatGPT','2027-03-01',{country:'US',channel:'online'});
+  assert.equal(online.fxFee,15);
+  assert.equal(online.netRewardTWD,15);
+  const unknownOnline=cubeQuote('任意海外商店','2027-03-01',{country:'JP',channel:'online'});
+  const physical=cubeQuote('任意海外商店','2027-03-01',{country:'JP',channel:'offline'});
+  assert.equal(unknownOnline.ruleDetails.some(d=>d.rule.scope.plan==='fun_travel'),false);
+  assert.equal(physical.ruleDetails.some(d=>d.rule.scope.plan==='fun_travel'),true);
+  assert.equal(physical.fxFee,15);
+  for(const [id,rule] of [
+    ['sinopac_bibei_usd','bibei_foreign_offline_bonus_4pct_cap800'],
+    ['dbs_eco','eco_overseas_offline_4pct_cap600'],
+    ['dbs_aov','aov_overseas_offline_bonus_4pct_cap500'],
+    ['esun_ubear','ubear_online_bonus_2pct_cap150']
+  ]){
+    const quote=channel=>run("calcRewardForCard(CARDS.find(c=>c.card_id==="+JSON.stringify(id)+"),"+JSON.stringify({amount:1000,currency:'TWD',country:'JP',channel,merchant:'',payments:['physical_card']})+",1)");
+    const has=(channel)=>quote(channel).ruleDetails.some(d=>d.rule.rule_id===rule);
+    assert.equal(has('online'),id==='esun_ubear',id);
+    assert.equal(has('offline'),id!=='esun_ubear',id);
+  }
+});
+
+test('header displays release date and a history icon rather than v1.0',()=>{
+  assert.doesNotMatch(html,/信用卡回饋計算機 v1\.0/);
+  assert.match(html,/<time datetime="2026-12-17"[^>]*>2026\/12\/17<\/time>/);
+  assert.match(html,/class="history-icon"/);
+  assert.doesNotMatch(html.match(/<div class="header-meta">[\s\S]*?<\/time>/)[0],/<button/);
+});
+test('held cards disclosure is a full-width button with synchronized chevron and accessibility state',()=>{
+  assert.match(html,/<button class="card-list-header"[^>]*aria-expanded="false"[^>]*aria-controls="card-list-body"/);
+  assert.match(html,/<svg class="card-list-toggle"[^>]*>[\s\S]*?<path d="m6 9 6 6 6-6"/);
+  const css=fs.readFileSync(path.join(root,'style.css'),'utf8');
+  assert.match(css,/\.card-list-header\s*\{[^}]*width: 100%[^}]*padding: 20px 24px/);
+  assert.match(css,/\.card-list-toggle\.open\s*\{\s*transform: rotate\(180deg\)/);
+  assert.equal(listHeader.getAttribute('aria-expanded'),'false');
+  assert.equal(elements['card-list-body'].classList.contains('hidden'),true);
+  run('toggleCardList()');
+  assert.equal(listHeader.getAttribute('aria-expanded'),'true');
+  assert.equal(elements['card-list-body'].classList.contains('hidden'),false);
+  assert.equal(elements['card-list-toggle'].classList.contains('open'),true);
+  run('toggleCardList()');
+  assert.equal(listHeader.getAttribute('aria-expanded'),'false');
+  assert.equal(elements['card-list-body'].classList.contains('hidden'),true);
+  assert.equal(elements['card-list-toggle'].classList.contains('open'),false);
+});
+test('fourth and fifth results are compact, show net rates, and do not alter detailed top three',()=>{
+  const render=(rewards)=>{
+    const data=rewards.map((v,i)=>({
+      card:{card_id:'test_'+i,card_name:'測試卡'+(i+1),bank:'測試銀行'},
+      netRewardTWD:v,amountTWD:1000,effectiveRate:v/1000,
+      ruleDetails:[{rule:{rate:0.1}}],fxFee:15,
+      notes:[{type:'action',text:'詳細條件'+(i+1)}],needsPlanSwitch:false
+    }));
+    const ctx={merchant:'測試消費',payments:['physical_card']};
+    run("(()=>{const rows="+JSON.stringify(data)+";renderResults(rows.slice(0,3),"+JSON.stringify(ctx)+",1000,rows);})()");
+    return elements.results.innerHTML;
+  };
+  const baseline=render([100,80,60]);
+  const expanded=render([100,80,60,45,25,10]);
+  assert.equal(expanded.split('<div class="compact-results">')[0],baseline.split('<div class="best-rec">')[0]);
+  assert.equal((expanded.match(/class="card-result rank-/g)||[]).length,3);
+  assert.equal((expanded.match(/class="compact-result"/g)||[]).length,2);
+  assert.match(expanded,/<div class="compact-rank">#4<\/div>[\s\S]*?測試卡4[\s\S]*?NT\$ 45[\s\S]*?實質回饋率 4\.50%/);
+  assert.match(expanded,/<div class="compact-rank">#5<\/div>[\s\S]*?測試卡5[\s\S]*?NT\$ 25[\s\S]*?實質回饋率 2\.50%/);
+  assert.doesNotMatch(expanded,/詳細條件4|詳細條件5|測試卡6/);
+  assert.equal(expanded.split('<div class="best-rec">')[1],baseline.split('<div class="best-rec">')[1]);
+  const one=render([100,80,60,45,0,0]);
+  assert.equal((one.match(/class="compact-result"/g)||[]).length,1);
+  assert.doesNotMatch(one,/class="compact-rank">#5/);
+  assert.doesNotMatch(render([100,80,60,0,0]),/class="compact-results"/);
+  const css=fs.readFileSync(path.join(root,'style.css'),'utf8');
+  assert.match(css,/\.compact-results\s*\{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
 });

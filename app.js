@@ -620,8 +620,11 @@ function renderCardList() {
 function toggleCardList() {
   const body = document.getElementById('card-list-body');
   const toggle = document.getElementById('card-list-toggle');
-  body.classList.toggle('hidden');
-  toggle.classList.toggle('open');
+  const header = document.getElementById('card-list-header');
+  const expanded = header.getAttribute('aria-expanded') !== 'true';
+  body.classList.toggle('hidden', !expanded);
+  toggle.classList.toggle('open', expanded);
+  header.setAttribute('aria-expanded', String(expanded));
 }
 
 function updatePaymentAvailability() {
@@ -717,8 +720,7 @@ function calculate() {
   // Detailed exclusions/limits remain available to calcRewardForCard and its tests.
   const ctx = { amount, currency, country, channel, merchant, payments: specifiedPayments.length > 0 ? specifiedPayments : null,
     kumamonKoreaQualified: country === 'KR' && document.getElementById('kumamon-korea-qualified')?.checked === true,
-    cubePlan:'auto', cubeTransactionType:'unknown',
-    cubeCrossBorder:!!document.getElementById('cube-cross-border')?.checked };
+    cubePlan:'auto', cubeTransactionType:'unknown' };
   const amountTWD = currency === 'TWD' ? amount : amount * fxRate;
 
   // Calculate all cards
@@ -741,7 +743,7 @@ function calculate() {
   results.sort((a, b) => b.netRewardTWD - a.netRewardTWD);
 
   const top3 = results.slice(0, 3);
-  renderResults(top3, ctx, amountTWD);
+  renderResults(top3, ctx, amountTWD, results);
 }
 
 function showError(msg) {
@@ -770,7 +772,7 @@ function getRankingNotes(result, ctx) {
   return [...notes.filter(n=>n.type==='action'),...notes.filter(n=>n.type!=='action')];
 }
 
-function renderResults(top3, ctx, amountTWD) {
+function renderResults(top3, ctx, amountTWD, allResults = top3) {
   const rankLabels = ['#1 最佳', '#2 次選', '#3 備選'];
   const rankClasses = ['rank-1', 'rank-2', 'rank-3'];
 
@@ -821,6 +823,21 @@ function renderResults(top3, ctx, amountTWD) {
         ${notesHtml ? `<div class="divider"></div><div class="card-notes">${notesHtml}</div>` : ''}
       </div>
     </div>`;
+  }
+
+  // Additional alternatives use the same sorted results, without changing the detailed top three.
+  const compactCards = (allResults || []).slice(3, 5).map((r, index) => {
+    if (!(r.netRewardTWD > 0)) return '';
+    return `
+    <div class="compact-result">
+      <div class="compact-rank">#${index + 4}</div>
+      <div class="compact-name">${r.card.card_name}</div>
+      <div class="compact-reward">NT$ ${Math.round(r.netRewardTWD)}</div>
+      <div class="compact-rate">實質回饋率 ${(r.effectiveRate * 100).toFixed(2)}%</div>
+    </div>`;
+  }).filter(Boolean);
+  if (compactCards.length) {
+    html += `<div class="compact-results">${compactCards.join('')}</div>`;
   }
 
   // Best recommendation sentence
