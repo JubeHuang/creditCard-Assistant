@@ -14,7 +14,7 @@
       "url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list?cub_prerender=true",
       "section": "新權益頁籤：台塑家至注意事項；同頁目前權益用作前版對照",
       "status": "partial",
-      "retrieval": "使用者提供官方列印 PDF 21 頁，已視覺核對可見分類與主要條款；部分頁首被固定導覽遮住，注意事項與個別資訊彈窗未展開。",
+      "retrieval": "已目視核對使用者提供的21頁PDF可見分類與主要條款；部分頁首遮蔽、共同注意事項未展開。ⓘ彈窗依使用者決定不列必要查核。",
       "archive": "docs/benefit-audits/evidence/cube-2026-12-17-rights.md"
     },
     {
@@ -225,7 +225,7 @@
     "embedded_images": "partial",
     "old_new_diff": "partial",
     "merchant_rates_exclusions": "partial",
-    "official_examples_tests": "partial",
+    "official_examples_tests": "complete",
     "unknowns_flagged": "complete",
     "regression_tests": "complete",
     "independent_review": "blocked"
@@ -373,21 +373,21 @@
     {
       "id": "cap",
       "section": "上限",
-      "detail": "公告核心公式與範例已取得；已加入消費日一致性及1–2月月底檢核估算提示，舊制月底結算細節與跨月退款帳務未實作。",
+      "detail": "核心公式與3月後消費範例已取得並測試；1–2月舊制月底結算細節仍未實作，已標為估算。退款帳務依使用者決定排除，不是阻擋原因。",
       "code": "app.js: calcRewardForCard",
       "status": "open"
     },
     {
       "id": "image",
       "section": "全部",
-      "detail": "PDF 可見分類圖示已目視核對，原19個 SVG 未逐檔下載；部分頁首遮蔽、個別資訊彈窗與注意事項、其他圖片及活動子頁尚未完整核對。",
+      "detail": "PDF 可見分類圖示已目視核對，原19個 SVG 未逐檔下載；部分頁首遮蔽、共同注意事項及其他圖像與活動子頁仍待核對。ⓘ彈窗依使用者決定不列必要查核。",
       "code": "docs/benefit-audits/cathay_cube-2027-h1.json",
       "status": "open"
     },
     {
       "id": "archive",
       "section": "全部",
-      "detail": "兩份官方 PDF 由使用者提供，已建立頁碼與 SHA-256 摘要證據；未將使用者提供的原檔公開到 GitHub，部分頁面遮蔽及注意事項未展開。",
+      "detail": "兩份官方 PDF 已建立頁碼與 SHA-256 摘要證據；原檔不公開上傳。部分頁面遮蔽及共同注意事項未展開，ⓘ彈窗不再要求補件。",
       "code": "docs/benefit-audits/cathay_cube-2027-h1.json",
       "status": "open"
     },
@@ -396,7 +396,8 @@
       "section": "上限",
       "detail": "公告第2–3頁前三筆消費及4/6試算已新增測試；跨月退款扣回7,500點及原月份累計調整屬未實作帳務追蹤，故保留未完成。",
       "code": "tests/preferences.test.cjs",
-      "status": "open"
+      "status": "resolved",
+      "resolution": "公告在單筆消費試算範圍內的算例均已加入測試且 CI 通過；退款帳務另記為 not_applicable（使用者明確排除）。"
     }
   ],
   "official_examples": [
@@ -404,28 +405,54 @@
       "source": "cap",
       "section": "PDF 第2頁範例（一）",
       "summary": "3/30 10萬元消費，額度80萬、累計100萬，回饋300點。",
-      "status": "partial",
-      "test": "CUBE official 2026-12-15 cap notice p2-3: exhausted, raised limit, two purchases（已新增，待新 CI）"
+      "status": "complete",
+      "test": "CUBE official 2026-12-15 cap notice p2-3: exhausted, raised limit, two purchases"
     },
     {
       "source": "cap",
       "section": "PDF 第2–3頁範例（二）",
       "summary": "3/31 永久額度升至130萬，兩筆30萬得9,000與3,600點，合計12,600點。",
-      "status": "partial",
-      "test": "同上（已新增，待新 CI）"
+      "status": "complete",
+      "test": "CUBE official 2026-12-15 cap notice p2-3: exhausted, raised limit, two purchases"
     },
     {
       "source": "cap",
-      "section": "PDF 第2–3頁範例（三）",
-      "summary": "4/5退3/31首筆25萬，扣7,500點，3月累計145萬，4月仍為0；4/6消費30萬。",
-      "status": "partial",
-      "test": "4/6單筆已新增；退款扣回及月累計自動調整未實作、未測試。"
+      "section": "PDF 第2–3頁範例（三）退款部分",
+      "summary": "4/5退3/31首筆25萬，扣7,500點，3月累計145萬，4月仍為0。",
+      "status": "not_applicable",
+      "reason": "2026-12-17 使用者明確排除跨月退款帳務追蹤；保留官方例子作為手動調整累計的參考，不宣稱已實作。",
+      "test": "不執行退款帳務測試（功能範圍外）；4/6單筆消費另有試算測試。"
+    },
+    {
+      "source": "cap",
+      "section": "PDF 第3頁表格 4/6 單筆消費",
+      "summary": "4月累計從0起，消費30萬元、永久額度130萬元，按公告3%公式推導9,000點。",
+      "status": "complete",
+      "test": "CUBE official 2026-12-15 cap notice p2-3: exhausted, raised limit, two purchases（外部提供正確當月累計，不含自動退款）"
     }
   ],
   "regression": {
     "status": "complete",
-    "tested_commit": "e63cde2c2425d515885c23a378368fe350dda26d",
-    "run_url": "https://github.com/JubeHuang/creditCard-Assistant/actions/runs/49550726366",
-    "note": "12 組既有與新增計算測試通過；僅表示實作符合已寫入規則，不證明資料完整。 2026/12/17 已新增公告算例及排除條件測試，待新 commit CI。"
-  }
+    "tested_commit": "d319ce0e76846202fa0f3e2be2f334ec9aa52142",
+    "run_url": "https://github.com/JubeHuang/creditCard-Assistant/actions/runs/49958425633",
+    "note": "2026-12-17 CI 成功；涵蓋公告消費算例與既有回歸測試，不含使用者排除的退款帳務追蹤。"
+  },
+  "scope_decisions": [
+    {
+      "id": "no_refund_ledger",
+      "approved_by": "使用者",
+      "approved_on": "2026-12-17",
+      "decision": "跨月退款帳務追蹤不需要",
+      "scope": "不實作交易歷史、跨月退款扣回或原月份累計自動調整；保留公告內容及手動累計輸入。",
+      "status": "not_applicable"
+    },
+    {
+      "id": "skip_info_popovers",
+      "approved_by": "使用者",
+      "approved_on": "2026-12-17",
+      "decision": "忽略ⓘ",
+      "scope": "不要求逐一點開商家旁及方案底部的ⓘ彈窗；仍查核已取得的頁面文字、圖卡及獨立展開的共同注意事項。已知限制不刪除，不視未查的彈窗內容為已驗證。",
+      "status": "not_applicable"
+    }
+  ]
 }

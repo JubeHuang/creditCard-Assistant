@@ -18,3 +18,7 @@
 - 查核 JSON 不可自行升級狀態；人工核對須具名（可用 GitHub 帳號）並留下日期。
 - `node scripts/validate-benefit-audit.cjs` 驗證紀錄完整性與未解決項目；獨立 GitHub Actions check 為 Benefit data audit。若權益程式有變動，PR 同時必須改動查核紀錄（依 git diff 判定）。全 repo 的未完成查核均使 gate 失敗。
 - 此檢查只能驗證格式、紀錄與狀態，不能自動證明銀行資料真實；要強制禁止合併，repo 維護者須在 main ruleset/branch protection 設定 Benefit data audit / audit 為 required check。不可用跳過 CI 取代覆核。
+
+## 使用者核准的查核／功能範圍
+
+以消費前單筆回饋比較為工具目標。每份查核紀錄可用 scope_decisions 記錄使用者明確核准排除的項目、日期、原因與影響。僅對該次指定範圍生效，不得推廣為其他卡片的全面免查。官方算例如涉及明確排除的功能，以 not_applicable 記錄來源、原因及仍適用的相關測試；不得宣稱已實作或測試退款帳務。若使用者明確要求忽略ⓘ彈窗，不將逐一開啟該類彈窗列為必要補件；仍查核其他可見條款、圖卡與獨立展開的共同注意事項，保留已知交易限制。其餘未解決事項、人工覆核及資料查核門檻不變。
