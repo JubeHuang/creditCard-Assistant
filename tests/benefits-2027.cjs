@@ -43,3 +43,25 @@ for (const { name, expected, actual, pass } of runTests(CARDS,calcRewardForCard)
   console.log("PASS "+name);
 }
 console.log(tests.length+" benefit tests passed");
+
+// U Bear JKOPay regression cases. All amounts are single purchases in TWD.
+const jkoCases = [
+  ["U Bear offline JKOPay", "esun_ubear", {}, 30],
+  ["U Bear online JKOPay not double-counted", "esun_ubear", {channel:"online"}, 30],
+  ["U Bear online shared cap", "esun_ubear", {amount:10000}, 250],
+  ["U Bear NCCC exclusion", "esun_ubear", {microPayment:true}, 0],
+  ["U Bear convenience store exclusion", "esun_ubear", {merchant:"全家"}, 0],
+  ["U Bear insurance not online bonus", "esun_ubear", {merchant:"保費"}, 10],
+  ["U Bear last day", "esun_ubear", {benefitDate:"2027-02-28"}, 30],
+  ["U Bear expired", "esun_ubear", {benefitDate:"2027-03-01"}, 0],
+  ["Kumamon before 2027", "esun_kumamon_jpy", {}, 0],
+  ["Kumamon 2027 JKOPay", "esun_kumamon_jpy", {benefitDate:"2027-01-01"}, 65],
+  ["Kumamon NCCC exclusion", "esun_kumamon_jpy", {benefitDate:"2027-01-01",microPayment:true}, 0]
+];
+for (const [name, id, ctx, expected] of jkoCases) {
+  const card = CARDS.find(c => c.card_id === id);
+  const result = calcRewardForCard(card, {country:"TW",currency:"TWD",channel:"offline",merchant:"餐廳",amount:1000,payments:["jkopay"],benefitDate:"2026-12-17",...ctx},1);
+  assert.ok(Math.abs(result.netRewardTWD-expected)<1e-6, name+": expected "+expected+", got "+result.netRewardTWD);
+  console.log("PASS "+name);
+}
+console.log(jkoCases.length+" JKOPay tests passed");
