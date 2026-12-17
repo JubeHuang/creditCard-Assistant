@@ -17,20 +17,26 @@
 <div class="container">
 
   <header>
-    <div class="header-label">信用卡回饋計算機 v1.0</div>
+    <div class="header-meta">
+      <div class="header-label">信用卡回饋計算機</div>
+      <div class="header-updated" title="最後更新日期">
+        <svg class="history-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+        <time datetime="2026-12-17" aria-label="最後更新日期 2026年12月17日">2026/12/17</time>
+      </div>
+    </div>
     <h1>刷哪張最划算？</h1>
     <p class="subtitle">根據你的消費情境，精確計算持有卡片的回饋排名</p>
   </header>
 
   <!-- Card List -->
   <div class="card-list-section">
-    <div class="card-list-header" onclick="toggleCardList()">
-      <div style="display:flex;align-items:center">
+    <button class="card-list-header" id="card-list-header" type="button" aria-expanded="false" aria-controls="card-list-body" onclick="toggleCardList()">
+      <span class="card-list-heading">
         <span class="card-list-title">持有卡片</span>
         <span class="card-list-count" id="card-list-count">0</span>
-      </div>
-      <span class="card-list-toggle" id="card-list-toggle">▲</span>
-    </div>
+      </span>
+      <svg class="card-list-toggle" id="card-list-toggle" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
     <div class="card-list-body hidden" id="card-list-body"></div>
   </div>
 
@@ -68,16 +74,19 @@
       <span id="fx-rate-status" style="font-size:11px;color:var(--text3)"></span>
     </div>
 
-    <div class="input-row">
+    <div class="input-row single">
       <div class="field">
-        <label>商家 / 消費平台</label>
+        <label for="merchant">商家 / 消費平台</label>
         <div class="merchant-input-wrap">
           <input type="text" id="merchant" placeholder="例：momo、7-11、Netflix…" autocomplete="off">
           <div class="autocomplete-list" id="autocomplete-list"></div>
         </div>
       </div>
+    </div>
+
+    <div class="input-row location-channel-row">
       <div class="field">
-        <label>消費地點</label>
+        <label for="country">消費地點</label>
         <select id="country">
           <option value="TW">台灣</option>
           <option value="JP">日本</option>
@@ -89,12 +98,9 @@
           <option value="OTHER">其他海外</option>
         </select>
       </div>
-    </div>
-
-    <div class="input-row">
       <div class="field">
-        <label>消費通路</label>
-        <div class="toggle-group" id="channel-group">
+        <label id="channel-label">消費通路</label>
+        <div class="toggle-group" id="channel-group" role="group" aria-labelledby="channel-label">
           <button class="toggle active" data-val="online" onclick="setToggle('channel-group', this)">線上</button>
           <button class="toggle" data-val="offline" onclick="setToggle('channel-group', this)">實體</button>
         </div>
@@ -118,9 +124,6 @@
       </div>
     </div>
 
-    <div class="field" style="margin-bottom:14px">
-      <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="cube-cross-border" style="width:auto;flex:none"> CUBE 跨境交易（即使以台幣付款）</label>
-    </div>
     <button class="calc-btn" onclick="calculate()">計算最佳回饋 →</button>
   </div>
 

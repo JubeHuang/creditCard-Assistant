@@ -1,4 +1,4 @@
-const CACHE = 'creditcard-cube-2027-h1-v7';
+const CACHE = 'creditcard-cube-2027-h1-v9';
 const ASSETS = ['.', 'index.html', 'style.css', 'app.js', 'cards.js', 'cardBenefitOverrides.js', 'userProfile.js', 'manifest.json'];
 
 self.addEventListener('install', e => {
