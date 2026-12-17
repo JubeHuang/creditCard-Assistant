@@ -12,7 +12,21 @@
     ],
     "source_priority": "official_bank_only",
     "review_embedded_images": true,
-    "review_rule": "更新權益時必須同時檢查官方頁面的可見文字、權益圖卡與圖片內文字；不得只依 HTML 可擷取文字判斷。"
+    "review_rule": "更新權益時必須同時檢查官方頁面的可見文字、權益圖卡與圖片內文字；不得只依 HTML 可擷取文字判斷。",
+    "audit": {
+      "required": true,
+      "policy_path": "docs/benefit-audit-policy.md",
+      "record_directory": "docs/benefit-audits",
+      "template_path": "docs/benefit-audit-template.json",
+      "validator": "scripts/validate-benefit-audit.cjs",
+      "require_complete_before_release": true,
+      "require_source_archive": true,
+      "require_image_inventory": true,
+      "require_rule_traceability": true,
+      "require_official_example_tests": true,
+      "require_independent_review": true,
+      "unverified_action": "不得標示已完成，不得合併部署；保留待查核與實作缺漏清單。"
+    }
   },
   "cards": [
     {
@@ -53,7 +67,31 @@
     {
       "card_id": "cathay_cube",
       "card_name": "CUBE 卡",
-      "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list"
+      "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list",
+      "audit_scope": {
+        "approved_on": "2026-12-17",
+        "ignore_info_popovers": true,
+        "require_common_expandable_terms": true,
+        "track_cross_month_refunds": false,
+        "note": "適用CUBE查核；不忽略已取得的官方交易限制。",
+        "accept_pdf_visible_images": true,
+        "accept_premarch_estimate": true,
+        "accept_conditional_estimates": true,
+        "period": {
+          "from": "2027-01-01",
+          "until": "2027-06-30"
+        },
+        "quick_comparison_ui": {
+          "approved_on": "2026-12-17",
+          "auto_switchable_plan": true,
+          "assume_eligible_purchase": true,
+          "assume_allowance_available": true,
+          "show_quota": false,
+          "show_merchant_conditions": true,
+          "keep_cross_border": true,
+          "keep_detailed_calculation_tests": true
+        }
+      }
     }
   ]
 }

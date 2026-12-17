@@ -1,4 +1,4 @@
-// Run from repository root: node tests/benefits-2027.cjs
+// Run from repository root: node --test tests/benefits-2027.test.cjs
 const fs = require("node:fs");
 const assert = require("node:assert/strict");
 const sources = ["cards.js","cardBenefitOverrides.js","userProfile.js"].map(p=>fs.readFileSync(p,"utf8")).join("\n");
