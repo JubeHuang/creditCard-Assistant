@@ -1,7 +1,7 @@
 // 尚待整併的個別權益更新及跨年度規則。
 // 已整理的幣倍卡、Richart 2026、星展傳說對決與 U Bear 主規則位於 cards.js；此處保留跨年度權益更新。
 
-// 2027 announced benefits (verified 2026-12-15); preserve 2026 rules.
+// 2027 announced benefits; visible official text partially reviewed 2026-12-17. See audit records for unresolved items.
 // https://www.esunbank.com/zh-tw/personal/credit-card/intro/bank-card/kumamon_card
 // https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/ab46dfa7-5d88-11f1-b50f-0050568c09e3
 (function apply2027KumamonRichartBenefits() {
@@ -9,6 +9,7 @@
   if (k) {
     const q1 = { valid_from: "2027-01-01", valid_until: "2027-03-31" };
     k.promo_until = "2027-06-30";
+    k.payment_dictionary.supported_default = [...new Set([...k.payment_dictionary.supported_default, "apple_pay", "jkopay"])];
     k.merchant_groups.kumamon_japan_specified_2027 = [...k.merchant_groups.kumamon_japan_specified,
       "PARCO", "atre", "LUMINE", "吉卜力公園", "Onitsuka Tiger", "鬼塚虎", "Pokémon Center", "Pokemon Center", "寶可夢中心", "LAWSON Ticket"];
     k.merchant_groups.kumamon_korea_specified_2027 = ["T-money", "Olive Young", "現代百貨", "樂天百貨", "樂天超市", "新世界免稅店"];
@@ -29,7 +30,7 @@
       bonus("kumamon_kr_specified_2027", { country: "KR", merchant_group: "kumamon_korea_specified_2027", payment_method_in: ["physical_card", "apple_pay"] }, "韓國指定商店 +6%（每期共用400元；需登錄）"),
       bonus("kumamon_nol_2027", { country: "KR", channel: ["online"], merchant_group: "kumamon_korea_ticket_2027", payment_method: "physical_card" }, "NOL World官方線上購票6%（每期共用400元；需登錄）"),
       bonus("kumamon_jkopay_2027", { country: "TW", payment_method: "jkopay" }, "街口支付一般消費 +6%（每期共用400元；需登錄；超商及非一般消費排除）"),
-      bonus("kumamon_paypay_2027", { country: "JP", payment_method: "paypay" }, "日本PayPay 6%（每期共用400元；需登錄；新台幣扣款，不疊加一般消費）", { stackable: false, priority: 10 }),
+      bonus("kumamon_paypay_2027", { country: "JP", currency: "TWD", payment_method: "paypay" }, "日本PayPay 6%（每期共用400元；需登錄；新台幣扣款，不疊加一般消費）", { stackable: false, priority: 10 }),
       { rule_id: "kumamon_kr_offline_2027", scope: { country: "KR", currency: "KRW", channel: ["offline"], kumamon_korea_qualified: true, merchant_group_not_in: ["kumamon_korea_ticket_2027"], payment_method_in: ["physical_card", "apple_pay"] },
         rate: 0.025, cap: null, stackable: true, priority: 1, ...q1,
         description: "韓國韓元實體消費2.5%（需另登錄且活動累積滿NT$6,666；2027年5月起回饋）" }

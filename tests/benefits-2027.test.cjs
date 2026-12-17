@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const assert = require("node:assert/strict");
 const sources = ["cards.js","cardBenefitOverrides.js","userProfile.js"].map(p=>fs.readFileSync(p,"utf8")).join("\n");
 const app = fs.readFileSync("app.js","utf8").split("// UI helpers")[0];
-const { CARDS, calcRewardForCard } = new Function(sources+"\n"+app+"\nreturn { CARDS, calcRewardForCard };")();
+const { CARDS, calcRewardForCard, calcWithBestPayment } = new Function(sources+"\n"+app+"\nreturn { CARDS, calcRewardForCard, calcWithBestPayment };")();
 
 const tests = [
   ["2026 Japan cap", "esun_kumamon_jpy","2026-12-31",{},600],
@@ -63,3 +63,28 @@ for (const [name, id, ctx, expected] of jkoCases) {
   console.log("PASS "+name);
 }
 console.log(jkoCases.length+" JKOPay tests passed");
+
+const auditCases = [
+ ["U Bear official Shopee example", "esun_ubear", {amount:6666,merchant:"蝦皮",channel:"online",payments:["physical_card"]},199],
+ ["U Bear official LINE Pay example", "esun_ubear", {amount:133,merchant:"餐廳",payments:["line_pay"]},3],
+ ["U Bear offline Apple Pay not online bonus", "esun_ubear", {amount:1000,payments:["apple_pay"]},10],
+ ["U Bear Google One direct", "esun_ubear", {amount:1000,merchant:"Google One",channel:"online",payments:["physical_card"]},100],
+ ["U Bear 全盈+Pay", "esun_ubear", {payments:["fullpay"]},30],
+ ["U Bear 全支付", "esun_ubear", {payments:["allpay"]},30],
+ ["U Bear not false cap warning", "esun_ubear", {amount:133,payments:["line_pay"]},3],
+ ["Richart official example 7-11 LINE Pay", "taishin_richart", {merchant:"7-11",payments:["line_pay"]},0],
+ ["Richart official example 7-11 Taishin Pay", "taishin_richart", {merchant:"7-11",payments:["taishin_pay"]},38],
+ ["Richart official example Breeze LINE Pay overseas currency excluded from bonus", "taishin_richart", {merchant:"微風廣場",currency:"USD",payments:["line_pay"]},3],
+ ["Richart cap overflow", "taishin_richart", {payments:["line_pay"],richartCreditLimitTWD:100000,richartSpecifiedSpendTWD:399500},13],
+ ["Richart cap exhausted", "taishin_richart", {payments:["line_pay"],richartCreditLimitTWD:100000,richartSpecifiedSpendTWD:400000},3],
+ ["Richart fractional reward", "taishin_richart", {amount:199,payments:["line_pay"]},4],
+ ["Kumamon PayPay wrong currency", "esun_kumamon_jpy", {country:"JP",currency:"JPY",payments:["paypay"]},0],
+];
+for(const [name,id,extra,expected] of auditCases){
+ const result=calcRewardForCard(CARDS.find(c=>c.card_id===id),{amount:1000,country:"TW",currency:"TWD",channel:"offline",merchant:"餐廳",payments:["physical_card"],benefitDate:"2027-01-15",...extra},1);
+ assert.ok(Math.abs(result.netRewardTWD-expected)<1e-6,name+": "+result.netRewardTWD+" != "+expected);
+ if(name.includes("false cap warning")) assert.ok(!result.notes.some(n=>n.type==="warning"&&n.text.includes("已達上限")),name);
+ console.log("PASS "+name);
+}
+const bestJK=calcWithBestPayment(CARDS.find(c=>c.card_id==="esun_kumamon_jpy"),{amount:1000,country:"TW",currency:"TWD",channel:"offline",merchant:"餐廳",payments:null,benefitDate:"2027-01-15"},1);
+assert.ok(bestJK.suggestedPayment==="jkopay"&&bestJK.netRewardTWD===65,"Kumamon auto JKOPay");

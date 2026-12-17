@@ -64,6 +64,7 @@ function isPaymentAllowed(pm, merchant, card) {
   if(pm==='my_famipay'||pm==='formosa_pay') {
     return card.cube_version==='2027-h1'&&!card.cube_expired&&Boolean(merchant)&&merchantInGroup(merchant,card,pm==='my_famipay'?'cube_family':'cube_formosa_fuel');
   }
+  if(pm==='allpay' && card.card_id==='esun_ubear') return true;
   if(pm==='allpay'||pm==='pxpay') {
     if(card.cube_version!=='2027-h1'||card.cube_expired) return false;
     return Boolean(merchant)&&merchantInGroup(merchant,card,pm==='allpay'?'cube_allpay':'cube_pxpay');
@@ -230,10 +231,28 @@ function calcRewardForCard(card, ctx, fxRate) {
   // Filter applicable rules
   const datedCard = ['esun_kumamon_jpy', 'esun_ubear', 'taishin_richart'].includes(card.card_id);
   const esunExcluded = card.bank === '玉山銀行' && ctx.country === 'TW' && isEsunExcludedMerchant(ctx.merchant);
-  const ubearBonusExcluded = card.card_id === 'esun_ubear' && /保費|保險/.test(ctx.merchant || '');
+  const isUBear = card.card_id === 'esun_ubear';
+  const isRichart = card.card_id === 'taishin_richart';
+  const ubearBonusExcluded = isUBear && /保費|保險/.test(ctx.merchant || '');
+  const richartRetailExcluded = isRichart && ctx.country === 'TW' && /^(7-?11|7-eleven|全家|萊爾富|ok超商|全聯|大全聯)$/i.test(normMerchant(ctx.merchant || ''));
+  const richartUnrewarded = isRichart && (/繳稅|稅款|稅費|政府規費|繳費平台|電子票證加值|電子支付儲值|醫療費用|學費/.test(ctx.merchant || '') || ctx.richartInstallment === true);
+  const richartLimitKnown = Number.isFinite(ctx.richartCreditLimitTWD) && ctx.richartCreditLimitTWD >= 0 && Number.isFinite(ctx.richartSpecifiedSpendTWD) && ctx.richartSpecifiedSpendTWD >= 0;
+  const richartEligibleAmount = richartLimitKnown ? Math.min(amountTWD,Math.max(0,ctx.richartCreditLimitTWD+300000-ctx.richartSpecifiedSpendTWD)) : amountTWD;
   const applicableRules=card.reward_rules.filter(r=>{
     if (datedCard && ((r.valid_from && r.valid_from > benefitDate) || (r.valid_until && r.valid_until < benefitDate))) return false;
     if (esunExcluded || (ubearBonusExcluded && r.exclusive_group === 'ubear_online_bonus')) return false;
+    if (isUBear && r.exclusive_group === 'ubear_online_bonus' && ctx.channel === 'offline' && !(_allowedPayments || []).some(pm=>['line_pay','jkopay','allpay','fullpay'].includes(pm))) return false;
+    if (isRichart) {
+      if (richartUnrewarded) return false;
+      if (r.exclusive_group === 'richart_plan_bonus') {
+        const id=r.rule_id;
+        const pm=_allowedPayments || [];
+        if (id==='richart_payzhe_linepay_bonus_2pct' && (ctx.country!=='TW'||ctx.currency!=='TWD'||richartRetailExcluded)) return false;
+        if (richartRetailExcluded && (/全聯|大全聯/.test(ctx.merchant || '') || !pm.includes('taishin_pay') || amountTWD>3000)) return false;
+        if (id==='richart_wanlv_foreign_currency_bonus_3pct' && !pm.some(p=>['physical_card','apple_pay','taishin_pay'].includes(p))) return false;
+        if (id.startsWith('richart_chill_') && !pm.some(p=>['physical_card','apple_pay','taishin_pay','line_pay'].includes(p))) return false;
+      }
+    }
     if(card.cube_version){
       if(merchantInGroup(ctx.merchant,card,'cube_never_reward') || !cubeEligibility.general) return false;
       if(r.cube_specified && !cubeEligibility.specified) return false;
@@ -280,13 +299,15 @@ function calcRewardForCard(card, ctx, fxRate) {
     finalRules = allChosen;
   }
 
+  if (richartRetailExcluded && !finalRules.some(r=>r.exclusive_group==='richart_plan_bonus')) finalRules=[];
+
   // Calculate reward per rule
   let totalRewardTWD = 0;
   const ruleDetails = [];
   const sharedCapUsed = {}; // shared_cap_group -> amount used so far
 
   for (const rule of finalRules) {
-    let reward = rule.rate * amountTWD;
+    let reward = rule.rate * (isRichart && rule.exclusive_group==='richart_plan_bonus' ? richartEligibleAmount : amountTWD);
 
     if (rule.shared_cap_group && rule.cap) {
       // Shared cap: total across all rules in the group cannot exceed cap
@@ -308,10 +329,17 @@ function calcRewardForCard(card, ctx, fxRate) {
       }
     }
     if(card.cube_version) reward=Math.round(reward);
+    if(isUBear) reward=Math.floor(reward+1e-9);
     totalRewardTWD += reward;
     ruleDetails.push({ rule, rewardTWD: reward });
   }
 
+  // Taishin describes a per-transaction points floor; keep detail and total consistent.
+  if(isRichart && ruleDetails.length){
+    const rounded=Math.floor(totalRewardTWD+1e-9);
+    ruleDetails[ruleDetails.length-1].rewardTWD-=totalRewardTWD-rounded;
+    totalRewardTWD=rounded;
+  }
   const netRewardTWD = totalRewardTWD - fxFee;
   const effectiveRate = amountTWD > 0 ? (netRewardTWD / amountTWD) : 0;
 
@@ -328,6 +356,13 @@ function calcRewardForCard(card, ctx, fxRate) {
 
   const cubeSpecified=card.cube_version&&finalRules.some(r=>r.cube_specified);
   const notes=cubeSpecified?[]:getSpendingLimitNotes(ruleDetails);
+  if(isRichart && finalRules.some(r=>r.exclusive_group==='richart_plan_bonus')){
+    const index=notes.findIndex(n=>n.text==='本次適用回饋：無刷卡金額上限');
+    if(index>=0) notes.splice(index,1);
+    notes.push({type:'info',text:'每期指定消費可刷金額：永久信用額度＋NT$300,000；切換刷與保費共用，超額僅計合格一般消費0.3%。'});
+    if(!richartLimitKnown) notes.push({type:'info',text:'未輸入當期已用額度，暫按完整指定消費額度估算。'});
+    else notes.push({type:'info',text:'本期剩餘指定消費額度 NT$'+Math.max(0,ctx.richartCreditLimitTWD+300000-ctx.richartSpecifiedSpendTWD).toLocaleString('zh-TW')});
+  }
   if (esunExcluded) notes.push({ type: 'warning', text: '玉山一般消費排除項目：本筆不提供回饋。' });
   if (ubearBonusExcluded) notes.push({ type: 'info', text: 'U Bear 保費不列入網路消費加碼；基本回饋仍須符合一般消費定義。' });
   if (card.card_id === 'esun_kumamon_jpy' && ctx.country === 'KR' && benefitDate >= '2027-01-01' && benefitDate <= '2027-03-31' && !ctx.kumamonKoreaQualified) {
@@ -390,7 +425,7 @@ function calcRewardForCard(card, ctx, fxRate) {
   const cappedRules = finalRules.filter(r => {
     if (!r.cap) return false;
     const rd = ruleDetails.find(d => d.rule === r);
-    return rd && r.rate * amountTWD > rd.rewardTWD;
+    return rd && r.rate * amountTWD > r.cap.max_reward_twd;
   });
   for (const r of cappedRules) {
     notes.push({ type: 'warning', text: `${(r.description || '此優惠').split('（')[0]} 已達上限 ${r.cap.max_reward_twd} TWD` });
@@ -411,13 +446,13 @@ function calcRewardForCard(card, ctx, fxRate) {
 
 // Try all supported payment combinations to find best result for a card
 function calcWithBestPayment(card, ctx, fxRate) {
-  card=cardForBenefitDate(card,ctx.consumptionDate||ctx.transactionDate||new Date());
+  card=cardForBenefitDate(card,ctx.consumptionDate||ctx.transactionDate||ctx.benefitDate||new Date());
   const supported = card.payment_dictionary
     ? Object.values(card.payment_dictionary).flat()
     : ['physical_card'];
   // Filter by merchant payment restrictions
   const uniquePayments = [...new Set(supported)].filter(pm =>
-    isPaymentAvailableInCountry(pm, ctx.country) && isPaymentAllowed(pm, ctx.merchant, card)
+    isPaymentAvailableInCountry(pm, ctx.country) && isPaymentAllowed(pm, ctx.merchant, card) && (pm!=='jkopay'||isJKOPayInPeriod(card,taipeiBenefitDate(ctx.consumptionDate||ctx.transactionDate||ctx.benefitDate||new Date())))
   );
   if (ctx.merchant && uniquePayments.length === 0) {
     return {

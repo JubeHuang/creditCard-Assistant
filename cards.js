@@ -602,7 +602,9 @@ const CARDS = [
         "Gemini",
         "Steam",
         "Nintendo",
-        "PlayStation"
+        "PlayStation",
+        "Google One",
+        "Google Services"
       ]
     },
     "reward_rules": [
@@ -647,7 +649,9 @@ const CARDS = [
         "scope": {
           "payment_method_in": [
             "line_pay",
-            "jkopay"
+            "jkopay",
+            "allpay",
+            "fullpay"
           ],
           "country": "TW"
         },
@@ -686,7 +690,10 @@ const CARDS = [
       "supported_default": [
         "physical_card",
         "line_pay",
-        "jkopay"
+        "jkopay",
+        "apple_pay",
+        "allpay",
+        "fullpay"
       ]
     },
     "merchant_payment_restrictions": {
