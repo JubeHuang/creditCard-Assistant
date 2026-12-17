@@ -304,3 +304,12 @@ test('CUBE explicitly allowed payment exceptions do not extend to other plans',(
   assert.equal(cubeQuote('KKday','2027-03-01',{cubeTransactionType:'electronic_ticket'}).netRewardTWD,30);
   assert.equal(cubeQuote('任意小額支付店家','2027-03-01',{cubeSmallPayment:true,cubePlan:'fixed'}).netRewardTWD,0);
 });
+
+test('CUBE common third-party gateway exclusions and charging exception',()=>{
+  const q=(m,kind,more={})=>cubeQuote(m,'2027-03-01',{cubeTransactionType:kind,...more});
+  for(const m of ['ChatGPT','中華航空','新光三越','U-POWER'])assert.ok(!q(m,'third_party_gateway').ruleDetails.some(d=>d.rule.cube_specified),m);
+  assert.equal(q('ChatGPT','third_party_qr').netRewardTWD,3);
+  for(const m of ['U-POWER','EVOASIS','EVALUE','iCharging'])assert.equal(q(m,'approved_charging_gateway').netRewardTWD,20,m);
+  assert.equal(q('ChatGPT','approved_charging_gateway').netRewardTWD,3);
+  assert.ok(!q('全聯','eligible',{payments:['allpay'],channel:'offline',currency:'USD'}).ruleDetails.some(d=>d.rule.cube_specified));
+});

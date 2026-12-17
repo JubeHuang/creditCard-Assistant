@@ -201,7 +201,7 @@ function calcRewardForCard(card, ctx, fxRate) {
 
   // Foreign tx fee
   // CUBE common terms §19: TWD transactions may still be cross-border.
-  const isForeign = ctx.country !== 'TW' || Boolean(card.cube_version && (ctx.currency !== 'TWD' || ctx.cubeCrossBorder));
+  const isForeign = ctx.country !== 'TW' || Boolean(card.cube_version && (ctx.currency !== 'TWD' || ctx.cubeCrossBorder || ctx.cubeTransactionType==='cross_border'));
   const feeWaiverByPayment = card.fee_waiver_by_payment || {};
   const paymentHasFeeWaiver = ctx.payments && ctx.payments.some(p => feeWaiverByPayment[p]);
   const fxFee = (isForeign && card.foreign_transaction_fee != null && !paymentHasFeeWaiver)

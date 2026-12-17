@@ -23,3 +23,5 @@
 - 2026-12-17 使用者接受PDF圖像證據、1–2月額度估算、未知條件提示；先不要merge。
 - 最新已完成的程式CI：c35fed4f279aa8c85a3cd522a04b433cca837a80 [Reward calculation tests](https://github.com/JubeHuang/creditCard-Assistant/actions/runs/49991729094)。後續支付例外及稽核程式變更須以本PR最新CI確認。
 - 人工最終覆核尚未進行，不冒填覆核人或日期。合併前維護者應核准並將紀錄改為complete、執行嚴格稽核。
+
+補強：一般第三方金流／掃碼不給指定回饋，只有明確指定充電商戶經綠界／藍新可選例外；全支付外幣亦不給指定回饋。上一commit兩項CI均通過： [計算](https://github.com/JubeHuang/creditCard-Assistant/actions/runs/49992548542) / [查核](https://github.com/JubeHuang/creditCard-Assistant/actions/runs/49992548541)。本次新反例以最新PR CI為準。

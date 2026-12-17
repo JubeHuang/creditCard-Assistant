@@ -483,9 +483,12 @@ function cubeTransactionConditions(merchant){
 function cubeTransactionEligibility(ctx,card){
   const conditions=cubeTransactionConditions(ctx.merchant);
   const kind=ctx.cubeTransactionType||'unknown';
-  const denied=conditions.filter(c=>(c.country&&ctx.country!==c.country)||(c.channel&&ctx.channel!==c.channel)||c.excluded.includes(kind)||(c.id==='allpay'&&ctx.cubeCrossBorder));
+  const denied=conditions.filter(c=>(c.country&&ctx.country!==c.country)||(c.channel&&ctx.channel!==c.channel)||c.excluded.includes(kind)||(c.id==='allpay'&&(ctx.cubeCrossBorder||ctx.currency!=='TWD')));
   const nonReward=['tax','bill','preauthorization','street_cash'].includes(kind);
   // A known exclusion from a named benefit is conservatively not reclassified as another specified benefit.
   // The merchant's ordinary reward eligibility remains separately evaluated.
-  return {conditions,denied,specified:!nonReward&&!denied.length&&!CUBE_EXCLUDED_TYPES.includes(kind),general:!nonReward};
+  const unknownGateway=['third_party_gateway','third_party_qr'].includes(kind);
+  const approvedCharging=kind==='approved_charging_gateway' && conditions.some(c=>c.id==='charging');
+  const ineligibleGateway=unknownGateway||(kind==='approved_charging_gateway'&&!approvedCharging);
+  return {conditions,denied,specified:!nonReward&&!denied.length&&!CUBE_EXCLUDED_TYPES.includes(kind)&&!ineligibleGateway,general:!nonReward};
 }
