@@ -26,3 +26,5 @@
 ## PR 準備完成 vs 最終人工覆核
 
 PR 的 Benefit data audit 使用 --pre-review：允許 ready_for_review 及 independent_review=pending，其他必填、證據、未解決項目仍須通過。這不是人工核准。main push 與本機無參數仍嚴格要求 complete、具名覆核人與日期；合併前維護者須核准、更新紀錄並執行嚴格查核。分支保護未設定，不能把綠燈當自動防合併。PDF圖像替代證據僅在特定卡片、期間與明確使用者核准對應時允許 accepted_pdf，不等同原SVG已驗證。
+
+2026-12-17：PR 僅在存在 ready_for_review 紀錄時使用 pre-review；所有紀錄已 complete 時，即於 PR 上執行無參數嚴格查核。人工核准可由使用者於對話明確授權並留核准版本、日期及範圍，不等於 GitHub 原生 review。

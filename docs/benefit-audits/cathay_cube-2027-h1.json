@@ -6,8 +6,8 @@
     "until": "2027-06-30"
   },
   "checked_on": "2026-12-17",
-  "status": "ready_for_review",
-  "reviewer": "未完成人工覆核",
+  "status": "complete",
+  "reviewer": "使用者（專案維護者，於對話明確核准）",
   "sources": [
     {
       "id": "rights",
@@ -244,7 +244,7 @@
     "official_examples_tests": "complete",
     "unknowns_flagged": "complete",
     "regression_tests": "complete",
-    "independent_review": "pending"
+    "independent_review": "complete"
   },
   "findings": [
     {
@@ -506,9 +506,9 @@
   ],
   "regression": {
     "status": "complete",
-    "tested_commit": "6f8153908fa04e4c77f1ef693f8d136c5a2ca52d",
-    "run_url": "https://github.com/JubeHuang/creditCard-Assistant/actions/runs/49992758135",
-    "note": "上一提交計算與資料查核均通過；本次簡化前端的回歸測試待最新PR CI。"
+    "tested_commit": "5549a2d3bd0f8175e85c71394a6fbbd9fff6c3d0",
+    "run_url": "https://github.com/JubeHuang/creditCard-Assistant/actions/runs/49994491846",
+    "note": "使用者核准的介面版本已通過計算及資料查核 CI（49994491885）；本次僅記錄核准及明確執行嚴格查核，仍需新 commit CI。"
   },
   "scope_decisions": [
     {
@@ -560,5 +560,13 @@
       "status": "accepted"
     }
   ],
-  "image_inventory_scope": "pdf_visible"
+  "image_inventory_scope": "pdf_visible",
+  "reviewed_on": "2026-12-17",
+  "approval": {
+    "method": "user_explicit_confirmation_in_chat",
+    "approved_on": "2026-12-17",
+    "reviewed_commit": "5549a2d3bd0f8175e85c71394a6fbbd9fff6c3d0",
+    "scope": "確認目前介面調整及權益覆核結果；核准執行嚴格查核，最新 CI 通過後合併 PR #2 並檢查正式部署。",
+    "note": "記錄使用者明確核准，不宣稱另有 GitHub 原生 review 或瀏覽器視覺驗收。既有 PDF 替代證據、估算與功能範圍限制不變。"
+  }
 }
