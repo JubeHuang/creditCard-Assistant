@@ -546,6 +546,7 @@ function updatePaymentAvailability() {
 }
 document.getElementById('country').addEventListener('change', updatePaymentAvailability);
 updatePaymentAvailability();
+document.getElementById('micro-payment').addEventListener('change', updatePaymentAvailability);
 renderCardList();
 
 // Currency FX row
