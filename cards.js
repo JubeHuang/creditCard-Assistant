@@ -1,5 +1,5 @@
 // 信用卡回饋助理 — 卡片資料
-// 更新卡片優惠時只需編輯此檔案
+// 此檔案保留已整理的基礎權益；個別新年度規則與尚待整併的更新見 cardBenefitOverrides.js。
 
 const CARDS = [
   {
@@ -20,30 +20,35 @@ const CARDS = [
         "SUICA",
         "PASMO",
         "ICOCA",
-        "Amazon",
-        "Rakuten",
-        "Mercari",
-        "iHerb",
-        "淘寶",
-        "Agoda",
-        "Booking.com",
-        "Klook",
-        "KKDAY",
         "大國藥妝",
         "Sugi藥妝",
-        "Selfridge",
+        "Rakuten",
+        "Mercari",
+        "Amazon",
+        "iHerb",
+        "Selfridges",
         "eBay",
+        "淘寶",
         "Gmarket",
         "Olive Young",
         "航空公司",
         "旅行社",
+        "Booking.com",
+        "Agoda",
         "Hotels",
         "Expedia",
         "Trip.com",
         "Airbnb",
+        "Klook",
+        "KKDAY",
         "Trivago",
         "AsiaYo",
         "歐特儀松山機場停車"
+      ],
+      "bibei_insurance": [
+        "保費",
+        "壽險",
+        "產險"
       ]
     },
     "reward_rules": [
@@ -56,25 +61,7 @@ const CARDS = [
         "cap": null,
         "stackable": true,
         "priority": 1,
-        "description": "國內一般消費 1%（無上限；可與任務/精選加碼疊加）"
-      },
-      {
-        "rule_id": "bibei_domestic_task_bonus_1pct_cap200",
-        "scope": {
-          "country": "TW"
-        },
-        "rate": 0.01,
-        "cap": {
-          "period": "calendar_month",
-          "max_reward_twd": 200,
-          "cap_applies_to": "this_rule_only"
-        },
-        "requires": {
-          "task_completed": true
-        },
-        "stackable": true,
-        "priority": 2,
-        "description": "任務加碼 +1%（每月上限 200；與基本 1% 疊加）"
+        "description": "國內一般消費 1%（無上限）"
       },
       {
         "rule_id": "bibei_foreign_base_2pct",
@@ -85,40 +72,30 @@ const CARDS = [
         "cap": null,
         "stackable": true,
         "priority": 1,
-        "description": "海外一般消費 2%（無上限；可與任務/精選加碼疊加）"
+        "description": "國外一般消費 2%（無上限）"
       },
       {
-        "rule_id": "bibei_foreign_task_bonus_1pct",
-        "scope": {
-          "foreign": true
-        },
-        "rate": 0.01,
-        "cap": null,
-        "requires": {
-          "task_completed": true
-        },
-        "stackable": true,
-        "priority": 2,
-        "description": "海外任務加碼 +1%（無上限；與海外基本 2% 疊加）"
-      },
-      {
-        "rule_id": "bibei_selected_bonus_4pct_cap300",
+        "rule_id": "bibei_selected_bonus_4pct_cap800",
         "scope": {
           "merchant_group": "bibei_selected"
         },
         "rate": 0.04,
         "cap": {
-          "period": "calendar_month",
+          "period": "statement_cycle",
           "max_reward_twd": 800,
           "cap_applies_to": "this_rule_only"
         },
-        "shared_cap_group": "bibei_4pct_bonus",
+        "requires": {
+          "task_completed": true
+        },
+        "shared_cap_group": "bibei_selected_4pct_bonus",
+        "exclusive_group": "bibei_selected_4pct",
         "stackable": true,
         "priority": 3,
-        "description": "精選商家加碼 +4%（每月上限 800；可與基本/任務疊加）"
+        "description": "精選通路加碼 +4%（每帳單週期上限 800；需完成指定任務）"
       },
       {
-        "rule_id": "bibei_foreign_offline_4pct_cap300",
+        "rule_id": "bibei_foreign_offline_bonus_4pct_cap800",
         "scope": {
           "foreign": true,
           "channel": [
@@ -127,14 +104,29 @@ const CARDS = [
         },
         "rate": 0.04,
         "cap": {
-          "period": "calendar_month",
+          "period": "statement_cycle",
           "max_reward_twd": 800,
           "cap_applies_to": "this_rule_only"
         },
-        "shared_cap_group": "bibei_4pct_bonus",
+        "requires": {
+          "task_completed": true
+        },
+        "shared_cap_group": "bibei_selected_4pct_bonus",
+        "exclusive_group": "bibei_selected_4pct",
         "stackable": true,
         "priority": 3,
-        "description": "海外實體消費加碼 +4%（每月上限 800；可與基本/任務疊加）"
+        "description": "國外實體一般消費加碼 +4%（每帳單週期上限 800；需完成指定任務）"
+      },
+      {
+        "rule_id": "bibei_insurance_1_2pct",
+        "scope": {
+          "merchant_group": "bibei_insurance"
+        },
+        "rate": 0.012,
+        "cap": null,
+        "stackable": false,
+        "priority": 10,
+        "description": "保費 1.2% 現金回饋（無上限；不與一般消費回饋重複計算）"
       }
     ],
     "payment_dictionary": {
@@ -579,6 +571,7 @@ const CARDS = [
       }
     }
   },
+  // U Bear official benefits through 2027-02-28: https://event.esunbank.com.tw/credit/ubear/card.html
   {
     "card_id": "esun_ubear",
     "promo_until": "2027-02-28",
@@ -609,7 +602,9 @@ const CARDS = [
         "Gemini",
         "Steam",
         "Nintendo",
-        "PlayStation"
+        "PlayStation",
+        "Google One",
+        "Google Services"
       ]
     },
     "reward_rules": [
@@ -624,7 +619,8 @@ const CARDS = [
         },
         "stackable": true,
         "priority": 1,
-        "description": "國內外一般消費 1%（無上限；需帳單e化＋玉山臺幣帳戶自動扣繳）"
+        "description": "國內外一般消費 1%（無上限；需帳單e化＋玉山臺幣帳戶自動扣繳）",
+        "valid_until": "2027-02-28"
       },
       {
         "rule_id": "ubear_online_bonus_2pct_cap150",
@@ -644,14 +640,20 @@ const CARDS = [
         "stackable": true,
         "priority": 2,
         "exclusive_group": "ubear_online_bonus",
-        "description": "網路消費加碼 +2%（與基本 1% 疊加，合計最高 3%；每期上限 150）"
+        "description": "網路消費加碼 +2%（與基本 1% 疊加，合計最高 3%；每期上限 150）",
+        "shared_cap_group": "ubear_online_bonus",
+        "valid_until": "2027-02-28"
       },
       {
         "rule_id": "ubear_mobile_pay_bonus_2pct_cap150",
         "scope": {
           "payment_method_in": [
-            "line_pay"
-          ]
+            "line_pay",
+            "jkopay",
+            "allpay",
+            "fullpay"
+          ],
+          "country": "TW"
         },
         "rate": 0.02,
         "cap": {
@@ -664,7 +666,9 @@ const CARDS = [
         "stackable": true,
         "priority": 2,
         "exclusive_group": "ubear_online_bonus",
-        "description": "指定行動支付加碼 +2%（與基本 1% 疊加，合計最高 3%；與網路消費共用每期上限 150）"
+        "description": "指定行動支付加碼 +2%（與基本 1% 疊加，合計最高 3%；與網路消費共用每期上限 150）",
+        "shared_cap_group": "ubear_online_bonus",
+        "valid_until": "2027-02-28"
       },
       {
         "rule_id": "ubear_streaming_10pct_cap100",
@@ -678,12 +682,18 @@ const CARDS = [
         },
         "stackable": false,
         "priority": 10,
-        "description": "指定數位訂閱平台 10%（每期上限 100；不另累計一般消費與網路消費回饋）"
+        "description": "指定數位訂閱平台 10%（每期上限 100；不另累計一般消費與網路消費回饋）",
+        "valid_until": "2027-02-28"
       }
     ],
     "payment_dictionary": {
       "supported_default": [
-        "physical_card"
+        "physical_card",
+        "line_pay",
+        "jkopay",
+        "apple_pay",
+        "allpay",
+        "fullpay"
       ]
     },
     "merchant_payment_restrictions": {
@@ -1252,7 +1262,8 @@ const CARDS = [
         },
         "stackable": true,
         "priority": 2,
-        "description": "生活玩家精選通路加碼 +9%（與基本 1% 疊加，最高 10%；每月上限 500）"
+        "description": "生活玩家精選通路加碼 +9%（與基本 1% 疊加，最高 10%；每月上限 500）",
+        "shared_cap_group": "aov_bonus_monthly_500"
       },
       {
         "rule_id": "aov_overseas_offline_bonus_4pct_cap500",
@@ -1270,7 +1281,7 @@ const CARDS = [
           ],
           "payment_method_in": [
             "physical_card",
-            "apple_pay",
+            "apple_pay"
           ],
           "exclude_categories": "excluded_categories"
         },
@@ -1284,13 +1295,14 @@ const CARDS = [
         },
         "stackable": true,
         "priority": 2,
-        "description": "日韓泰／新加坡／美洲／歐洲實體消費加碼 +4%（與基本 1% 疊加，最高 5%；每月上限 500）"
+        "description": "日韓泰／新加坡／美洲／歐洲實體消費加碼 +4%（與基本 1% 疊加，最高 5%；每月上限 500）",
+        "shared_cap_group": "aov_bonus_monthly_500"
       }
     ],
     "payment_dictionary": {
       "supported_default": [
         "physical_card",
-        "apple_pay",
+        "apple_pay"
       ]
     },
     "merchant_payment_restrictions": {
@@ -1387,12 +1399,12 @@ const CARDS = [
     },
     "merchant_groups": {
       "tian_tian_shua": [
-        "7-11",
-        "全家",
-        "家樂福",
+        "萬家福",
+        "樂家康",
         "大買家",
         "唐吉訶德",
         "LOPIA",
+        "智生活",
         "臺鐵",
         "高鐵",
         "台灣大車隊",
@@ -1414,8 +1426,7 @@ const CARDS = [
         "大樹藥局",
         "丁丁藥局",
         "佑全保健藥妝",
-        "健康人生藥局",
-        "智生活"
+        "健康人生藥局"
       ],
       "da_bi_shua": [
         "新光三越(含skm pay)",
@@ -1447,7 +1458,8 @@ const CARDS = [
         "GU",
         "ZARA",
         "NET",
-        "lululemon"
+        "lululemon",
+        "漢神洲際"
       ],
       "hao_xiang_shua": [
         "全臺餐飲(不含餐券)",
@@ -1511,7 +1523,6 @@ const CARDS = [
         "Claude"
       ],
       "wan_lv_shua": [
-        "海外消費(含實體及線上、歐洲國家交易)",
         "中華航空",
         "長榮航空",
         "星宇航空",
@@ -1597,6 +1608,133 @@ const CARDS = [
         "金韓食",
         "色鼎",
         "涮屋馬"
+      ],
+      // 韓國台新Pay+合作店家供搜尋，並非完整白名單；實際受理依門市櫃台標示為準。
+      "taishin_pay_plus_kr": [
+        "GS25",
+        "CU",
+        "7-11",
+        "emart24",
+        "Paris Baguette",
+        "南浦雪濃湯 Nampo Seolleongtang",
+        "London Bagel Museum",
+        "Tous les Jours",
+        "Perment Bakeshop",
+        "姊妹麵條 Sisters Noodle",
+        "COMPOSE COFFEE",
+        "A TWOSOME PLACE",
+        "PASCUCCI",
+        "MEGA COFFEE",
+        "CAFE LAYERED",
+        "TERAROSA",
+        "Mammoth Coffee",
+        "dal.komm COFFEE",
+        "EDIYA COFFEE",
+        "UNIQLO",
+        "DAISO",
+        "LOTTE Super",
+        "新世界免稅店 SHINSEGAE DUTY FREE",
+        "innisfree",
+        "GS THE FRESH",
+        "Hanaro Mart",
+        "Galleria 百貨",
+        "Delight Dermatology",
+        "COVERNAT",
+        "加勒比海灣 Caribbean Bay",
+        "愛寶樂園 Everland",
+        "MUSINSA"
+      ],
+      "tian_tian_shua_taishinpay_only": [
+        "7-11",
+        "全家"
+      ],
+      "chill_10pct": [
+        "詹記",
+        "萬客什鍋",
+        "海底撈",
+        "屋馬",
+        "茶六",
+        "新村站著吃",
+        "燒肉政宗",
+        "碳佐麻里",
+        "雞湯大叔",
+        "gonna",
+        "BRUN",
+        "CAFE ACME",
+        "The Antipodean",
+        "貳樓",
+        "樂子",
+        "Fake Sober",
+        "Draft Land",
+        "臺虎精釀",
+        "ABV",
+        "Bar TCRC",
+        "Bar Home",
+        "Phowa",
+        "MOONROCK",
+        "50嵐",
+        "得正",
+        "五桐號",
+        "龜記",
+        "UG TEA",
+        "叮哥",
+        "CAFE!N",
+        "%Arabica",
+        "COMPOSE COFFEE",
+        "台灣代駕",
+        "Motodomo"
+      ],
+      "chill_5pct": [
+        "饗饗",
+        "NAGOMI",
+        "WEVERSE",
+        "K-MONSTAR",
+        "微樂客",
+        "五大唱片",
+        "仙女樹",
+        "FANME",
+        "NOL",
+        "巴哈姆特",
+        "BOOK WALKER",
+        "Animate",
+        "樂天KOBO",
+        "Readmoo",
+        "Netflix",
+        "Disney+",
+        "愛爾達",
+        "好好生醫",
+        "POPCARE",
+        "營養師輕食",
+        "VITABOX",
+        "MYPROTEIN",
+        "UrMart",
+        "Anytime Fitness",
+        "健身工廠",
+        "World Gym",
+        "超核心",
+        "KX PILATES",
+        "虎鐵",
+        "17FIT",
+        "Adidas",
+        "New Balance",
+        "PUMA",
+        "Onitsuka Tiger",
+        "Nike",
+        "HOKA",
+        "Salomon",
+        "lululemon",
+        "Pinkoi"
+      ],
+      "chill_3_3pct": [
+        "Apple 直營",
+        "Studio A",
+        "DJI",
+        "Insta360",
+        "GoPro",
+        "蝦皮",
+        "淘寶",
+        "酷澎",
+        "Uber Eats"
       ]
     },
     "reward_rules": [
@@ -1615,51 +1753,6 @@ const CARDS = [
         "description": "一般消費 0.3%（無上限）"
       },
       {
-        "rule_id": "richart_payzhe_taishinpay_bonus_3_5pct",
-        "scope": {
-          "plan": "pay_zhe_shua",
-          "payment_method": "taishin_pay",
-          "channel": [
-            "online",
-            "offline"
-          ]
-        },
-        "rate": 0.035,
-        "cap": null,
-        "stackable": true,
-        "priority": 2,
-        "requires": {
-          "user_level": "level2",
-          "autopay_enabled": true
-        },
-        "description": "Pay著刷：台新Pay／台新Pay+ 加碼 +3.5%（與一般 0.3% 合計 3.8%；需切方案）",
-        "exclusive_group": "richart_plan_bonus"
-      },
-      {
-        "rule_id": "richart_payzhe_linepay_bonus_2pct",
-        "scope": {
-          "plan": "pay_zhe_shua",
-          "payment_method_in": [
-            "line_pay",
-            "fullpay"
-          ],
-          "channel": [
-            "online",
-            "offline"
-          ]
-        },
-        "rate": 0.02,
-        "cap": null,
-        "stackable": true,
-        "priority": 2,
-        "requires": {
-          "user_level": "level2",
-          "autopay_enabled": true
-        },
-        "description": "Pay著刷：LINE Pay／全盈+Pay 加碼 +2.0%（與一般 0.3% 合計 2.3%；需切方案）",
-        "exclusive_group": "richart_plan_bonus"
-      },
-      {
         "rule_id": "richart_5plans_bonus_3pct",
         "scope": {
           "requires_plan_switch": true,
@@ -1673,7 +1766,7 @@ const CARDS = [
           "payment_method_in": [
             "physical_card",
             "taishin_pay",
-            "apple_pay",
+            "apple_pay"
           ],
           "merchant_group_in": [
             "tian_tian_shua",
@@ -1691,8 +1784,111 @@ const CARDS = [
           "user_level": "level2",
           "autopay_enabled": true
         },
-        "description": "天天刷／大筆刷／好饗刷／數趣刷／玩旅刷加碼 +3.0%（與一般 0.3% 合計 3.3%；需切方案）",
-        "exclusive_group": "richart_plan_bonus"
+        "exclusive_group": "richart_plan_bonus",
+        "description": "五大方案指定通路加碼 +3.0%（與一般 0.3% 合計 3.3%；需切方案）"
+      },
+      {
+        "rule_id": "richart_tiantian_convenience_taishinpay_bonus_3pct",
+        "scope": {
+          "requires_plan_switch": true,
+          "plan": "tian_tian_shua",
+          "payment_method": "taishin_pay",
+          "merchant_group": "tian_tian_shua_taishinpay_only"
+        },
+        "rate": 0.03,
+        "cap": null,
+        "stackable": true,
+        "priority": 3,
+        "requires": {
+          "user_level": "level2",
+          "autopay_enabled": true
+        },
+        "exclusive_group": "richart_plan_bonus",
+        "description": "天天刷：7-11／全家使用台新Pay加碼 +3.0%（合計 3.3%；需切方案）"
+      },
+      {
+        "rule_id": "richart_wanlv_foreign_currency_bonus_3pct",
+        "scope": {
+          "requires_plan_switch": true,
+          "plan": "wan_lv_shua",
+          "foreign_currency": true
+        },
+        "rate": 0.03,
+        "cap": null,
+        "stackable": true,
+        "priority": 3,
+        "requires": {
+          "user_level": "level2",
+          "autopay_enabled": true
+        },
+        "exclusive_group": "richart_plan_bonus",
+        "description": "玩旅刷：外幣交易加碼 +3.0%（與一般 0.3% 合計 3.3%；需切方案）"
+      },
+      {
+        "rule_id": "richart_payzhe_taishinpay_bonus_3_5pct",
+        "scope": {
+          "plan": "pay_zhe_shua",
+          "payment_method": "taishin_pay",
+          "channel": [
+            "online",
+            "offline"
+          ]
+        },
+        "rate": 0.035,
+        "cap": null,
+        "stackable": true,
+        "priority": 3,
+        "requires": {
+          "user_level": "level2",
+          "autopay_enabled": true
+        },
+        "exclusive_group": "richart_plan_bonus",
+        "description": "Pay著刷：台新Pay加碼 +3.5%（與一般 0.3% 合計 3.8%；需切方案）"
+      },
+      {
+        "rule_id": "richart_payzhe_linepay_bonus_2pct",
+        "scope": {
+          "plan": "pay_zhe_shua",
+          "payment_method_in": [
+            "line_pay",
+            "fullpay"
+          ],
+          "channel": [
+            "online",
+            "offline"
+          ]
+        },
+        "rate": 0.02,
+        "cap": null,
+        "stackable": true,
+        "priority": 3,
+        "requires": {
+          "user_level": "level2",
+          "autopay_enabled": true
+        },
+        "exclusive_group": "richart_plan_bonus",
+        "description": "Pay著刷：LINE Pay／全盈+Pay加碼 +2.0%（與一般 0.3% 合計 2.3%；需切方案）"
+      },
+      {
+        "rule_id": "richart_payzhe_taishinpayplus_jpkr_bonus_3_5pct",
+        "scope": {
+          "plan": "pay_zhe_shua",
+          "payment_method": "taishin_pay_plus",
+          "country_in": [
+            "JP",
+            "KR"
+          ]
+        },
+        "rate": 0.035,
+        "cap": null,
+        "stackable": true,
+        "priority": 4,
+        "requires": {
+          "user_level": "level2",
+          "autopay_enabled": true
+        },
+        "exclusive_group": "richart_plan_bonus",
+        "description": "Pay著刷：台新Pay+ 日本／韓國加碼 +3.5%（與一般 0.3% 合計 3.8%；免 1.5% 國外交易服務費）"
       },
       {
         "rule_id": "richart_weekend_shua_bonus_1_7pct",
@@ -1720,21 +1916,82 @@ const CARDS = [
           "user_level": "level2",
           "autopay_enabled": true
         },
-        "description": "假日刷加碼 +1.7%（與一般 0.3% 合計 2.0%；需切方案）",
-        "exclusive_group": "richart_plan_bonus"
+        "exclusive_group": "richart_plan_bonus",
+        "description": "假日刷加碼 +1.7%（與一般 0.3% 合計 2.0%；需切方案）"
+      },
+      {
+        "rule_id": "richart_chill_10pct_total",
+        "scope": {
+          "requires_plan_switch": true,
+          "plan": "chill_shua",
+          "merchant_group": "chill_10pct"
+        },
+        "rate": 0.097,
+        "cap": null,
+        "stackable": true,
+        "priority": 4,
+        "requires": {
+          "user_level": "level2",
+          "autopay_enabled": true
+        },
+        "exclusive_group": "richart_plan_bonus",
+        "valid_until": "2026-12-31",
+        "display_name": "Chill刷指定通路加碼",
+        "description": "Chill刷指定通路加碼 +9.7%（與一般 0.3% 合計 10%；需切方案）"
+      },
+      {
+        "rule_id": "richart_chill_5pct_total",
+        "scope": {
+          "requires_plan_switch": true,
+          "plan": "chill_shua",
+          "merchant_group": "chill_5pct"
+        },
+        "rate": 0.047,
+        "cap": null,
+        "stackable": true,
+        "priority": 4,
+        "requires": {
+          "user_level": "level2",
+          "autopay_enabled": true
+        },
+        "exclusive_group": "richart_plan_bonus",
+        "valid_until": "2026-12-31",
+        "display_name": "Chill刷指定通路加碼",
+        "description": "Chill刷指定通路加碼 +4.7%（與一般 0.3% 合計 5%；需切方案）"
+      },
+      {
+        "rule_id": "richart_chill_3_3pct_total",
+        "scope": {
+          "requires_plan_switch": true,
+          "plan": "chill_shua",
+          "merchant_group": "chill_3_3pct"
+        },
+        "rate": 0.03,
+        "cap": null,
+        "stackable": true,
+        "priority": 4,
+        "requires": {
+          "user_level": "level2",
+          "autopay_enabled": true
+        },
+        "exclusive_group": "richart_plan_bonus",
+        "valid_until": "2026-12-31",
+        "display_name": "Chill刷指定通路加碼",
+        "description": "Chill刷指定通路加碼 +3.0%（與一般 0.3% 合計 3.3%；需切方案）"
       }
     ],
     "fee_waiver_by_payment": {
-      "paypay": true
+      "paypay": true,
+      "taishin_pay_plus": true
     },
     "payment_dictionary": {
       "supported_default": [
         "physical_card",
         "apple_pay",
         "line_pay",
-        "taishin_pay",
         "fullpay",
-        "paypay"
+        "taishin_pay",
+        "taishin_pay_plus"
       ]
     },
     "merchant_payment_restrictions": {

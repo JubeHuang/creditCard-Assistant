@@ -6,53 +6,230 @@
 // ============================================================
 // Helpers
 // ============================================================
-const MERCHANT_ALIASES = {
-  '7-eleven': '7-11',
-  '7eleven': '7-11',
-  '7 eleven': '7-11',
-  '蝦皮購物': '蝦皮',
-  '全家便利商店': '全家',
-};
+// Confirmed display aliases; preserve bank merchant lists and transaction conditions.
+const MERCHANT_ALIAS_GROUPS = [
+  [
+    "7-11",
+    "7-ELEVEN",
+    "7eleven",
+    "7 eleven"
+  ],
+  [
+    "蝦皮",
+    "蝦皮購物"
+  ],
+  [
+    "全家",
+    "全家便利商店"
+  ],
+  [
+    "Pokémon Center",
+    "Pokemon Center",
+    "寶可夢中心"
+  ],
+  [
+    "Onitsuka Tiger",
+    "鬼塚虎"
+  ],
+  [
+    "KKday",
+    "KKDAY"
+  ],
+  [
+    "App Store",
+    "APP Store"
+  ],
+  [
+    "foodpanda",
+    "Foodpanda"
+  ],
+  [
+    "yoxi",
+    "Yoxi"
+  ],
+  [
+    "adidas",
+    "Adidas"
+  ],
+  [
+    "% Arabica",
+    "%Arabica"
+  ],
+  [
+    "OPENTIX 兩廳院文化生活",
+    "OPENTIX兩廳院文化生活"
+  ],
+  [
+    "酷澎 Coupang",
+    "Coupang 酷澎",
+    "酷澎(Coupang)",
+    "酷澎",
+    "Coupang 酷澎(台灣)"
+  ],
+  [
+    "新世界免稅店",
+    "新世界免稅店 SHINSEGAE DUTY FREE"
+  ],
+  [
+    "IKEA",
+    "IKEA 宜家家居"
+  ],
+  [
+    "momo",
+    "momo購物網"
+  ],
+  [
+    "Hotels.com",
+    "Hotels"
+  ],
+  [
+    "易遊網",
+    "ezTravel易遊網"
+  ],
+  [
+    "日本環球影城 USJ",
+    "大阪環球影城",
+    "日本環球影城",
+    "USJ"
+  ],
+  [
+    "三創生活園區",
+    "三創生活"
+  ],
+  [
+    "超核心健身中心",
+    "超核心"
+  ],
+  [
+    "雄獅旅遊",
+    "雄獅旅行社"
+  ],
+  [
+    "高鐵",
+    "台灣高鐵"
+  ],
+  [
+    "萊爾富",
+    "萊爾富便利商店"
+  ],
+  [
+    "中油直營站",
+    "中油直營",
+    "台灣中油 直營站",
+    "台灣中油-直營站"
+  ],
+  [
+    "EVOASIS",
+    "源點EVOASIS"
+  ],
+  [
+    "EVALUE",
+    "華城電能EVALUE"
+  ],
+  [
+    "車麻吉",
+    "Autopass(車麻吉)"
+  ],
+  [
+    "LOPIA",
+    "LOPIA台灣"
+  ],
+  [
+    "遠東SOGO",
+    "遠東SOGO百貨"
+  ],
+  [
+    "新光三越",
+    "新光三越(含skm pay)"
+  ],
+  [
+    "Big City 遠東巨城",
+    "遠東巨城",
+    "Big City遠東巨城購物中心"
+  ],
+  [
+    "誠品生活",
+    "誠品生活(含線上)"
+  ],
+  [
+    "PChome 24h購物",
+    "PChome"
+  ],
+  [
+    "SKM Park",
+    "SKM Park Outlets"
+  ]
+];
 
-const MERCHANT_DISPLAY_NAMES = {
-  '7-11': '7-11',
-  '蝦皮': '蝦皮',
-  '全家': '全家',
-};
-
+function merchantKey(value) {
+  return String(value || '').normalize('NFKC').trim().toLowerCase();
+}
+const MERCHANT_ALIAS_INDEX = new Map();
+for (const names of MERCHANT_ALIAS_GROUPS) {
+  for (const name of names) MERCHANT_ALIAS_INDEX.set(merchantKey(name), names[0]);
+}
 function normMerchant(str) {
-  const s = String(str || '').trim().toLowerCase();
-  return MERCHANT_ALIASES[s] || s;
+  const key = merchantKey(str);
+  return merchantKey(MERCHANT_ALIAS_INDEX.get(key) || key);
 }
-
 function getMerchantDisplayName(str) {
-  const normalized = normMerchant(str);
-  return MERCHANT_DISPLAY_NAMES[normalized] || str;
+  return MERCHANT_ALIAS_INDEX.get(merchantKey(str)) || str;
+}
+function merchantSearchKey(str) {
+  return merchantKey(str).normalize('NFD').replace(/\p{M}/gu,'').replace(/\s+/g,'');
+}
+function getMerchantSearchNames(display) {
+  return MERCHANT_ALIAS_GROUPS.find(names => merchantKey(names[0]) === merchantKey(display)) || [display];
+}
+// Keep distinct services separate in the legacy substring matcher.
+const DISTINCT_MERCHANT_PAIRS = [
+  ['uber','uber eats'],['nol','nol world'],['net','netflix'],
+  ['全聯','大全聯'],['全支付','全支付國內合作通路'],
+  ['apple 直營','app store'],['apple 直營','apple 媒體服務'],['app store','apple 媒體服務'],
+  ['lalaport','lalaport南港'],['lalaport','lalaport台中'],['lalaport','mitsui shopping park lalaport(南港/台中)'],
+  ['lalaport','mitsui shopping park lalaport 南港'],['lalaport','mitsui shopping park lalaport 台中'],
+  ['att','att 4 fun']
+];
+function merchantMatches(left, right, exact = false) {
+  const l=normMerchant(left), r=normMerchant(right);
+  if(!l || !r) return false;
+  if(l===r) return true;
+  if(exact || DISTINCT_MERCHANT_PAIRS.some(([x,y])=>(l===x&&r===y)||(l===y&&r===x))) return false;
+  // Retain original substring behavior without inventing broader matches from aliases.
+  const rawL=merchantKey(left),rawR=merchantKey(right);
+  return rawL.includes(rawR)||rawR.includes(rawL);
 }
 
-// All merchants for autocomplete
-// ============================================================
+// Count unique card IDs, not occurrences or aliases.
 function getAllMerchants(date = new Date()) {
-  const map = {};
+  const index = new Map();
   for (const original of CARDS) {
     const card = cardForBenefitDate(original,date);
     if (!card.merchant_groups || card.cube_expired) continue;
     for (const [group,merchants] of Object.entries(card.merchant_groups)) {
       if(group.startsWith('cube_base_')||group==='cube_never_reward'||group==='cube_insurance') continue;
       for (const merchant of merchants) {
-        const displayName = getMerchantDisplayName(merchant);
-        if (!map[displayName]) map[displayName] = [];
-        if (!map[displayName].includes(card.card_name)) map[displayName].push(card.card_name);
+        const display = getMerchantDisplayName(merchant);
+        if (!index.has(display)) index.set(display,new Map());
+        index.get(display).set(card.card_id,card.card_name);
       }
     }
   }
-  return map;
+  return Object.fromEntries([...index].map(([name,cards])=>[name,[...cards.values()]]));
 }
-const ALL_MERCHANTS=getAllMerchants();
+function searchMerchants(query, date = new Date()) {
+  const key=merchantSearchKey(query);
+  if(!key) return [];
+  return Object.entries(getAllMerchants(date)).map(([name,cards],i)=>{
+    const keys=getMerchantSearchNames(name).map(merchantSearchKey);
+    const rank=keys.includes(key)?0:keys.some(k=>k.startsWith(key))?1:keys.some(k=>k.includes(key))?2:3;
+    return {name,cards,rank,i};
+  }).filter(x=>x.rank<3).sort((x,y)=>x.rank-y.rank||x.i-y.i).map(({name,cards})=>[name,cards]);
+}
 
 // Keep the buttons and automatic recommendations on the same country policy.
 const PAYMENTS_BY_COUNTRY = {
-  TW: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay', 'fullpay', 'allpay', 'pxpay', 'my_famipay', 'formosa_pay'],
+  TW: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay', 'fullpay', 'allpay', 'pxpay', 'my_famipay', 'formosa_pay', 'jkopay'],
   JP: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay_plus', 'paypay'],
   KR: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay_plus'],
 };
@@ -61,19 +238,19 @@ function isPaymentAvailableInCountry(pm, country) {
 }
 
 function isPaymentAllowed(pm, merchant, card) {
+  if (pm === 'jkopay') return ['esun_kumamon_jpy', 'esun_ubear'].includes(card.card_id);
   if(pm==='my_famipay'||pm==='formosa_pay') {
     return card.cube_version==='2027-h1'&&!card.cube_expired&&Boolean(merchant)&&merchantInGroup(merchant,card,pm==='my_famipay'?'cube_family':'cube_formosa_fuel');
   }
+  if(pm==='allpay' && card.card_id==='esun_ubear') return true;
   if(pm==='allpay'||pm==='pxpay') {
     if(card.cube_version!=='2027-h1'||card.cube_expired) return false;
     return Boolean(merchant)&&merchantInGroup(merchant,card,pm==='allpay'?'cube_allpay':'cube_pxpay');
   }
   if (!merchant) return true;
   const restrictions = card.merchant_payment_restrictions || {};
-  const nm = normMerchant(merchant);
   for (const [key, rules] of Object.entries(restrictions)) {
-    const nk = normMerchant(key);
-    if (nm === nk || nm.includes(nk) || nk.includes(nm)) {
+    if (merchantMatches(merchant, key)) {
       if (!(pm in rules)) return true;
       return rules[pm].includes(card.bank);
     }
@@ -84,13 +261,12 @@ function isPaymentAllowed(pm, merchant, card) {
 function merchantInGroup(merchant, card, groupKey) {
   const groups = card.merchant_groups || {};
   const list = groups[groupKey] || [];
-  const nm = normMerchant(merchant);
-  if(!nm) return false;
-  if(card.cube_version) return list.some(m=>normMerchant(m)===nm);
-  return list.some(m => normMerchant(m) === nm || nm.includes(normMerchant(m)) || normMerchant(m).includes(nm));
+  return list.some(m => merchantMatches(merchant,m,Boolean(card.cube_version)));
 }
 
 function scopeMatches(scope, ctx, card) {
+  if (scope.currency && ctx.currency !== scope.currency) return false;
+  if (scope.kumamon_korea_qualified && !ctx.kumamonKoreaQualified) return false;
   // country
   if (scope.country && scope.country !== 'ANY') {
     if (ctx.country !== scope.country) return false;
@@ -115,6 +291,7 @@ function scopeMatches(scope, ctx, card) {
   }
   // Use _allowedPayments (filtered by merchant restrictions) if available
   const effPay = ctx._allowedPayments !== undefined ? ctx._allowedPayments : ctx.payments;
+  if (scope.payment_method_not_in && effPay?.some(p => scope.payment_method_not_in.includes(p))) return false;
   // payment_method (single — exact match required)
   if (scope.payment_method) {
     if (!effPay || !effPay.includes(scope.payment_method)) return false;
@@ -123,6 +300,7 @@ function scopeMatches(scope, ctx, card) {
   if (scope.payment_method_in) {
     if (!effPay || !effPay.some(p => scope.payment_method_in.includes(p))) return false;
   }
+  if (scope.merchant_exact && normMerchant(ctx.merchant || '') !== normMerchant(scope.merchant_exact)) return false;
   // merchant_group
   if (scope.merchant_group) {
     if (!ctx.merchant) return false;
@@ -165,22 +343,37 @@ function getSpendingLimitNotes(ruleDetails) {
     const labels = [...new Set(rules.map(rule => rule.display_name || (rule.description || '加碼回饋').split('（')[0]))].join('／');
     const period = periods[first.cap.period] || '活動期間';
     const shared = first.shared_cap_group ? '；與其他適用通路共用額度' : '';
-    return { type: 'info', text: `${labels}：${period}刷卡上限約 NT$${format(limit)}（回饋上限 NT$${format(first.cap.max_reward_twd)}${shared}）` };
+    return { type: 'info', text: `${labels}：${period}回饋上限 NT$${format(first.cap.max_reward_twd)}；可刷金額約 NT$${format(limit)}${shared}` };
   });
-  notes.push({ type: 'info', text: '刷卡上限為完整回饋額度換算，外幣以折合台幣計；未扣除本期已使用額度。' });
+  notes.push({ type: 'info', text: '可刷金額指用完完整回饋額度所需的消費金額，外幣以折合台幣計；未扣除本期已使用額度。' });
   if (ruleDetails.some(({ rule }) => !rule.cap)) {
     notes.push({ type: 'info', text: '有上限的加碼用完後，無上限的回饋仍繼續計算。' });
   }
   return notes;
 }
 
+function taipeiBenefitDate(date = new Date()) {
+  return cubeTaiwanDate(date);
+}
+
+// Explicit non-general-consumption merchant exclusions; do not infer the acquiring platform.
+function isEsunExcludedMerchant(merchant) {
+  const name = (merchant || '').trim().toLowerCase().replace(/\s+/g, '');
+  return /^(7[-–]?11|711|7[-–]?eleven|統一超商|全家(便利商店)?|familymart|萊爾富|hilife|ok(超商|便利商店|mart)?|全聯(福利中心|線上購)?|大全聯|pxmart|pxgo!?)(?:$|[（(]|門市|分店)/i.test(name)
+    || /繳稅|稅款|稅費|政府規費|非一般消費|繳費平台|電子票證加值|電子支付儲值|水電瓦斯費|醫療費用|學費/.test(name);
+}
+function isJKOPayInPeriod(card, date) {
+  return card.card_id === 'esun_ubear' ? date <= '2027-02-28' :
+    card.card_id === 'esun_kumamon_jpy' && date >= '2027-01-01' && date <= '2027-03-31';
+}
 function calcRewardForCard(card, ctx, fxRate) {
-  card=cardForBenefitDate(card,ctx.consumptionDate||ctx.transactionDate||new Date());
+  const benefitDate = taipeiBenefitDate(ctx.consumptionDate || ctx.transactionDate || ctx.benefitDate || new Date());
+  card=cardForBenefitDate(card,benefitDate);
   // Pre-filter payments by merchant restrictions
   const _allowedPayments = ctx.payments
-    ? ctx.payments.filter(pm => isPaymentAvailableInCountry(pm, ctx.country) && isPaymentAllowed(pm, ctx.merchant, card))
+    ? ctx.payments.filter(pm => isPaymentAvailableInCountry(pm, ctx.country) && isPaymentAllowed(pm, ctx.merchant, card) && (pm !== 'jkopay' || isJKOPayInPeriod(card, benefitDate)))
     : null;
-  if (ctx.payments && _allowedPayments.length === 0 && (ctx.merchant || ctx.payments.some(pm=>['allpay','pxpay','my_famipay','formosa_pay'].includes(pm)))) {
+  if (ctx.payments && _allowedPayments.length === 0 && (ctx.merchant || ctx.payments.some(pm=>['allpay','pxpay','my_famipay','formosa_pay','jkopay'].includes(pm)))) {
     return {
       card,
       amountTWD: ctx.currency === 'TWD' ? ctx.amount : ctx.amount * fxRate,
@@ -209,7 +402,30 @@ function calcRewardForCard(card, ctx, fxRate) {
 
   // ctx.payments is an array of selected payment methods
   // Filter applicable rules
+  const datedCard = ['esun_kumamon_jpy', 'esun_ubear', 'taishin_richart'].includes(card.card_id);
+  const esunExcluded = card.bank === '玉山銀行' && ctx.country === 'TW' && isEsunExcludedMerchant(ctx.merchant);
+  const isUBear = card.card_id === 'esun_ubear';
+  const isRichart = card.card_id === 'taishin_richart';
+  const ubearBonusExcluded = isUBear && /保費|保險/.test(ctx.merchant || '');
+  const richartRetailExcluded = isRichart && ctx.country === 'TW' && /^(7-?11|7-eleven|全家|萊爾富|ok超商|全聯|大全聯)$/i.test(normMerchant(ctx.merchant || ''));
+  const richartUnrewarded = isRichart && (/繳稅|稅款|稅費|政府規費|繳費平台|電子票證加值|電子支付儲值|醫療費用|學費/.test(ctx.merchant || '') || ctx.richartInstallment === true);
+  const richartLimitKnown = Number.isFinite(ctx.richartCreditLimitTWD) && ctx.richartCreditLimitTWD >= 0 && Number.isFinite(ctx.richartSpecifiedSpendTWD) && ctx.richartSpecifiedSpendTWD >= 0;
+  const richartEligibleAmount = richartLimitKnown ? Math.min(amountTWD,Math.max(0,ctx.richartCreditLimitTWD+300000-ctx.richartSpecifiedSpendTWD)) : amountTWD;
   const applicableRules=card.reward_rules.filter(r=>{
+    if (datedCard && ((r.valid_from && r.valid_from > benefitDate) || (r.valid_until && r.valid_until < benefitDate))) return false;
+    if (esunExcluded || (ubearBonusExcluded && r.exclusive_group === 'ubear_online_bonus')) return false;
+    if (isUBear && r.exclusive_group === 'ubear_online_bonus' && ctx.channel === 'offline' && !(_allowedPayments || []).some(pm=>['line_pay','jkopay','allpay','fullpay'].includes(pm))) return false;
+    if (isRichart) {
+      if (richartUnrewarded) return false;
+      if (r.exclusive_group === 'richart_plan_bonus') {
+        const id=r.rule_id;
+        const pm=_allowedPayments || [];
+        if (id==='richart_payzhe_linepay_bonus_2pct' && (ctx.country!=='TW'||ctx.currency!=='TWD'||richartRetailExcluded)) return false;
+        if (richartRetailExcluded && (/全聯|大全聯/.test(ctx.merchant || '') || !pm.includes('taishin_pay') || amountTWD>3000)) return false;
+        if (id==='richart_wanlv_foreign_currency_bonus_3pct' && !pm.some(p=>['physical_card','apple_pay','taishin_pay'].includes(p))) return false;
+        if (id.startsWith('richart_chill_') && !pm.some(p=>['physical_card','apple_pay','taishin_pay','line_pay'].includes(p))) return false;
+      }
+    }
     if(card.cube_version){
       if(merchantInGroup(ctx.merchant,card,'cube_never_reward') || !cubeEligibility.general) return false;
       if(r.cube_specified && !cubeEligibility.specified) return false;
@@ -256,13 +472,15 @@ function calcRewardForCard(card, ctx, fxRate) {
     finalRules = allChosen;
   }
 
+  if (richartRetailExcluded && !finalRules.some(r=>r.exclusive_group==='richart_plan_bonus')) finalRules=[];
+
   // Calculate reward per rule
   let totalRewardTWD = 0;
   const ruleDetails = [];
   const sharedCapUsed = {}; // shared_cap_group -> amount used so far
 
   for (const rule of finalRules) {
-    let reward = rule.rate * amountTWD;
+    let reward = rule.rate * (isRichart && rule.exclusive_group==='richart_plan_bonus' ? richartEligibleAmount : amountTWD);
 
     if (rule.shared_cap_group && rule.cap) {
       // Shared cap: total across all rules in the group cannot exceed cap
@@ -284,10 +502,17 @@ function calcRewardForCard(card, ctx, fxRate) {
       }
     }
     if(card.cube_version) reward=Math.round(reward);
+    if(isUBear) reward=Math.floor(reward+1e-9);
     totalRewardTWD += reward;
     ruleDetails.push({ rule, rewardTWD: reward });
   }
 
+  // Taishin describes a per-transaction points floor; keep detail and total consistent.
+  if(isRichart && ruleDetails.length){
+    const rounded=Math.floor(totalRewardTWD+1e-9);
+    ruleDetails[ruleDetails.length-1].rewardTWD-=totalRewardTWD-rounded;
+    totalRewardTWD=rounded;
+  }
   const netRewardTWD = totalRewardTWD - fxFee;
   const effectiveRate = amountTWD > 0 ? (netRewardTWD / amountTWD) : 0;
 
@@ -304,6 +529,18 @@ function calcRewardForCard(card, ctx, fxRate) {
 
   const cubeSpecified=card.cube_version&&finalRules.some(r=>r.cube_specified);
   const notes=cubeSpecified?[]:getSpendingLimitNotes(ruleDetails);
+  if(isRichart && finalRules.some(r=>r.exclusive_group==='richart_plan_bonus')){
+    const index=notes.findIndex(n=>n.text==='本次適用回饋：無刷卡金額上限');
+    if(index>=0) notes.splice(index,1);
+    notes.push({type:'info',text:'每期指定消費可刷金額：永久信用額度＋NT$300,000；切換刷與保費共用，超額僅計合格一般消費0.3%。'});
+    if(!richartLimitKnown) notes.push({type:'info',text:'未輸入當期已用額度，暫按完整指定消費額度估算。'});
+    else notes.push({type:'info',text:'本期剩餘指定消費額度 NT$'+Math.max(0,ctx.richartCreditLimitTWD+300000-ctx.richartSpecifiedSpendTWD).toLocaleString('zh-TW')});
+  }
+  if (esunExcluded) notes.push({ type: 'warning', text: '玉山一般消費排除項目：本筆不提供回饋。' });
+  if (ubearBonusExcluded) notes.push({ type: 'info', text: 'U Bear 保費不列入網路消費加碼；基本回饋仍須符合一般消費定義。' });
+  if (card.card_id === 'esun_kumamon_jpy' && ctx.country === 'KR' && benefitDate >= '2027-01-01' && benefitDate <= '2027-03-31' && !ctx.kumamonKoreaQualified) {
+    notes.push({ type: 'info', text: '韓國實體2.5%須另登錄且累積滿NT$6,666；未確認達標不列入試算。' });
+  }
   if(cubeSpecified){
     const extra=cubeTaiwanDate(ctx.consumptionDate||ctx.transactionDate||new Date())>='2027-03-01'?200000:500000;
     const known=Number.isFinite(ctx.cubeCreditLimitTWD)&&ctx.cubeCreditLimitTWD>=0&&Number.isFinite(ctx.cubeMonthlySpecifiedSpendTWD)&&ctx.cubeMonthlySpecifiedSpendTWD>=0;
@@ -361,7 +598,7 @@ function calcRewardForCard(card, ctx, fxRate) {
   const cappedRules = finalRules.filter(r => {
     if (!r.cap) return false;
     const rd = ruleDetails.find(d => d.rule === r);
-    return rd && r.rate * amountTWD > rd.rewardTWD;
+    return rd && r.rate * amountTWD > r.cap.max_reward_twd;
   });
   for (const r of cappedRules) {
     notes.push({ type: 'warning', text: `${(r.description || '此優惠').split('（')[0]} 已達上限 ${r.cap.max_reward_twd} TWD` });
@@ -382,13 +619,13 @@ function calcRewardForCard(card, ctx, fxRate) {
 
 // Try all supported payment combinations to find best result for a card
 function calcWithBestPayment(card, ctx, fxRate) {
-  card=cardForBenefitDate(card,ctx.consumptionDate||ctx.transactionDate||new Date());
+  card=cardForBenefitDate(card,ctx.consumptionDate||ctx.transactionDate||ctx.benefitDate||new Date());
   const supported = card.payment_dictionary
     ? Object.values(card.payment_dictionary).flat()
     : ['physical_card'];
   // Filter by merchant payment restrictions
   const uniquePayments = [...new Set(supported)].filter(pm =>
-    isPaymentAvailableInCountry(pm, ctx.country) && isPaymentAllowed(pm, ctx.merchant, card)
+    isPaymentAvailableInCountry(pm, ctx.country) && isPaymentAllowed(pm, ctx.merchant, card) && (pm!=='jkopay'||isJKOPayInPeriod(card,taipeiBenefitDate(ctx.consumptionDate||ctx.transactionDate||ctx.benefitDate||new Date())))
   );
   if (ctx.merchant && uniquePayments.length === 0) {
     return {
@@ -441,6 +678,7 @@ const PAY_NAMES = {
   my_famipay:'My FamiPay',
   formosa_pay:'台塑石油Pay',
   paypay: 'PayPay',
+  jkopay: '街口支付',
 };
 
 function getPaymentActionText(result, paymentMethod) {
@@ -564,6 +802,13 @@ function toggleCardList() {
 
 function updatePaymentAvailability() {
   const country = document.getElementById('country').value;
+  const koreaQualification = document.getElementById('kumamon-korea-qualification');
+  const koreaCheckbox = document.getElementById('kumamon-korea-qualified');
+  const isKorea = country === 'KR';
+  koreaQualification.hidden = !isKorea;
+  koreaQualification.style.display = isKorea ? '' : 'none';
+  koreaCheckbox.disabled = !isKorea;
+  if (!isKorea) koreaCheckbox.checked = false;
   document.querySelectorAll('#payment-group .toggle').forEach(button => {
     const available = isPaymentAvailableInCountry(button.dataset.val, country);
     button.hidden = !available;
@@ -596,9 +841,7 @@ const autocompleteList = document.getElementById('autocomplete-list');
 merchantInput.addEventListener('input', function() {
   const val = this.value.trim().toLowerCase();
   if (!val) { autocompleteList.classList.remove('visible'); return; }
-  const matches = Object.entries(getAllMerchants())
-    .filter(([m]) => m.toLowerCase().includes(val))
-    .slice(0, 8);
+  const matches = searchMerchants(val).slice(0, 8);
   if (matches.length === 0) { autocompleteList.classList.remove('visible'); return; }
   autocompleteList.innerHTML = matches.map(([m, cards]) =>
     `<div class="autocomplete-item" onclick="selectMerchant('${m.replace(/'/g, "\\'")}')">
@@ -647,6 +890,7 @@ function calculate() {
   // Quick comparison assumes a qualifying purchase and unused CUBE allowance.
   // Detailed exclusions/limits remain available to calcRewardForCard and its tests.
   const ctx = { amount, currency, country, channel, merchant, payments: specifiedPayments.length > 0 ? specifiedPayments : null,
+    kumamonKoreaQualified: country === 'KR' && document.getElementById('kumamon-korea-qualified')?.checked === true,
     cubePlan:'auto', cubeTransactionType:'unknown' };
   const amountTWD = currency === 'TWD' ? amount : amount * fxRate;
 
@@ -670,7 +914,7 @@ function calculate() {
   results.sort((a, b) => b.netRewardTWD - a.netRewardTWD);
 
   const top3 = results.slice(0, 3);
-  renderResults(top3, ctx, amountTWD, currency, fxRate, results);
+  renderResults(top3, ctx, amountTWD, results);
 }
 
 function showError(msg) {
@@ -699,7 +943,7 @@ function getRankingNotes(result, ctx) {
   return [...notes.filter(n=>n.type==='action'),...notes.filter(n=>n.type!=='action')];
 }
 
-function renderResults(top3, ctx, amountTWD, currency, fxRate, allResults) {
+function renderResults(top3, ctx, amountTWD, allResults = top3) {
   const rankLabels = ['#1 最佳', '#2 次選', '#3 備選'];
   const rankClasses = ['rank-1', 'rank-2', 'rank-3'];
 
@@ -751,7 +995,6 @@ function renderResults(top3, ctx, amountTWD, currency, fxRate, allResults) {
       </div>
     </div>`;
   }
-
 
   // Additional alternatives use the same sorted results, without changing the detailed top three.
   const compactCards = (allResults || []).slice(3, 5).map((r, index) => {

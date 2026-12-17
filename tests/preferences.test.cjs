@@ -51,7 +51,7 @@ const run = code => vm.runInContext(code, context);
 
 test('removed payment methods and Android store do not remain in active card data', () => {
   assert.doesNotMatch(run('JSON.stringify(CARDS)'), /google_wallet|samsung_pay|Google Play/i);
-  assert.doesNotMatch(run('JSON.stringify(ALL_MERCHANTS)'), /Google Play/i);
+  assert.doesNotMatch(run('JSON.stringify(getAllMerchants())'), /Google Play/i);
 });
 
 test('Chill tiers retain merchant-specific rates and a single shared label', () => {
@@ -83,7 +83,7 @@ test('page initializes and calculates without a holiday input', () => {
 
 test('country changes show exactly the requested payments and clear hidden selections', () => {
   const expected = {
-    TW: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay', 'fullpay', 'allpay', 'pxpay', 'my_famipay', 'formosa_pay'],
+    TW: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay', 'fullpay', 'allpay', 'pxpay', 'my_famipay', 'formosa_pay', 'jkopay'],
     JP: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay_plus', 'paypay'],
     KR: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay_plus'],
   };
@@ -108,7 +108,7 @@ test('country changes show exactly the requested payments and clear hidden selec
 
 test('new official merchants are searchable and receive the correct card bonus', () => {
   for (const merchant of ['日本MITSUI', 'LaLaport', 'Montbell', 'Alpen', '人形町今半']) {
-    assert.equal(run(`Boolean(ALL_MERCHANTS[${JSON.stringify(merchant)}])`), true);
+    assert.equal(run(`Boolean(getAllMerchants()[getMerchantDisplayName(${JSON.stringify(merchant)})])`), true);
     const result = run(`calcRewardForCard(CARDS.find(c => c.card_id === 'esun_kumamon_jpy'), {
       amount: 1000, currency: 'JPY', country: 'JP', channel: 'offline',
       merchant: ${JSON.stringify(merchant)}, payments: ['physical_card']
@@ -126,11 +126,11 @@ test('new official merchants are searchable and receive the correct card bonus',
 
 test('spending limits use each bonus rate and its period, including shared caps', () => {
   for (const [id, merchant, payment, expected] of [
-    ['sinopac_dawho', '', 'physical_card', '每帳單週期刷卡上限約 NT$16,000'],
-    ['sinopac_sport', '', 'apple_pay', '每月刷卡上限約 NT$5,000'],
-    ['sinopac_sport', '', 'apple_pay', '每月刷卡上限約 NT$10,000'],
-    ['esun_ubear', 'Netflix', 'physical_card', '每帳單週期刷卡上限約 NT$1,000'],
-    ['sinopac_bibei_usd', 'Amazon', 'physical_card', '每帳單週期刷卡上限約 NT$20,000'],
+    ['sinopac_dawho', '', 'physical_card', '可刷金額約 NT$16,000'],
+    ['sinopac_sport', '', 'apple_pay', '可刷金額約 NT$5,000'],
+    ['sinopac_sport', '', 'apple_pay', '可刷金額約 NT$10,000'],
+    ['esun_ubear', 'Netflix', 'physical_card', '可刷金額約 NT$1,000'],
+    ['sinopac_bibei_usd', 'Amazon', 'physical_card', '可刷金額約 NT$20,000'],
   ]) {
     const result = run(`calcRewardForCard(CARDS.find(c => c.card_id === '${id}'), {
       amount: 1000, currency: 'TWD', country: 'TW', channel: 'online',
@@ -142,12 +142,12 @@ test('spending limits use each bonus rate and its period, including shared caps'
     {rule: {rule_id: 'a', rate: 0.01, shared_cap_group: 'same', cap: {max_reward_twd: 100, period: 'quarter'}}},
     {rule: {rule_id: 'b', rate: 0.03, shared_cap_group: 'same', cap: {max_reward_twd: 100, period: 'quarter'}}}
   ])`);
-  assert.match(shared[0].text, /每季刷卡上限約 NT\$2,500/);
+  assert.match(shared[0].text, /可刷金額約 NT\$2,500/);
   assert.match(shared[0].text, /共用額度/);
   elements.country.value = 'TW';
   elements.merchant.value = '';
   run('calculate()');
-  assert.match(elements.results.innerHTML, /刷卡上限約 NT\$16,000/);
+  assert.match(elements.results.innerHTML, /可刷金額約 NT\$16,000/);
 });
 
 
@@ -155,7 +155,7 @@ test('Korean Pay+ merchants are searchable and use the existing country/payment 
   const merchants = run("CARDS.find(c => c.card_id === 'taishin_richart').merchant_groups.taishin_pay_plus_kr");
   assert.equal(merchants.length, 32);
   for (const merchant of merchants) {
-    assert.equal(run(`Boolean(ALL_MERCHANTS[${JSON.stringify(merchant)}])`), true, merchant);
+    assert.equal(run(`Boolean(getAllMerchants()[getMerchantDisplayName(${JSON.stringify(merchant)})])`), true, merchant);
   }
   for (const [country, payment, eligible] of [['KR', 'taishin_pay_plus', true], ['TW', 'physical_card', false], ['KR', 'physical_card', false]]) {
     const result = run(`calcRewardForCard(CARDS.find(c => c.card_id === 'taishin_richart'), {
@@ -351,7 +351,7 @@ test('CUBE ranking shows purchase/payment conditions without quota or internal d
   assert.match(shown,/儲值及電子票券不適用/);
   assert.match(shown,/每日限切換一次/);
   assert.doesNotMatch(shown,/指定消費上限|200,000|500,000|永久信用額度|已用指定消費|月底信用額度|退款/);
-  run("(()=>{const ctx="+JSON.stringify(ctx)+";const result=calcWithBestPayment(CARDS.find(c=>c.card_id==='cathay_cube'),ctx,1);renderResults([result],ctx,1000,'TWD',1,[result]);})()");
+  run("(()=>{const ctx="+JSON.stringify(ctx)+";const result=calcWithBestPayment(CARDS.find(c=>c.card_id==='cathay_cube'),ctx,1);renderResults([result],ctx,1000);})()");
   assert.match(elements.results.innerHTML,/購買合格一般商品/);
   assert.doesNotMatch(elements.results.innerHTML,/指定消費上限|200,000|永久信用額度|部分規則已達上限/);
   const allpay={...ctx,merchant:'全聯',channel:'offline'};
@@ -360,6 +360,18 @@ test('CUBE ranking shows purchase/payment conditions without quota or internal d
   assert.ok(allpayNotes.some(n=>n.text.includes('菸酒')));
   const other=run("calcRewardForCard(CARDS.find(c=>c.card_id==='sinopac_dawho'),{amount:1000,currency:'TWD',country:'TW',channel:'online',merchant:'',payments:['physical_card']},1)");
   assert.ok(other.notes.some(n=>n.text.includes('16,000')));
+});
+
+test('Kumamon Korea qualification is shown only in Korea and reset when leaving',()=>{
+  const field=elements['kumamon-korea-qualification'], checkbox=elements['kumamon-korea-qualified'];
+  elements.country.value='KR'; run('updatePaymentAvailability()');
+  assert.equal(field.hidden,false); assert.equal(checkbox.disabled,false);
+  checkbox.checked=true;
+  elements.country.value='JP'; run('updatePaymentAvailability()');
+  assert.equal(field.hidden,true); assert.equal(checkbox.disabled,true); assert.equal(checkbox.checked,false);
+  elements.country.value='KR'; run('updatePaymentAvailability()');
+  assert.equal(field.hidden,false); assert.equal(checkbox.checked,false);
+  elements.country.value='TW'; run('updatePaymentAvailability()');
 });
 
 test('compact form keeps country and channel together, including mobile CSS',()=>{
@@ -428,7 +440,7 @@ test('fourth and fifth results are compact, show net rates, and do not alter det
       notes:[{type:'action',text:'詳細條件'+(i+1)}],needsPlanSwitch:false
     }));
     const ctx={merchant:'測試消費',payments:['physical_card']};
-    run("(()=>{const rows="+JSON.stringify(data)+";renderResults(rows.slice(0,3),"+JSON.stringify(ctx)+",1000,'TWD',1,rows);})()");
+    run("(()=>{const rows="+JSON.stringify(data)+";renderResults(rows.slice(0,3),"+JSON.stringify(ctx)+",1000,rows);})()");
     return elements.results.innerHTML;
   };
   const baseline=render([100,80,60]);
@@ -446,4 +458,39 @@ test('fourth and fifth results are compact, show net rates, and do not alter det
   assert.doesNotMatch(render([100,80,60,0,0]),/class="compact-results"/);
   const css=fs.readFileSync(path.join(root,'style.css'),'utf8');
   assert.match(css,/\.compact-results\s*\{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+});
+
+test('confirmed merchant aliases deduplicate by card ID and remain searchable',()=>{
+  const day='2027-01-01';
+  const lookup=q=>run("searchMerchants("+JSON.stringify(q)+","+JSON.stringify(day)+")");
+  for(const q of ['Pokémon Center','Pokemon Center','寶可夢中心','Pokemon','寶可夢']){
+    const rows=lookup(q);
+    assert.equal(rows.length,1,q);
+    assert.equal(rows[0][0],'Pokémon Center',q);
+    assert.equal(rows[0][1].length,1,q);
+  }
+  for(const [q,name,count] of [['KKDAY','KKday',3],['Foodpanda','foodpanda',3],['APP Store','App Store',2],['Adidas','adidas',1]]){
+    const rows=lookup(q);
+    assert.equal(rows[0][0],name,q);assert.equal(rows[0][1].length,count,q);
+  }
+  assert.equal(lookup('鬼塚虎')[0][0],'Onitsuka Tiger');
+  assert.equal(lookup('新世界免稅店 SHINSEGAE DUTY FREE')[0][0],'新世界免稅店');
+  assert.equal(lookup('台灣中油-直營站')[0][0],'中油直營站');
+  assert.equal(lookup('PChome')[0][0],'PChome 24h購物');
+  assert.ok(lookup('LaLaport').some(r=>r[0]==='LaLaport南港'));
+  assert.ok(lookup('LaLaport').some(r=>r[0]==='LaLaport台中'));
+  assert.equal(lookup('ATT')[0][0],'ATT');
+});
+test('merchant aliases keep bank restrictions and distinct services',()=>{
+  for(const name of ['Pokemon Center','Pokémon Center','寶可夢中心']){
+    const ctx={country:'JP',currency:'JPY',channel:'offline',amount:1000,merchant:name,payments:['physical_card'],benefitDate:'2027-01-15'};
+    const r=run("calcRewardForCard(CARDS.find(c=>c.card_id==='esun_kumamon_jpy'),"+JSON.stringify(ctx)+",1)");
+    assert.ok(r.ruleDetails.some(d=>d.rule.rule_id==='kumamon_jp_specified_2027'),name);
+  }
+  assert.equal(cubeQuote('酷澎 Coupang','2027-01-15',{cubeTransactionType:'non_taiwan_merchant'}).netRewardTWD,3);
+  assert.equal(cubeQuote('PChome 24h購物','2027-01-15',{cubeTransactionType:'stored_value'}).netRewardTWD,3);
+  assert.equal(cubeQuote('車麻吉','2027-01-15',{cubeTransactionType:'charging'}).netRewardTWD,3);
+  assert.equal(cubeQuote('中油直營站','2027-01-15',{channel:'offline'}).netRewardTWD,20);
+  assert.equal(cubeQuote('LOPIA','2027-01-15',{country:'JP',channel:'online'}).ruleDetails.some(d=>d.rule.cube_specified),false);
+  for(const [a,b] of [['Uber','Uber Eats'],['NOL','NOL World'],['NET','Netflix'],['LaLaport','LaLaport南港'],['全聯','大全聯'],['ATT','ATT 4 FUN']]) assert.equal(run("merchantMatches("+JSON.stringify(a)+","+JSON.stringify(b)+")"),false,a);
 });
