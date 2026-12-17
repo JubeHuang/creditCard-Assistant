@@ -506,9 +506,9 @@
   ],
   "regression": {
     "status": "complete",
-    "tested_commit": "1076e0da8ce22a95c1f7d147683d6ce6d8af94b2",
-    "run_url": "https://github.com/JubeHuang/creditCard-Assistant/actions/runs/49994960939",
-    "note": "已核准權益主版本在 main 計算及嚴格查核 CI 通過；本次僅修改介面輸入與排版，新增回歸測試待 PR CI；原權益人工核准不變。"
+    "tested_commit": "5533619a420bfdb4f2a4399a2f0134fff4fb4103",
+    "run_url": "https://github.com/JubeHuang/creditCard-Assistant/actions/runs/49996442415",
+    "note": "PR #4 上一提交計算及嚴格查核均已通過；本次僅增加顯示與收合功能，新增 UI 回歸測試，待本次 CI。原權益人工核准不變。"
   },
   "scope_decisions": [
     {
@@ -566,6 +566,14 @@
       "decision": "移除CUBE獨立跨境交易欄位；消費地點與消費通路同列",
       "scope": "前端跨境交易以使用者選擇海外地點表達，線上/實體仍為必要資訊。底層跨境費用與交易條件、其他卡片權益不改。取代 quick_comparison_ui 中保留跨境欄位的決策。跨境地點為使用者選擇的近似值，可能影響國別及支付資格；不宣稱等同銀行實際收單地。",
       "status": "accepted"
+    },
+    {
+      "id": "ranking_and_header_ui",
+      "approved_by": "使用者",
+      "approved_on": "2026-12-17",
+      "decision": "更新日期、整列持有卡片可點擊與第四／第五名精簡卡片",
+      "scope": "前三名詳細排名及資訊、原有推薦句、排序與各卡權益保持原樣。第四與第五名取原排序且只顯示正回饋，並排顯示排名、名稱、預估回饋及實質回饋率。不新增資格欄位。日期為版本更新日，需於後續發版更新。",
+      "status": "accepted"
     }
   ],
   "image_inventory_scope": "pdf_visible",
@@ -580,7 +588,7 @@
   "ui_revision": {
     "approved_on": "2026-12-17",
     "method": "user_explicit_confirmation_in_chat",
-    "scope": "依前述介面建議實作，不變更銀行權益",
-    "base_commit": "1076e0da8ce22a95c1f7d147683d6ce6d8af94b2"
+    "scope": "核准頁首與持有卡片互動、第四及第五名顯示；保持前三名資訊、計算與權益不變，暫不合併",
+    "base_commit": "5533619a420bfdb4f2a4399a2f0134fff4fb4103"
   }
 }

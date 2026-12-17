@@ -9,6 +9,18 @@ const elements = Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(([, 
   value: '', innerHTML: '', style: {}, dataset: {},
   classList: { remove() {}, add() {}, toggle() {} }, addEventListener() {},
 }]));
+// Stateful attributes/classes for the accessible card disclosure.
+const listHeader = elements['card-list-header'];
+const listAttributes = new Map([['aria-expanded','false']]);
+listHeader.getAttribute = key => listAttributes.get(key) ?? null;
+listHeader.setAttribute = (key,value) => listAttributes.set(key,value);
+for(const [id, initial] of [['card-list-body',['hidden']],['card-list-toggle',[]]]){
+  const classes = new Set(initial);
+  elements[id].classList = {
+    contains: c => classes.has(c),
+    toggle(c,force = !classes.has(c)){if(force)classes.add(c);else classes.delete(c);return force;}
+  };
+}
 Object.assign(elements.amount, { value: '1000' });
 elements.currency.value = 'TWD';
 elements.country.value = 'TW';
@@ -382,4 +394,56 @@ test('country and channel still distinguish overseas fees and physical-store bon
     assert.equal(has('online'),id==='esun_ubear',id);
     assert.equal(has('offline'),id!=='esun_ubear',id);
   }
+});
+
+test('header displays release date and a history icon rather than v1.0',()=>{
+  assert.doesNotMatch(html,/信用卡回饋計算機 v1\.0/);
+  assert.match(html,/<time datetime="2026-12-17"[^>]*>2026\/12\/17<\/time>/);
+  assert.match(html,/class="history-icon"/);
+  assert.doesNotMatch(html.match(/<div class="header-meta">[\s\S]*?<\/time>/)[0],/<button/);
+});
+test('held cards disclosure is a full-width button with synchronized chevron and accessibility state',()=>{
+  assert.match(html,/<button class="card-list-header"[^>]*aria-expanded="false"[^>]*aria-controls="card-list-body"/);
+  assert.match(html,/<svg class="card-list-toggle"[^>]*>[\s\S]*?<path d="m6 9 6 6 6-6"/);
+  const css=fs.readFileSync(path.join(root,'style.css'),'utf8');
+  assert.match(css,/\.card-list-header\s*\{[^}]*width: 100%[^}]*padding: 20px 24px/);
+  assert.match(css,/\.card-list-toggle\.open\s*\{\s*transform: rotate\(180deg\)/);
+  assert.equal(listHeader.getAttribute('aria-expanded'),'false');
+  assert.equal(elements['card-list-body'].classList.contains('hidden'),true);
+  run('toggleCardList()');
+  assert.equal(listHeader.getAttribute('aria-expanded'),'true');
+  assert.equal(elements['card-list-body'].classList.contains('hidden'),false);
+  assert.equal(elements['card-list-toggle'].classList.contains('open'),true);
+  run('toggleCardList()');
+  assert.equal(listHeader.getAttribute('aria-expanded'),'false');
+  assert.equal(elements['card-list-body'].classList.contains('hidden'),true);
+  assert.equal(elements['card-list-toggle'].classList.contains('open'),false);
+});
+test('fourth and fifth results are compact, show net rates, and do not alter detailed top three',()=>{
+  const render=(rewards)=>{
+    const data=rewards.map((v,i)=>({
+      card:{card_id:'test_'+i,card_name:'測試卡'+(i+1),bank:'測試銀行'},
+      netRewardTWD:v,amountTWD:1000,effectiveRate:v/1000,
+      ruleDetails:[{rule:{rate:0.1}}],fxFee:15,
+      notes:[{type:'action',text:'詳細條件'+(i+1)}],needsPlanSwitch:false
+    }));
+    const ctx={merchant:'測試消費',payments:['physical_card']};
+    run("(()=>{const rows="+JSON.stringify(data)+";renderResults(rows.slice(0,3),"+JSON.stringify(ctx)+",1000,'TWD',1,rows);})()");
+    return elements.results.innerHTML;
+  };
+  const baseline=render([100,80,60]);
+  const expanded=render([100,80,60,45,25,10]);
+  assert.equal(expanded.split('<div class="compact-results">')[0],baseline.split('<div class="best-rec">')[0]);
+  assert.equal((expanded.match(/class="card-result rank-/g)||[]).length,3);
+  assert.equal((expanded.match(/class="compact-result"/g)||[]).length,2);
+  assert.match(expanded,/<div class="compact-rank">#4<\/div>[\s\S]*?測試卡4[\s\S]*?NT\$ 45[\s\S]*?實質回饋率 4\.50%/);
+  assert.match(expanded,/<div class="compact-rank">#5<\/div>[\s\S]*?測試卡5[\s\S]*?NT\$ 25[\s\S]*?實質回饋率 2\.50%/);
+  assert.doesNotMatch(expanded,/詳細條件4|詳細條件5|測試卡6/);
+  assert.equal(expanded.split('<div class="best-rec">')[1],baseline.split('<div class="best-rec">')[1]);
+  const one=render([100,80,60,45,0,0]);
+  assert.equal((one.match(/class="compact-result"/g)||[]).length,1);
+  assert.doesNotMatch(one,/class="compact-rank">#5/);
+  assert.doesNotMatch(render([100,80,60,0,0]),/class="compact-results"/);
+  const css=fs.readFileSync(path.join(root,'style.css'),'utf8');
+  assert.match(css,/\.compact-results\s*\{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
 });

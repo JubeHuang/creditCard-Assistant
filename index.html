@@ -17,20 +17,26 @@
 <div class="container">
 
   <header>
-    <div class="header-label">信用卡回饋計算機 v1.0</div>
+    <div class="header-meta">
+      <div class="header-label">信用卡回饋計算機</div>
+      <div class="header-updated" title="最後更新日期">
+        <svg class="history-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+        <time datetime="2026-12-17" aria-label="最後更新日期 2026年12月17日">2026/12/17</time>
+      </div>
+    </div>
     <h1>刷哪張最划算？</h1>
     <p class="subtitle">根據你的消費情境，精確計算持有卡片的回饋排名</p>
   </header>
 
   <!-- Card List -->
   <div class="card-list-section">
-    <div class="card-list-header" onclick="toggleCardList()">
-      <div style="display:flex;align-items:center">
+    <button class="card-list-header" id="card-list-header" type="button" aria-expanded="false" aria-controls="card-list-body" onclick="toggleCardList()">
+      <span class="card-list-heading">
         <span class="card-list-title">持有卡片</span>
         <span class="card-list-count" id="card-list-count">0</span>
-      </div>
-      <span class="card-list-toggle" id="card-list-toggle">▲</span>
-    </div>
+      </span>
+      <svg class="card-list-toggle" id="card-list-toggle" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
     <div class="card-list-body hidden" id="card-list-body"></div>
   </div>
 
