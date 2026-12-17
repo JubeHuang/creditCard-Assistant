@@ -313,3 +313,39 @@ test('CUBE common third-party gateway exclusions and charging exception',()=>{
   assert.equal(q('ChatGPT','approved_charging_gateway').netRewardTWD,3);
   assert.ok(!q('全聯','eligible',{payments:['allpay'],channel:'offline',currency:'USD'}).ruleDetails.some(d=>d.rule.cube_specified));
 });
+
+test('CUBE quick comparison has only cross-border input; defaults to automatic plan and eligible estimate',()=>{
+  for(const id of ['cube-credit-limit','cube-monthly-spend','cube-plan','cube-transaction-type','cube-small-payment','cube-installment','cube-ineligible-account','cube-excluded-specified','cube-excluded-all']){
+    assert.equal(elements[id],undefined,id);
+  }
+  assert.ok(elements['cube-cross-border']);
+  assert.match(html,/CUBE 跨境交易/);
+  const source=fs.readFileSync(path.join(root,'app.js'),'utf8');
+  assert.match(source,/cubePlan:'auto', cubeTransactionType:'unknown'/);
+  assert.doesNotMatch(source,/getElementById\('cube-(?:credit-limit|monthly-spend|plan|transaction-type|small-payment|installment|ineligible-account|excluded-specified|excluded-all)'\)/);
+  assert.equal(cubeQuote('PChome','2027-03-01',{cubePlan:'auto'}).netRewardTWD,30);
+  assert.equal(cubeQuote('PChome','2027-03-01',{cubePlan:'auto',cubeTransactionType:'electronic_ticket'}).netRewardTWD,3);
+});
+test('CUBE ranking shows purchase/payment conditions without quota or internal diagnostic notes',()=>{
+  const ctx={amount:1000,currency:'TWD',country:'TW',channel:'online',merchant:'PChome',payments:null,transactionDate:'2027-03-01',cubePlan:'auto',cubeTransactionType:'unknown'};
+  const result=run("calcWithBestPayment(CARDS.find(c=>c.card_id==='cathay_cube'),"+JSON.stringify(ctx)+",1)");
+  assert.equal(result.netRewardTWD,30);
+  assert.ok(result.notes.some(n=>n.text.includes('200,000')),'internal cap details preserved');
+  const notes=run("getRankingNotes(calcWithBestPayment(CARDS.find(c=>c.card_id==='cathay_cube'),"+JSON.stringify(ctx)+",1),"+JSON.stringify(ctx)+")");
+  const shown=notes.map(n=>n.text).join('\n');
+  assert.match(shown,/需切換方案：玩數位/);
+  assert.match(shown,/直接刷卡/);
+  assert.match(shown,/購買合格一般商品/);
+  assert.match(shown,/儲值及電子票券不適用/);
+  assert.match(shown,/每日限切換一次/);
+  assert.doesNotMatch(shown,/指定消費上限|200,000|500,000|永久信用額度|已用指定消費|月底信用額度|退款/);
+  run("(()=>{const ctx="+JSON.stringify(ctx)+";const result=calcWithBestPayment(CARDS.find(c=>c.card_id==='cathay_cube'),ctx,1);renderResults([result],ctx,1000,'TWD',1,[result]);})()");
+  assert.match(elements.results.innerHTML,/購買合格一般商品/);
+  assert.doesNotMatch(elements.results.innerHTML,/指定消費上限|200,000|永久信用額度|部分規則已達上限/);
+  const allpay={...ctx,merchant:'全聯',channel:'offline'};
+  const allpayNotes=run("getRankingNotes(calcWithBestPayment(CARDS.find(c=>c.card_id==='cathay_cube'),"+JSON.stringify(allpay)+",1),"+JSON.stringify(allpay)+")");
+  assert.ok(allpayNotes.some(n=>n.text.includes('使用 全支付 付款')));
+  assert.ok(allpayNotes.some(n=>n.text.includes('菸酒')));
+  const other=run("calcRewardForCard(CARDS.find(c=>c.card_id==='sinopac_dawho'),{amount:1000,currency:'TWD',country:'TW',channel:'online',merchant:'',payments:['physical_card']},1)");
+  assert.ok(other.notes.some(n=>n.text.includes('16,000')));
+});

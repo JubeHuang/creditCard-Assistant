@@ -307,22 +307,22 @@ function calcRewardForCard(card, ctx, fxRate) {
   if(cubeSpecified){
     const extra=cubeTaiwanDate(ctx.consumptionDate||ctx.transactionDate||new Date())>='2027-03-01'?200000:500000;
     const known=Number.isFinite(ctx.cubeCreditLimitTWD)&&ctx.cubeCreditLimitTWD>=0&&Number.isFinite(ctx.cubeMonthlySpecifiedSpendTWD)&&ctx.cubeMonthlySpecifiedSpendTWD>=0;
-    notes.push({type:'info',text:'CUBE每月指定消費上限：消費日永久信用額度＋NT$'+extra.toLocaleString('zh-TW')+'；各方案共用'});
-    if(extra===500000) notes.push({type:'warning',text:'2027年1–2月仍有月底信用額度檢核，本次只按消費日額度初估，非最終入帳回饋。'});
-    notes.push({type:'info',text:'累計須包含所有方案及已超額的指定消費；退款應按原消費月份調整，不以退款月份扣減。'});
-    if(!known) notes.push({type:'warning',text:'未填永久信用額度及本月已用指定消費，暫以全額符合上限估算；實際回饋可能較低。'});
-    else notes.push({type:'info',text:'本月剩餘指定消費額度 NT$'+Math.max(0,ctx.cubeCreditLimitTWD+extra-ctx.cubeMonthlySpecifiedSpendTWD).toLocaleString('zh-TW')});
+    notes.push({detailOnly:true,type:'info',text:'CUBE每月指定消費上限：消費日永久信用額度＋NT$'+extra.toLocaleString('zh-TW')+'；各方案共用'});
+    if(extra===500000) notes.push({detailOnly:true,type:'warning',text:'2027年1–2月仍有月底信用額度檢核，本次只按消費日額度初估，非最終入帳回饋。'});
+    notes.push({detailOnly:true,type:'info',text:'累計須包含所有方案及已超額的指定消費；退款應按原消費月份調整，不以退款月份扣減。'});
+    if(!known) notes.push({detailOnly:true,type:'warning',text:'未填永久信用額度及本月已用指定消費，暫以全額符合上限估算；實際回饋可能較低。'});
+    else notes.push({detailOnly:true,type:'info',text:'本月剩餘指定消費額度 NT$'+Math.max(0,ctx.cubeCreditLimitTWD+extra-ctx.cubeMonthlySpecifiedSpendTWD).toLocaleString('zh-TW')});
     if(ctx.cubePlan==='fixed') notes.push({type:'info',text:'依已選定固定回饋方案試算，不假設可每日切換。'});
   }
   if(card.cube_version && !card.cube_expired){
     if(cubeEligibility.conditions.length){
       for(const c of cubeEligibility.conditions) notes.push({type:'info',text:c.note});
       if(cubeEligibility.denied.length || !cubeEligibility.specified) notes.push({type:'warning',text:'本筆已知交易條件不符合指定加碼，依一般消費資格試算。'});
-      else if(!ctx.cubeTransactionType || ctx.cubeTransactionType==='unknown') notes.push({type:'warning',text:'未確認交易類型，指定回饋為條件式估算，請確認上述限制。'});
+      else if(!ctx.cubeTransactionType || ctx.cubeTransactionType==='unknown') notes.push({detailOnly:true,type:'warning',text:'未確認交易類型，指定回饋為條件式估算，請確認上述限制。'});
     }
-    notes.push({type:'info',text:'實際請款特店、MCC、商品及支付金流由銀行認定；無法辨識時不保證指定回饋。'});
+    notes.push({detailOnly:true,type:'info',text:'實際請款特店、MCC、商品及支付金流由銀行認定；無法辨識時不保證指定回饋。'});
     if(ctx.cubePlan && ctx.cubePlan!=='auto') notes.push({type:'info',text:'依授權日最終選定方案：'+(PLAN_NAMES[ctx.cubePlan]||ctx.cubePlan)+'；同日其他消費也適用該方案。'});
-    else notes.push({type:'warning',text:'單筆最佳方案假設：每日限切換一次，當日零時起所有消費皆依當日最終方案計算；不代表同日可同時享多個方案。'});
+    else notes.push({detailOnly:true,type:'warning',text:'單筆最佳方案假設：每日限切換一次，當日零時起所有消費皆依當日最終方案計算；不代表同日可同時享多個方案。'});
     if(ctx.authorizationDate && ctx.consumptionDate && cubeTaiwanDate(ctx.authorizationDate)!==cubeTaiwanDate(ctx.consumptionDate)) notes.push({type:'warning',text:'授權日與消費日不同：方案依授權日，上限依消費日；請確認已輸入授權日最終方案，跨權益期間請向銀行確認。'});
     if(isForeign && ctx.country==='TW') notes.push({type:'info',text:'依外幣或跨境交易認定試算國外交易服務費；不因此認定為海外實體指定消費。'});
     if(merchantInGroup(ctx.merchant,card,'cube_insurance')) notes.push({type:'info',text:'合格保費0.3%；國泰人壽躉繳、投資型及利率變動型年金保費除外。'});
@@ -641,17 +641,11 @@ function calculate() {
     }
   }
 
-  const optionalNumber=id=>{const v=document.getElementById(id)?.value;return v===''||v==null?undefined:Number(v);};
+  // Quick comparison assumes a qualifying purchase and unused CUBE allowance.
+  // Detailed exclusions/limits remain available to calcRewardForCard and its tests.
   const ctx = { amount, currency, country, channel, merchant, payments: specifiedPayments.length > 0 ? specifiedPayments : null,
-    cubeCreditLimitTWD:optionalNumber('cube-credit-limit'),cubeMonthlySpecifiedSpendTWD:optionalNumber('cube-monthly-spend'),
-    cubePlan:document.getElementById('cube-plan')?.value||undefined,
-    cubeCrossBorder:!!document.getElementById('cube-cross-border')?.checked,
-    cubeTransactionType:document.getElementById('cube-transaction-type')?.value||'unknown',
-    cubeSmallPayment:!!document.getElementById('cube-small-payment')?.checked,
-    installment:!!document.getElementById('cube-installment')?.checked,
-    cubeIneligibleAccount:!!document.getElementById('cube-ineligible-account')?.checked,
-    cubeExcludedSpecified:!!document.getElementById('cube-excluded-specified')?.checked,
-    cubeExcludedAllRewards:!!document.getElementById('cube-excluded-all')?.checked };
+    cubePlan:'auto', cubeTransactionType:'unknown',
+    cubeCrossBorder:!!document.getElementById('cube-cross-border')?.checked };
   const amountTWD = currency === 'TWD' ? amount : amount * fxRate;
 
   // Calculate all cards
@@ -679,6 +673,28 @@ function calculate() {
 
 function showError(msg) {
   document.getElementById('results').innerHTML = `<div class="error-box">⚠ ${msg}</div>`;
+}
+
+// Ranking cards show how to get the offer, not internal quota or audit diagnostics.
+function getRankingNotes(result, ctx) {
+  const original = result.notes || [];
+  if (result.card.card_id !== 'cathay_cube') {
+    if (!ctx.payments && result.suggestedPayment && result.suggestedPayment !== 'physical_card')
+      return [...original, {type:'action',text:getPaymentActionText(result,result.suggestedPayment)}];
+    return [...original];
+  }
+  const notes=original.filter(n=>!n.detailOnly&&n.text!=='本次適用回饋：無刷卡金額上限');
+  const specified=result.ruleDetails.some(d=>d.rule.cube_specified);
+  if(result.card.cube_version==='2027-h1' && specified){
+    const pm=result.suggestedPayment || (result.usedPayments?.length===1?result.usedPayments[0]:null);
+    if(pm)notes.push({type:'action',text:pm==='physical_card'?'使用 CUBE 卡直接刷卡（線上直接輸入卡號亦可）':'使用 '+(PAY_NAMES[pm]||pm)+' 付款'});
+    if(result.needsPlanSwitch)notes.push({type:'info',text:'每日限切換一次，同日消費皆依當日最終方案。'});
+    notes.push({type:'info',text:'限合格指定消費；特店分期、禮品、代收代售及禮券不適用加碼。實際回饋依銀行交易認定。'});
+  }else if(!ctx.payments&&result.suggestedPayment&&result.suggestedPayment!=='physical_card'){
+    notes.push({type:'action',text:getPaymentActionText(result,result.suggestedPayment)});
+  }
+  // Keep plan/payment actions above merchant conditions and warnings.
+  return [...notes.filter(n=>n.type==='action'),...notes.filter(n=>n.type!=='action')];
 }
 
 function renderResults(top3, ctx, amountTWD, currency, fxRate, allResults) {
@@ -709,13 +725,7 @@ function renderResults(top3, ctx, amountTWD, currency, fxRate, allResults) {
       pills.push(`<span class="rate-pill total">= ${totalRate}%</span>`);
     }
 
-    // Payment suggestion — only if user didn't specify, and best payment isn't physical card
-    if (!ctx.payments && r.suggestedPayment && r.suggestedPayment !== 'physical_card') {
-      r.notes = [...(r.notes || [])];
-      r.notes.push({ type: 'action', text: getPaymentActionText(r, r.suggestedPayment) });
-    }
-
-    const notesHtml = (r.notes || []).map(n =>
+    const notesHtml = getRankingNotes(r,ctx).map(n =>
       `<div class="note ${n.type}"><span class="note-icon">${n.type === 'warning' ? '⚠' : n.type === 'action' ? '→' : '·'}</span><span>${n.text}</span></div>`
     ).join('');
 
@@ -751,7 +761,7 @@ function renderResults(top3, ctx, amountTWD, currency, fxRate, allResults) {
 
   html += `<div class="best-rec">
     💡 建議刷 <strong>${best.card.card_name}</strong>${payTip}，可獲回饋 <strong>NT$${Math.round(best.netRewardTWD)}</strong>（約 ${(best.effectiveRate * 100).toFixed(2)}%）${planTip}。
-    ${best.notes.some(n => n.type === 'warning') ? '<br><span style="color:var(--text2);font-size:12px">⚠ 部分規則已達上限，實際回饋以當期剩餘額度為準。</span>' : ''}
+    ${best.card.card_id!=='cathay_cube' && best.notes.some(n => n.type === 'warning') ? '<br><span style="color:var(--text2);font-size:12px">⚠ 部分規則已達上限，實際回饋以當期剩餘額度為準。</span>' : ''}
   </div>`;
 
   document.getElementById('results').innerHTML = html;

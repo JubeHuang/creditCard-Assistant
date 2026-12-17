@@ -118,29 +118,9 @@
       </div>
     </div>
 
-    <details style="margin-bottom:14px">
-      <summary>CUBE 2027 額度與方案（選填）</summary>
-      <div class="input-row" style="margin-top:10px">
-        <div class="field"><label for="cube-credit-limit">消費日永久信用額度（NT$）</label><input type="number" id="cube-credit-limit" min="0" step="1" placeholder="不含臨時調額、溢繳"></div>
-        <div class="field"><label for="cube-monthly-spend">本月已用指定消費（NT$）</label><input type="number" id="cube-monthly-spend" min="0" step="1" placeholder="含超額及其他方案，本筆前累計"></div>
-      </div>
-      <div class="field"><label for="cube-plan">授權日最終方案（每日限切換一次）</label>
-      <select id="cube-plan">
-        <option value="auto">自動推薦（假設今天可切換）</option>
-        <option value="play_digital">玩數位</option><option value="le_savor">樂饗購</option>
-        <option value="fun_travel">趣旅行</option><option value="selected">集精選</option>
-        <option value="formosa">台塑家</option><option value="allpay">全支付</option>
-        <option value="fixed">固定回饋（已選定）</option>
-      </select></div>
-      <div class="field"><label for="cube-transaction-type">特殊交易類型（CUBE，選填）</label><select id="cube-transaction-type"><option value="unknown">尚未確認（條件式估算）</option><option value="eligible">一般合格商品／服務</option><option value="stored_value">儲值卡／儲值</option><option value="wallet_topup">錢包儲值</option><option value="electronic_ticket">電子票券</option><option value="paper_voucher">紙本禮券</option><option value="gift">禮品</option><option value="agency_sale">代收代售</option><option value="meal_voucher">餐券</option><option value="non_taiwan_merchant">非台灣酷澎</option><option value="independent_counter">百貨獨立店中櫃</option><option value="wrong_branch">非指定分店／離島速邁樂</option><option value="long_rental">長租車</option><option value="airport_transfer">機場接送</option><option value="designated_driver">代駕</option><option value="corporate_rental">企業長租</option><option value="subscription_rental">訂閱租賃</option><option value="street_cash">路邊攔停付現</option><option value="indirect_booking">非航空／飯店直接訂購</option><option value="airline_non_ticket">航空非機票消費</option><option value="mileage_fee">哩程兌換附加費</option><option value="package">機酒／交通／樂園套票</option><option value="hotel_non_room">非住宿商品</option><option value="preauthorization">僅預授權（未扣款）</option><option value="franchise">加盟店／子公司</option><option value="agency_non_travel">旅行社非旅遊商品</option><option value="fuel">加油</option><option value="charging">充電</option><option value="monthly_parking">月租停車</option><option value="third_party_qr">第三方掃碼</option><option value="third_party_gateway">第三方金流（非指定例外）</option><option value="approved_charging_gateway">指定充電站經綠界／藍新付款</option><option value="tax">繳稅</option><option value="bill">繳費</option><option value="cross_border">跨境支付</option><option value="donation">公益捐款</option><option value="ride_code">乘車碼</option><option value="tobacco_alcohol">菸酒</option><option value="infant_formula">一歲以下嬰兒奶粉</option><option value="welfare_card">福利卡兌換／加贈商品</option><option value="excluded_item">銀行公告排除商品</option></select><small>未知時顯示條件式估算；多項限制請使用下方排除勾選。</small></div>
-      <div><label><input type="checkbox" id="cube-cross-border"> CUBE 本筆為跨境交易（即使以台幣付款）</label></div>
-      <div><label><input type="checkbox" id="cube-small-payment"> 本筆經聯合信用卡處理中心小額支付平台（非一般消費）</label></div>
-      <div><label><input type="checkbox" id="cube-installment"> 本筆為特店分期（不適用指定加碼）</label></div>
-      <div><label><input type="checkbox" id="cube-ineligible-account"> 卡片或帳戶不符合活動回饋資格</label></div>
-      <div><label><input type="checkbox" id="cube-excluded-specified"> 本筆不符合指定通路條款（仍須確認一般消費資格）</label></div>
-      <div><label><input type="checkbox" id="cube-excluded-all"> 本筆不符合任何小樹點回饋資格</label></div>
-      <small>1–2 月尚須月底額度檢核；跨月退款請按原消費月份調整累計。計算器不追蹤帳務。</small>
-    </details>
+    <div class="field" style="margin-bottom:14px">
+      <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="cube-cross-border" style="width:auto;flex:none"> CUBE 跨境交易（即使以台幣付款）</label>
+    </div>
     <button class="calc-btn" onclick="calculate()">計算最佳回饋 →</button>
   </div>
 

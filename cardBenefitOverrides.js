@@ -458,8 +458,8 @@ function cardForBenefitDate(card,date=new Date()) {
 // CUBE 2027 H1 — conditions visible in official page (2026-12-17), independent of optional ⓘ.
 // Keep named merchant matching exact; transaction details are caller-provided, not guessed from MCC.
 const CUBE_TRANSACTION_CONDITIONS = [
- {id:'pchome',merchants:['PChome','PChome 24h購物'],excluded:['stored_value','electronic_ticket'],note:'PChome：儲值及電子票券不適用指定回饋。'},
- {id:'tree_shop',merchants:['小樹購'],excluded:['electronic_ticket'],note:'小樹購：電子票券不適用指定回饋。'},
+ {id:'pchome',merchants:['PChome','PChome 24h購物'],excluded:['stored_value','electronic_ticket'],note:'PChome：購買合格一般商品；儲值及電子票券不適用指定回饋。'},
+ {id:'tree_shop',merchants:['小樹購'],excluded:['electronic_ticket'],note:'小樹購：購買合格商品，電子票券不適用指定回饋。'},
  {id:'coupang',merchants:['Coupang 酷澎','酷澎','Coupang 酷澎(台灣)'],country:'TW',excluded:['non_taiwan_merchant'],note:'酷澎僅台灣通路；請確認實際交易商家。'},
  {id:'department',merchants:['遠東SOGO百貨','遠東SOGO','遠東Garden City','新光三越','遠東百貨','台北101','BELLAVITA','微風廣場','統一時代台北店','誠品生活','ATT 4 FUN','京站','美麗華','NOKE忠泰樂生活','大葉高島屋','Mitsui Shopping Park LaLaport 南港','Mitsui Shopping Park LaLaport 台中','LaLaport南港','LaLaport台中','宏匯廣場','台茂購物中心','大江國際購物中心','Big City遠東巨城購物中心','中友百貨','廣三SOGO','南紡購物中心','耐斯廣場','夢時代','漢神百貨','漢神巨蛋','新月廣場','CITYLINK','秀泰生活','環球購物中心','太平洋百貨','華泰名品城','SKM Park','MITSUI OUTLET PARK 林口','MITSUI OUTLET PARK 台中港','MITSUI OUTLET PARK 台南'],excluded:['independent_counter','wrong_branch'],note:'百貨依刷卡簽單特店名稱及指定分店，獨立店中櫃不適用；統一時代台北店不含 DREAM PLAZA。'},
  {id:'dining',merchants:['國內餐飲','麥當勞','拉亞漢堡','% Arabica','黑沃咖啡','SUBWAY','50嵐','麻古茶坊','六扇門時尚湯鍋','八方雲集'],excluded:['meal_voucher'],note:'國內餐飲不含餐券；小額支付依樂饗購指定消費資格認定。'},
@@ -470,11 +470,11 @@ const CUBE_TRANSACTION_CONDITIONS = [
  {id:'agency',merchants:['雄獅旅遊','雄獅旅行社','可樂旅遊','東南旅遊','五福旅遊','山富旅遊','鳳凰旅行社','Ezfly易飛網','永利旅行社','三賀旅行社'],excluded:['franchise','agency_non_travel'],note:'指定旅行社限直營旅遊商品，不含加盟或子公司。'},
  {id:'charging',merchants:['U-POWER','EVOASIS','EVALUE','iCharging'],excluded:[],note:'指定充電站含該商戶經綠界或藍新交易；須確認實際特店。'},
  {id:'carpark',merchants:['車麻吉'],excluded:['fuel','charging'],note:'車麻吉限停車，不含加油、充電。'},
- {id:'utaggo',merchants:['uTagGo'],excluded:['monthly_parking'],note:'uTagGo 不含月租停車。'},
+ {id:'utaggo',merchants:['uTagGo'],excluded:['monthly_parking'],note:'uTagGo：限合格停車消費，不含月租停車。'},
  {id:'formosa_fuel',merchants:['台塑石油加油站','台亞加油站','福懋加油站','統一速邁樂','統一速邁樂(限本島)加油站'],excluded:['stored_value','wallet_topup','third_party_qr','wrong_branch'],note:'台塑家加油站排除儲值與第三方掃碼；統一速邁樂限本島。'},
  {id:'formosa_store',merchants:['台塑生醫','台塑生醫實體門市','長庚生技','長庚生技實體門市','台塑蔬菜','台塑蔬菜實體門市'],channel:'offline',excluded:['third_party_gateway','wrong_branch'],note:'指定健康生活實體門市；不含綠界、藍新、91APP等第三方金流。'},
  {id:'formosa_web',merchants:['台塑購物網'],excluded:['third_party_gateway'],note:'台塑購物網不含綠界、藍新、91APP等第三方金流。'},
- {id:'allpay',merchants:['全聯福利中心','全聯','大全聯','全支付國內合作通路'],excluded:['tax','bill','cross_border','stored_value','wallet_topup','donation','ride_code','tobacco_alcohol','agency_sale','infant_formula','paper_voucher','electronic_ticket','welfare_card','excluded_item'],note:'全支付方案排除繳稅繳費、跨境、儲值、捐款、乘車碼、菸酒、代收代售、指定奶粉、禮券、福利卡及公告排除商品。'}
+ {id:'allpay',merchants:['全聯福利中心','全聯','大全聯','全支付國內合作通路'],excluded:['tax','bill','cross_border','stored_value','wallet_topup','donation','ride_code','tobacco_alcohol','agency_sale','infant_formula','paper_voucher','electronic_ticket','welfare_card','excluded_item'],note:'全支付方案：購買合格商品或服務；排除繳稅繳費、跨境、儲值、捐款、乘車碼、菸酒、代收代售、指定奶粉、禮券、福利卡及公告排除商品。'}
 ];
 const CUBE_EXCLUDED_TYPES=['gift','agency_sale','paper_voucher'];
 function cubeTransactionConditions(merchant){

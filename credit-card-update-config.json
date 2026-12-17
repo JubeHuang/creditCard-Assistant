@@ -80,6 +80,16 @@
         "period": {
           "from": "2027-01-01",
           "until": "2027-06-30"
+        },
+        "quick_comparison_ui": {
+          "approved_on": "2026-12-17",
+          "auto_switchable_plan": true,
+          "assume_eligible_purchase": true,
+          "assume_allowance_available": true,
+          "show_quota": false,
+          "show_merchant_conditions": true,
+          "keep_cross_border": true,
+          "keep_detailed_calculation_tests": true
         }
       }
     }
