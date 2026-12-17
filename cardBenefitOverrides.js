@@ -395,8 +395,8 @@ function cubeTaiwanDate(date = new Date()) {
 }
 const CUBE_2027_H1 = (() => {
   const groups = {
-    play_digital:['ChatGPT','Perplexity','Notion','Canva','Claude','Cursor','Speak','Duolingo','Gamma','Gemini','Apple 媒體服務','Disney+','Netflix','Spotify','YouTube Premium','HBO Max','Max','蝦皮購物','momo','momo購物網','PChome 24h購物','PChome','小樹購','Coupang 酷澎','酷澎'],
-    le_savor:['Uber Eats','foodpanda','國內餐飲','麥當勞','拉亞漢堡','% Arabica','黑沃咖啡','SUBWAY','50嵐','麻古茶坊','六扇門時尚湯鍋','八方雲集','康是美','屈臣氏','遠東SOGO百貨','遠東Garden City','新光三越','遠東百貨','台北101','BELLAVITA','微風廣場','統一時代台北店','誠品生活','ATT 4 FUN','京站','美麗華','NOKE忠泰樂生活','大葉高島屋','Mitsui Shopping Park LaLaport','LaLaport','宏匯廣場','台茂購物中心','大江國際購物中心','Big City遠東巨城購物中心','中友百貨','廣三SOGO','南紡購物中心','耐斯廣場','夢時代','漢神百貨','漢神巨蛋','新月廣場','CITYLINK','秀泰生活','環球購物中心','太平洋百貨','華泰名品城','SKM Park','MITSUI OUTLET PARK'],
+    play_digital:['ChatGPT','Perplexity','Notion','Canva','Claude','Cursor','Speak','Duolingo','Gamma','Gemini','Apple 媒體服務','Disney+','Netflix','Spotify','YouTube Premium','HBO Max','蝦皮購物','momo','momo購物網','PChome 24h購物','PChome','小樹購','Coupang 酷澎','酷澎'],
+    le_savor:['Uber Eats','foodpanda','國內餐飲','麥當勞','拉亞漢堡','% Arabica','黑沃咖啡','SUBWAY','50嵐','麻古茶坊','六扇門時尚湯鍋','八方雲集','康是美','屈臣氏','遠東SOGO百貨','遠東Garden City','新光三越','遠東百貨','台北101','BELLAVITA','微風廣場','統一時代台北店','誠品生活','ATT 4 FUN','京站','美麗華','NOKE忠泰樂生活','大葉高島屋','Mitsui Shopping Park LaLaport 南港','Mitsui Shopping Park LaLaport 台中','LaLaport南港','LaLaport台中','宏匯廣場','台茂購物中心','大江國際購物中心','Big City遠東巨城購物中心','中友百貨','廣三SOGO','南紡購物中心','耐斯廣場','夢時代','漢神百貨','漢神巨蛋','新月廣場','CITYLINK','秀泰生活','環球購物中心','太平洋百貨','華泰名品城','SKM Park','MITSUI OUTLET PARK 林口','MITSUI OUTLET PARK 台中港','MITSUI OUTLET PARK 台南'],
     fun_travel:['高鐵','台灣高鐵','Uber','Grab','yoxi','台灣大車隊','Klook','KKday','Agoda','Trip.com','ezTravel易遊網','易遊網','東京迪士尼樂園','東京華納兄弟哈利波特影城','大阪環球影城','USJ','中華航空','長榮航空','星宇航空','台灣虎航','國泰航空','樂桃航空','阿聯酋航空','酷航','捷星航空','日本航空','ANA全日空','亞洲航空','聯合航空','新加坡航空','越捷航空','大韓航空','達美航空','土耳其航空','卡達航空','法國航空','國泰飯店觀光事業','台灣萬豪國際集團酒店','晶華國際酒店集團','台灣洲際酒店集團','寒舍集團','雲朗觀光','煙波國際觀光集團','台灣長榮酒店','老爺酒店集團','虹夕諾雅 谷關','星野集團','全球迪士尼飯店','東橫INN','雄獅旅遊','可樂旅遊','東南旅遊','五福旅遊','山富旅遊','鳳凰旅行社','Ezfly易飛網','永利旅行社','三賀旅行社'],
     cube_apple_transit:['SUICA','PASMO','ICOCA'],
     selected:['LOPIA台灣','LOPIA','台灣中油 直營站','台灣中油-直營站','U-POWER','EVOASIS','EVALUE','iCharging','車麻吉','uTagGo'],
@@ -446,7 +446,7 @@ function cardForBenefitDate(card,date=new Date()) {
   const day=cubeTaiwanDate(date);
   if(day<'2027-01-01') return card;
   const expired=day>'2027-06-30';
-  return {...card,cube_version:'2027-h1',cube_expired:expired,promo_until:'2027-06-30',source_checked:'2026-12-15',
+  return {...card,cube_version:'2027-h1',cube_expired:expired,promo_until:'2027-06-30',source_checked:'2026-12-17',
     merchant_groups:CUBE_2027_H1.groups,
     reward_rules:expired?[]:CUBE_2027_H1.rules.filter(r=>!r.requires||r.requires.user_level===(card.user_profile?.user_level||card.assumptions?.user_level)),
     payment_dictionary:{supported_default:['physical_card','apple_pay','line_pay','allpay','pxpay']}

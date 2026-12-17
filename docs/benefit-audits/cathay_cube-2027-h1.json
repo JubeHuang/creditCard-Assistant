@@ -5,7 +5,7 @@
     "from": "2027-01-01",
     "until": "2027-06-30"
   },
-  "checked_on": "2026-12-15",
+  "checked_on": "2026-12-17",
   "status": "blocked",
   "reviewer": "未完成人工覆核",
   "sources": [
@@ -14,16 +14,16 @@
       "url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list?cub_prerender=true",
       "section": "新權益頁籤：台塑家至注意事項；同頁目前權益用作前版對照",
       "status": "partial",
-      "retrieval": "已取得可見文字；未完整查閱活動子頁及圖片",
-      "archive": null
+      "retrieval": "使用者提供官方列印 PDF 21 頁，已視覺核對可見分類與主要條款；部分頁首被固定導覽遮住，注意事項與個別資訊彈窗未展開。",
+      "archive": "docs/benefit-audits/evidence/cube-2026-12-17-rights.md"
     },
     {
       "id": "cap",
       "url": "https://www.cathay-cube.com.tw/cathaybk/personal/about/news/announcement/announcement/2026/1215?cub_prerender=true",
       "section": "2026/12/15 指定消費回饋上限調整公告",
       "status": "partial",
-      "retrieval": "搜尋摘要及權益頁確認 3/1 改制；直接開啟公告失敗",
-      "archive": null
+      "retrieval": "使用者提供 4 頁官方公告列印 PDF，核心公式與完整計算範例可讀；第1–2頁交界固定導覽遮蔽少量文字。",
+      "archive": "docs/benefit-audits/evidence/cube-2026-12-17-cap.md"
     }
   ],
   "images": [
@@ -31,179 +31,198 @@
       "name": "treepoint.svg",
       "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/treepoint.svg",
       "section": "各方案標題",
-      "status": "blocked",
-      "retrieval": "工具無法開啟；未取得檔案或圖像",
-      "classification": "unknown",
-      "evidence": "未完成視覺核對，不判定為裝飾圖"
+      "status": "partial",
+      "retrieval": "已檢視對應分類的 PDF 頁面：1、5、7、10、12；未下載原 SVG，檔名對應仍待確認。",
+      "classification": "decorative",
+      "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-rights.md",
+      "review_notes": "可見分類圖示無額外權益文字；此判斷限於 PDF 畫面，非原 SVG 逐檔查驗。"
     },
     {
       "name": "gas.svg",
       "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/gas.svg",
       "section": "加油、充電",
-      "status": "blocked",
-      "retrieval": "工具無法開啟；未取得檔案或圖像",
-      "classification": "unknown",
-      "evidence": "未完成視覺核對，不判定為裝飾圖"
+      "status": "partial",
+      "retrieval": "已檢視對應分類的 PDF 頁面：1、11；未下載原 SVG，檔名對應仍待確認。",
+      "classification": "decorative",
+      "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-rights.md",
+      "review_notes": "可見分類圖示無額外權益文字；此判斷限於 PDF 畫面，非原 SVG 逐檔查驗。"
     },
     {
       "name": "supermarket.svg",
       "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/supermarket.svg",
       "section": "健康生活、量販超市",
-      "status": "blocked",
-      "retrieval": "工具無法開啟；未取得檔案或圖像",
-      "classification": "unknown",
-      "evidence": "未完成視覺核對，不判定為裝飾圖"
+      "status": "partial",
+      "retrieval": "已檢視對應分類的 PDF 頁面：2–3、11；未下載原 SVG，檔名對應仍待確認。",
+      "classification": "decorative",
+      "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-rights.md",
+      "review_notes": "可見分類圖示無額外權益文字；此判斷限於 PDF 畫面，非原 SVG 逐檔查驗。"
     },
     {
       "name": "convenient.svg",
       "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/convenient.svg",
       "section": "超商",
-      "status": "blocked",
-      "retrieval": "工具無法開啟；未取得檔案或圖像",
-      "classification": "unknown",
-      "evidence": "未完成視覺核對，不判定為裝飾圖"
+      "status": "partial",
+      "retrieval": "已檢視對應分類的 PDF 頁面：2、11；未下載原 SVG，檔名對應仍待確認。",
+      "classification": "decorative",
+      "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-rights.md",
+      "review_notes": "可見分類圖示無額外權益文字；此判斷限於 PDF 畫面，非原 SVG 逐檔查驗。"
     },
     {
       "name": "cart-cube.svg",
       "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/cart-cube.svg",
       "section": "國內全支付、百貨",
-      "status": "blocked",
-      "retrieval": "工具無法開啟；未取得檔案或圖像",
-      "classification": "unknown",
-      "evidence": "未完成視覺核對，不判定為裝飾圖"
+      "status": "partial",
+      "retrieval": "已檢視對應分類的 PDF 頁面：3、5；未下載原 SVG，檔名對應仍待確認。",
+      "classification": "decorative",
+      "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-rights.md",
+      "review_notes": "可見分類圖示無額外權益文字；此判斷限於 PDF 畫面，非原 SVG 逐檔查驗。"
     },
     {
       "name": "insurance.svg",
       "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/insurance.svg",
       "section": "AI工具",
-      "status": "blocked",
-      "retrieval": "工具無法開啟；未取得檔案或圖像",
-      "classification": "unknown",
-      "evidence": "未完成視覺核對，不判定為裝飾圖"
+      "status": "partial",
+      "retrieval": "已檢視對應分類的 PDF 頁面：4、17；未下載原 SVG，檔名對應仍待確認。",
+      "classification": "decorative",
+      "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-rights.md",
+      "review_notes": "可見分類圖示無額外權益文字；此判斷限於 PDF 畫面，非原 SVG 逐檔查驗。"
     },
     {
       "name": "video.svg",
       "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/video.svg",
       "section": "串流",
-      "status": "blocked",
-      "retrieval": "工具無法開啟；未取得檔案或圖像",
-      "classification": "unknown",
-      "evidence": "未完成視覺核對，不判定為裝飾圖"
+      "status": "partial",
+      "retrieval": "已檢視對應分類的 PDF 頁面：4；未下載原 SVG，檔名對應仍待確認。",
+      "classification": "decorative",
+      "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-rights.md",
+      "review_notes": "可見分類圖示無額外權益文字；此判斷限於 PDF 畫面，非原 SVG 逐檔查驗。"
     },
     {
       "name": "shop.svg",
       "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/shop.svg",
       "section": "網購",
-      "status": "blocked",
-      "retrieval": "工具無法開啟；未取得檔案或圖像",
-      "classification": "unknown",
-      "evidence": "未完成視覺核對，不判定為裝飾圖"
+      "status": "partial",
+      "retrieval": "已檢視對應分類的 PDF 頁面：4、19；未下載原 SVG，檔名對應仍待確認。",
+      "classification": "decorative",
+      "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-rights.md",
+      "review_notes": "可見分類圖示無額外權益文字；此判斷限於 PDF 畫面，非原 SVG 逐檔查驗。"
     },
     {
       "name": "phone-cart.svg",
       "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/phone-cart.svg",
       "section": "國際電商",
-      "status": "blocked",
-      "retrieval": "工具無法開啟；未取得檔案或圖像",
-      "classification": "unknown",
-      "evidence": "未完成視覺核對，不判定為裝飾圖"
+      "status": "partial",
+      "retrieval": "已檢視對應分類的 PDF 頁面：4（底部）；未下載原 SVG，檔名對應仍待確認。",
+      "classification": "decorative",
+      "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-rights.md",
+      "review_notes": "可見分類圖示無額外權益文字；此判斷限於 PDF 畫面，非原 SVG 逐檔查驗。"
     },
     {
       "name": "food.svg",
       "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/food.svg",
       "section": "餐飲活動",
-      "status": "blocked",
-      "retrieval": "工具無法開啟；未取得檔案或圖像",
-      "classification": "unknown",
-      "evidence": "未完成視覺核對，不判定為裝飾圖"
+      "status": "partial",
+      "retrieval": "已檢視對應分類的 PDF 頁面：5；未下載原 SVG，檔名對應仍待確認。",
+      "classification": "decorative",
+      "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-rights.md",
+      "review_notes": "可見分類圖示無額外權益文字；此判斷限於 PDF 畫面，非原 SVG 逐檔查驗。"
     },
     {
       "name": "delivery.svg",
       "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/delivery.svg",
       "section": "外送",
-      "status": "blocked",
-      "retrieval": "工具無法開啟；未取得檔案或圖像",
-      "classification": "unknown",
-      "evidence": "未完成視覺核對，不判定為裝飾圖"
+      "status": "partial",
+      "retrieval": "已檢視對應分類的 PDF 頁面：6；未下載原 SVG，檔名對應仍待確認。",
+      "classification": "decorative",
+      "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-rights.md",
+      "review_notes": "可見分類圖示無額外權益文字；此判斷限於 PDF 畫面，非原 SVG 逐檔查驗。"
     },
     {
       "name": "tableware.svg",
       "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/tableware.svg",
       "section": "餐飲",
-      "status": "blocked",
-      "retrieval": "擷取結果空白，未取得可視內容",
-      "classification": "unknown",
-      "evidence": "未完成視覺核對，不判定為裝飾圖"
+      "status": "partial",
+      "retrieval": "已檢視對應分類的 PDF 頁面：6、13–14；未下載原 SVG，檔名對應仍待確認。",
+      "classification": "decorative",
+      "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-rights.md",
+      "review_notes": "可見分類圖示無額外權益文字；此判斷限於 PDF 畫面，非原 SVG 逐檔查驗。"
     },
     {
       "name": "drugstore.svg",
       "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/drugstore.svg",
       "section": "藥妝",
-      "status": "blocked",
-      "retrieval": "工具無法開啟；未取得檔案或圖像",
-      "classification": "unknown",
-      "evidence": "未完成視覺核對，不判定為裝飾圖"
+      "status": "partial",
+      "retrieval": "已檢視對應分類的 PDF 頁面：7；未下載原 SVG，檔名對應仍待確認。",
+      "classification": "decorative",
+      "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-rights.md",
+      "review_notes": "可見分類圖示無額外權益文字；此判斷限於 PDF 畫面，非原 SVG 逐檔查驗。"
     },
     {
       "name": "oversea-airplane.svg",
       "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/oversea-airplane.svg",
       "section": "海外消費、航空",
-      "status": "blocked",
-      "retrieval": "工具無法開啟；未取得檔案或圖像",
-      "classification": "unknown",
-      "evidence": "未完成視覺核對，不判定為裝飾圖"
+      "status": "partial",
+      "retrieval": "已檢視對應分類的 PDF 頁面：7–8、12；未下載原 SVG，檔名對應仍待確認。",
+      "classification": "decorative",
+      "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-rights.md",
+      "review_notes": "可見分類圖示無額外權益文字；此判斷限於 PDF 畫面，非原 SVG 逐檔查驗。"
     },
     {
       "name": "balloon.svg",
       "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/balloon.svg",
       "section": "遊樂園",
-      "status": "blocked",
-      "retrieval": "工具無法開啟；未取得檔案或圖像",
-      "classification": "unknown",
-      "evidence": "未完成視覺核對，不判定為裝飾圖"
+      "status": "partial",
+      "retrieval": "已檢視對應分類的 PDF 頁面：7、15；未下載原 SVG，檔名對應仍待確認。",
+      "classification": "decorative",
+      "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-rights.md",
+      "review_notes": "可見分類圖示無額外權益文字；此判斷限於 PDF 畫面，非原 SVG 逐檔查驗。"
     },
     {
       "name": "car-key.svg",
       "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/car-key.svg",
       "section": "交通、停車",
-      "status": "blocked",
-      "retrieval": "工具無法開啟；未取得檔案或圖像",
-      "classification": "unknown",
-      "evidence": "未完成視覺核對，不判定為裝飾圖"
+      "status": "partial",
+      "retrieval": "已檢視對應分類的 PDF 頁面：11（停車）；未下載原 SVG，檔名對應仍待確認。",
+      "classification": "decorative",
+      "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-rights.md",
+      "review_notes": "可見分類圖示無額外權益文字；此判斷限於 PDF 畫面，非原 SVG 逐檔查驗。"
     },
     {
       "name": "luggage.svg",
       "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/luggage.svg",
       "section": "住宿",
-      "status": "blocked",
-      "retrieval": "工具無法開啟；未取得檔案或圖像",
-      "classification": "unknown",
-      "evidence": "未完成視覺核對，不判定為裝飾圖"
+      "status": "partial",
+      "retrieval": "已檢視對應分類的 PDF 頁面：9；未下載原 SVG，檔名對應仍待確認。",
+      "classification": "decorative",
+      "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-rights.md",
+      "review_notes": "可見分類圖示無額外權益文字；此判斷限於 PDF 畫面，非原 SVG 逐檔查驗。"
     },
     {
       "name": "travel.svg",
       "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/travel.svg",
       "section": "訂房平台",
-      "status": "blocked",
-      "retrieval": "工具無法開啟；未取得檔案或圖像",
-      "classification": "unknown",
-      "evidence": "未完成視覺核對，不判定為裝飾圖"
+      "status": "partial",
+      "retrieval": "已檢視對應分類的 PDF 頁面：9；未下載原 SVG，檔名對應仍待確認。",
+      "classification": "decorative",
+      "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-rights.md",
+      "review_notes": "可見分類圖示無額外權益文字；此判斷限於 PDF 畫面，非原 SVG 逐檔查驗。"
     },
     {
       "name": "map.svg",
       "url": "https://www.cathay-cube.com.tw/content/dam/cub-aem-cs/Image/Personal/product/credit-card/cube-list/map.svg",
       "section": "旅行社",
-      "status": "blocked",
-      "retrieval": "工具無法開啟；未取得檔案或圖像",
-      "classification": "unknown",
-      "evidence": "未完成視覺核對，不判定為裝飾圖"
+      "status": "partial",
+      "retrieval": "已檢視對應分類的 PDF 頁面：10；未下載原 SVG，檔名對應仍待確認。",
+      "classification": "decorative",
+      "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-rights.md",
+      "review_notes": "可見分類圖示無額外權益文字；此判斷限於 PDF 畫面，非原 SVG 逐檔查驗。"
     }
   ],
   "image_inventory_complete": false,
   "checklist": {
     "official_sources": "partial",
-    "official_text_archive": "blocked",
-    "embedded_images": "blocked",
+    "official_text_archive": "partial",
+    "embedded_images": "partial",
     "old_new_diff": "partial",
     "merchant_rates_exclusions": "partial",
     "official_examples_tests": "partial",
@@ -219,7 +238,8 @@
       "summary": "2027 上半年 AI 與串流延續，淘寶、天貓不在新名單；商品與地區有限制。",
       "code": "cardBenefitOverrides.js: play_digital",
       "test": "CUBE merchant changes, channel restrictions and non-stacking plans",
-      "status": "partial"
+      "status": "partial",
+      "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-rights.md"
     },
     {
       "id": "F02",
@@ -228,7 +248,8 @@
       "summary": "餐飲與指定百貨；有分店、簽單商家及品項限制。",
       "code": "cardBenefitOverrides.js: le_savor",
       "test": "CUBE merchant changes, channel restrictions and non-stacking plans",
-      "status": "partial"
+      "status": "partial",
+      "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-rights.md"
     },
     {
       "id": "F03",
@@ -237,7 +258,8 @@
       "summary": "新訂房名單不含 Booking.com、Airbnb；航空、住宿及交通有交易資格。",
       "code": "cardBenefitOverrides.js: fun_travel",
       "test": "CUBE merchant changes, channel restrictions and non-stacking plans",
-      "status": "partial"
+      "status": "partial",
+      "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-rights.md"
     },
     {
       "id": "F04",
@@ -246,7 +268,8 @@
       "summary": "2%；指定充電、停車、超市、加油及全家。",
       "code": "cardBenefitOverrides.js: selected",
       "test": "CUBE merchant changes, channel restrictions and non-stacking plans",
-      "status": "partial"
+      "status": "partial",
+      "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-rights.md"
     },
     {
       "id": "F05",
@@ -255,7 +278,8 @@
       "summary": "2%；指定超商、加油與健康通路，支付及商品有限制。",
       "code": "cardBenefitOverrides.js: cube_formosa",
       "test": "CUBE merchant changes, channel restrictions and non-stacking plans",
-      "status": "partial"
+      "status": "partial",
+      "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-rights.md"
     },
     {
       "id": "F06",
@@ -264,7 +288,8 @@
       "summary": "2%；全聯兩種指定錢包、大全聯限全支付；排除部分商品及交易。",
       "code": "cardBenefitOverrides.js: cube_allpay",
       "test": "CUBE 全支付 / PX Pay distinct from 全盈+Pay",
-      "status": "partial"
+      "status": "partial",
+      "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-rights.md"
     },
     {
       "id": "F07",
@@ -273,23 +298,25 @@
       "summary": "一般合格非保費 1.2%，海外實體 2.5%。",
       "code": "cardBenefitOverrides.js: fixed",
       "test": "CUBE foreign offline and fixed plan are distinct",
-      "status": "partial"
+      "status": "partial",
+      "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-rights.md"
     },
     {
       "id": "F08",
       "source": "cap",
-      "section": "上限公告摘要",
-      "summary": "3/1 起按消費當日信用額度加 20 萬；原為加 50 萬。",
+      "section": "公告 PDF 第1–3頁",
+      "summary": "2027/3/1 起消費當日永久信用額度加20萬，舊制尚有月底檢核；完整範例可讀。",
       "code": "app.js: calcRewardForCard",
-      "test": "CUBE March 1 cap, partial overflow, excluded base",
-      "status": "partial"
+      "test": "CUBE official 2026-12-15 cap notice p2-3: exhausted, raised limit, two purchases; CUBE pre-March estimates warn about month-end check and bank consumption date takes precedence",
+      "status": "partial",
+      "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-cap.md"
     }
   ],
   "open_issues": [
     {
       "id": "digital-items",
       "section": "玩數位",
-      "detail": "PChome 儲值/電子票券、小樹購電子票券及酷澎台灣限制尚未完整實作",
+      "detail": "PDF 第4頁確認 PChome 儲值/電子票券、小樹購電子票券限制；提供明確排除交易的人工勾選，但尚未自動辨識品項，酷澎清單部分被遮蔽。",
       "code": "cardBenefitOverrides.js: play_digital",
       "status": "open"
     },
@@ -298,12 +325,13 @@
       "section": "玩數位",
       "detail": "官網新版列 HBO Max；Max 別名仍待確認，不應視為另一獨立通路",
       "code": "cardBenefitOverrides.js: play_digital",
-      "status": "open"
+      "status": "resolved",
+      "resolution": "PDF 第4頁列 HBO Max，移除未經確認的 Max 獨立別名。"
     },
     {
       "id": "department",
       "section": "樂饗購",
-      "detail": "指定分店、百貨店中櫃、簽單特店與餐券限制未完整實作",
+      "detail": "PDF 第6頁確認 LaLaport 南港/台中、MITSUI OUTLET PARK 林口/台中港/台南，已收窄名稱；其餘分店、百貨店中櫃、簽單特店、餐券限制仍待補。",
       "code": "cardBenefitOverrides.js: le_savor",
       "status": "open"
     },
@@ -345,28 +373,28 @@
     {
       "id": "cap",
       "section": "上限",
-      "detail": "公告全文無法直接開啟，僅搜尋摘要與權益頁；消費日額度、跨月退款、前兩月月底計算差異待完整查核",
+      "detail": "公告核心公式與範例已取得；已加入消費日一致性及1–2月月底檢核估算提示，舊制月底結算細節與跨月退款帳務未實作。",
       "code": "app.js: calcRewardForCard",
       "status": "open"
     },
     {
       "id": "image",
       "section": "全部",
-      "detail": "19 個 SVG 均未取得可視內容，未確認其他圖片、CSS 背景、延遲載入及活動子頁",
+      "detail": "PDF 可見分類圖示已目視核對，原19個 SVG 未逐檔下載；部分頁首遮蔽、個別資訊彈窗與注意事項、其他圖片及活動子頁尚未完整核對。",
       "code": "docs/benefit-audits/cathay_cube-2027-h1.json",
       "status": "open"
     },
     {
       "id": "archive",
       "section": "全部",
-      "detail": "僅有可追溯文字摘要及網址，尚無完整官方頁面存檔或截圖",
+      "detail": "兩份官方 PDF 由使用者提供，已建立頁碼與 SHA-256 摘要證據；未將使用者提供的原檔公開到 GitHub，部分頁面遮蔽及注意事項未展開。",
       "code": "docs/benefit-audits/cathay_cube-2027-h1.json",
       "status": "open"
     },
     {
       "id": "official-tests",
       "section": "上限",
-      "detail": "公告摘要數字可作為測試依據，但缺完整前置條件與正式對照測試，不能宣稱官方範例已驗證",
+      "detail": "公告第2–3頁前三筆消費及4/6試算已新增測試；跨月退款扣回7,500點及原月份累計調整屬未實作帳務追蹤，故保留未完成。",
       "code": "tests/preferences.test.cjs",
       "status": "open"
     }
@@ -374,16 +402,30 @@
   "official_examples": [
     {
       "source": "cap",
-      "section": "公告範例（二）搜尋摘要",
-      "summary": "兩筆各30萬，第一筆9,000點、第二筆3,600點，合計12,600點；退款範例扣7,500點。",
+      "section": "PDF 第2頁範例（一）",
+      "summary": "3/30 10萬元消費，額度80萬、累計100萬，回饋300點。",
       "status": "partial",
-      "test": "尚無完整來源及前置條件，未聲稱已通過官方範例測試"
+      "test": "CUBE official 2026-12-15 cap notice p2-3: exhausted, raised limit, two purchases（已新增，待新 CI）"
+    },
+    {
+      "source": "cap",
+      "section": "PDF 第2–3頁範例（二）",
+      "summary": "3/31 永久額度升至130萬，兩筆30萬得9,000與3,600點，合計12,600點。",
+      "status": "partial",
+      "test": "同上（已新增，待新 CI）"
+    },
+    {
+      "source": "cap",
+      "section": "PDF 第2–3頁範例（三）",
+      "summary": "4/5退3/31首筆25萬，扣7,500點，3月累計145萬，4月仍為0；4/6消費30萬。",
+      "status": "partial",
+      "test": "4/6單筆已新增；退款扣回及月累計自動調整未實作、未測試。"
     }
   ],
   "regression": {
     "status": "complete",
     "tested_commit": "e63cde2c2425d515885c23a378368fe350dda26d",
     "run_url": "https://github.com/JubeHuang/creditCard-Assistant/actions/runs/49550726366",
-    "note": "12 組既有與新增計算測試通過；僅表示實作符合已寫入規則，不證明資料完整。"
+    "note": "12 組既有與新增計算測試通過；僅表示實作符合已寫入規則，不證明資料完整。 2026/12/17 已新增公告算例及排除條件測試，待新 commit CI。"
   }
 }

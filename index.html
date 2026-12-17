@@ -119,10 +119,13 @@
     <details style="margin-bottom:14px">
       <summary>CUBE 2027 額度與方案（選填）</summary>
       <div class="input-row" style="margin-top:10px">
-        <div class="field"><label for="cube-credit-limit">永久信用額度（NT$）</label><input type="number" id="cube-credit-limit" min="0" step="1" placeholder="不含臨時調額、溢繳"></div>
-        <div class="field"><label for="cube-monthly-spend">本月已用指定消費（NT$）</label><input type="number" id="cube-monthly-spend" min="0" step="1" placeholder="本筆消費前累計"></div>
+        <div class="field"><label for="cube-credit-limit">消費日永久信用額度（NT$）</label><input type="number" id="cube-credit-limit" min="0" step="1" placeholder="不含臨時調額、溢繳"></div>
+        <div class="field"><label for="cube-monthly-spend">本月已用指定消費（NT$）</label><input type="number" id="cube-monthly-spend" min="0" step="1" placeholder="含超額及其他方案，本筆前累計"></div>
       </div>
       <label><input type="checkbox" id="cube-fixed"> 已選定 CUBE 固定回饋方案</label>
+      <div><label><input type="checkbox" id="cube-excluded-specified"> 本筆不符合指定通路條款（仍須確認一般消費資格）</label></div>
+      <div><label><input type="checkbox" id="cube-excluded-all"> 本筆不符合任何小樹點回饋資格</label></div>
+      <small>1–2 月尚須月底額度檢核；跨月退款請按原消費月份調整累計。計算器不追蹤帳務。</small>
     </details>
     <button class="calc-btn" onclick="calculate()">計算最佳回饋 →</button>
   </div>

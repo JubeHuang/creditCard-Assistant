@@ -212,3 +212,32 @@ test('CUBE foreign offline and fixed plan are distinct',()=>{
   assert.equal(cubeQuote('任意店家','2027-01-01').netRewardTWD,3);
   assert.equal(cubeQuote('保費','2027-01-01',{cubePlan:'fixed'}).netRewardTWD,3);
 });
+
+test('CUBE official 2026-12-15 cap notice p2-3: exhausted, raised limit, two purchases',()=>{
+  // Merchant used as a representative qualifying Level 2 specified purchase;
+  // the bank example states that the overflow is eligible general spending.
+  const quote=(date,amount,limit,spent)=>cubeQuote('ChatGPT',date,{amount,cubeCreditLimitTWD:limit,cubeMonthlySpecifiedSpendTWD:spent}).netRewardTWD;
+  assert.equal(quote('2027-03-30',100000,800000,1000000),300);
+  const first=quote('2027-03-31',300000,1300000,1100000);
+  const second=quote('2027-03-31',300000,1300000,1400000);
+  assert.equal(first,9000);
+  assert.equal(second,3600);
+  assert.equal(first+second,12600);
+  // April purchase, with externally supplied April cumulative amount of zero.
+  // Does NOT test automatic cross-month refund accounting.
+  assert.equal(quote('2027-04-06',300000,1300000,0),9000);
+});
+test('CUBE pre-March estimates warn about month-end check and bank consumption date takes precedence',()=>{
+  const known={cubeCreditLimitTWD:100000,cubeMonthlySpecifiedSpendTWD:299500};
+  const jan=cubeQuote('ChatGPT','2027-02-28',known);
+  assert.ok(jan.notes.some(n=>n.text.includes('月底信用額度檢核')));
+  assert.equal(cubeQuote('ChatGPT','2027-02-28',{...known,consumptionDate:'2027-03-01'}).netRewardTWD,17);
+  assert.equal(cubeQuote('淘寶','2026-12-31',{consumptionDate:'2027-01-01'}).netRewardTWD,3);
+});
+test('CUBE verified branch names and explicitly excluded transactions',()=>{
+  for(const merchant of ['LaLaport','LaLaport其他分店','MITSUI OUTLET PARK','Max'])assert.equal(cubeQuote(merchant,'2027-03-01').netRewardTWD,3,merchant);
+  for(const merchant of ['LaLaport南港','LaLaport台中','MITSUI OUTLET PARK 林口','HBO Max'])assert.equal(cubeQuote(merchant,'2027-03-01').netRewardTWD,30,merchant);
+  assert.equal(cubeQuote('PChome','2027-03-01',{cubeExcludedSpecified:true}).netRewardTWD,3);
+  assert.equal(cubeQuote('PChome','2027-03-01',{cubeExcludedAllRewards:true}).netRewardTWD,0);
+  assert.equal(cubeQuote('全聯','2027-03-01',{payments:['allpay'],cubeExcludedAllRewards:true}).netRewardTWD,0);
+});

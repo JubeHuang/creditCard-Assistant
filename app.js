@@ -172,7 +172,7 @@ function getSpendingLimitNotes(ruleDetails) {
 }
 
 function calcRewardForCard(card, ctx, fxRate) {
-  card=cardForBenefitDate(card,ctx.transactionDate||new Date());
+  card=cardForBenefitDate(card,ctx.consumptionDate||ctx.transactionDate||new Date());
   // Pre-filter payments by merchant restrictions
   const _allowedPayments = ctx.payments
     ? ctx.payments.filter(pm => isPaymentAvailableInCountry(pm, ctx.country) && isPaymentAllowed(pm, ctx.merchant, card))
@@ -209,7 +209,8 @@ function calcRewardForCard(card, ctx, fxRate) {
       if(merchantInGroup(ctx.merchant,card,'cube_never_reward')) return false;
       if(r.scope?.plan==='fixed' && ctx.cubePlan!=='fixed') return false;
       if(r.cube_specified && r.scope?.plan!=='fixed' && ctx.cubePlan==='fixed') return false;
-      if(r.cube_specified && ctx.installment) return false;
+      if(r.cube_specified && (ctx.installment || ctx.cubeExcludedSpecified)) return false;
+      if(ctx.cubeExcludedAllRewards) return false;
     }
     return scopeMatches(r.scope||{},effectiveCtx,card);
   });
@@ -296,7 +297,9 @@ function calcRewardForCard(card, ctx, fxRate) {
   if(cubeSpecified){
     const extra=cubeTaiwanDate(ctx.consumptionDate||ctx.transactionDate||new Date())>='2027-03-01'?200000:500000;
     const known=Number.isFinite(ctx.cubeCreditLimitTWD)&&ctx.cubeCreditLimitTWD>=0&&Number.isFinite(ctx.cubeMonthlySpecifiedSpendTWD)&&ctx.cubeMonthlySpecifiedSpendTWD>=0;
-    notes.push({type:'info',text:'CUBE每月指定消費上限：信用額度＋NT$'+extra.toLocaleString('zh-TW')+'；各方案共用'});
+    notes.push({type:'info',text:'CUBE每月指定消費上限：消費日永久信用額度＋NT$'+extra.toLocaleString('zh-TW')+'；各方案共用'});
+    if(extra===500000) notes.push({type:'warning',text:'2027年1–2月仍有月底信用額度檢核，本次只按消費日額度初估，非最終入帳回饋。'});
+    notes.push({type:'info',text:'累計須包含所有方案及已超額的指定消費；退款應按原消費月份調整，不以退款月份扣減。'});
     if(!known) notes.push({type:'warning',text:'未填永久信用額度及本月已用指定消費，暫以全額符合上限估算；實際回饋可能較低。'});
     else notes.push({type:'info',text:'本月剩餘指定消費額度 NT$'+Math.max(0,ctx.cubeCreditLimitTWD+extra-ctx.cubeMonthlySpecifiedSpendTWD).toLocaleString('zh-TW')});
     if(ctx.cubePlan==='fixed') notes.push({type:'info',text:'依已選定固定回饋方案試算，不假設可每日切換。'});
@@ -356,7 +359,7 @@ function calcRewardForCard(card, ctx, fxRate) {
 
 // Try all supported payment combinations to find best result for a card
 function calcWithBestPayment(card, ctx, fxRate) {
-  card=cardForBenefitDate(card,ctx.transactionDate||new Date());
+  card=cardForBenefitDate(card,ctx.consumptionDate||ctx.transactionDate||new Date());
   const supported = card.payment_dictionary
     ? Object.values(card.payment_dictionary).flat()
     : ['physical_card'];
@@ -616,7 +619,9 @@ function calculate() {
   const optionalNumber=id=>{const v=document.getElementById(id)?.value;return v===''||v==null?undefined:Number(v);};
   const ctx = { amount, currency, country, channel, merchant, payments: specifiedPayments.length > 0 ? specifiedPayments : null,
     cubeCreditLimitTWD:optionalNumber('cube-credit-limit'),cubeMonthlySpecifiedSpendTWD:optionalNumber('cube-monthly-spend'),
-    cubePlan:document.getElementById('cube-fixed')?.checked?'fixed':undefined };
+    cubePlan:document.getElementById('cube-fixed')?.checked?'fixed':undefined,
+    cubeExcludedSpecified:!!document.getElementById('cube-excluded-specified')?.checked,
+    cubeExcludedAllRewards:!!document.getElementById('cube-excluded-all')?.checked };
   const amountTWD = currency === 'TWD' ? amount : amount * fxRate;
 
   // Calculate all cards
