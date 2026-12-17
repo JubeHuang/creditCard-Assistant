@@ -267,3 +267,30 @@ test('CUBE common terms 4,12,14-15,17,19: exclusions and cross-border fee',()=>{
   assert.equal(cubeQuote('ChatGPT','2027-03-01',{currency:'USD'}).fxFee,15);
   assert.equal(cubeQuote('任意網店','2027-03-01',{cubeCrossBorder:true}).ruleDetails.some(d=>d.rule.scope.plan==='fun_travel'),false);
 });
+
+test('CUBE visible merchant restrictions: explicit exclusions across six plans',()=>{
+  const date='2027-03-01';
+  const q=(m,kind,more={})=>cubeQuote(m,date,{cubeTransactionType:kind,...more});
+  for(const [m,kind,more] of [
+    ['PChome','stored_value',{}],['小樹購','electronic_ticket',{}],['酷澎','non_taiwan_merchant',{}],
+    ['新光三越','independent_counter',{channel:'offline'}],['國內餐飲','meal_voucher',{}],
+    ['Uber','airport_transfer',{}],['中華航空','airline_non_ticket',{}],['東橫INN','package',{}],
+    ['雄獅旅行社','franchise',{}],['車麻吉','fuel',{}],['車麻吉','charging',{}],['uTagGo','monthly_parking',{}],
+    ['台塑石油加油站','wallet_topup',{channel:'offline'}],['統一速邁樂','wrong_branch',{channel:'offline'}],
+    ['台塑生醫','third_party_gateway',{channel:'offline'}],['台塑生醫','eligible',{channel:'online'}],
+    ['全聯','tobacco_alcohol',{payments:['allpay'],channel:'offline'}],['大全聯','infant_formula',{payments:['allpay'],channel:'offline'}],
+  ]) {
+    const r=q(m,kind,more);assert.ok(!r.ruleDetails.some(d=>d.rule.cube_specified),m+' '+kind);
+  }
+  assert.equal(q('全聯','tobacco_alcohol',{payments:['allpay'],channel:'offline'}).netRewardTWD,0);
+  assert.equal(q('大全聯','eligible',{payments:['allpay'],channel:'offline',cubeCrossBorder:true}).netRewardTWD,0);
+  assert.equal(q('PChome','eligible').netRewardTWD,30);
+  assert.equal(q('中華航空','eligible').netRewardTWD,30);
+  assert.equal(q('車麻吉','eligible').netRewardTWD,20);
+  assert.equal(q('台塑生醫','eligible',{channel:'offline'}).netRewardTWD,20);
+  assert.equal(q('全聯','eligible',{payments:['allpay'],channel:'offline'}).netRewardTWD,20);
+  assert.equal(q('Agoda','preauthorization').netRewardTWD,0);
+  assert.ok(q('中華航空','unknown').notes.some(n=>n.text.includes('條件式估算')));
+  assert.ok(q('U-POWER','unknown').notes.some(n=>n.text.includes('綠界')));
+  assert.equal(q('酷澎','eligible',{country:'KR'}).ruleDetails.some(d=>d.rule.cube_specified),false);
+});

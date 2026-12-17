@@ -470,7 +470,7 @@
     "status": "complete",
     "tested_commit": "d319ce0e76846202fa0f3e2be2f334ec9aa52142",
     "run_url": "https://github.com/JubeHuang/creditCard-Assistant/actions/runs/49958425633",
-    "note": "2026-12-17 CI 成功；涵蓋公告消費算例與既有回歸測試，不含使用者排除的退款帳務追蹤。 共同注意事項新增兩組測試，待新CI。"
+    "note": "2026-12-17 CI 成功；涵蓋公告消費算例與既有回歸測試，不含使用者排除的退款帳務追蹤。 共同注意事項新增兩組測試，待新CI。 已追加可見交易排除條件測試，待CI。"
   },
   "scope_decisions": [
     {
@@ -488,6 +488,22 @@
       "decision": "忽略ⓘ",
       "scope": "不要求逐一點開商家旁及方案底部的ⓘ彈窗；仍查核已取得的頁面文字、圖卡及獨立展開的共同注意事項。已知限制不刪除，不視未查的彈窗內容為已驗證。",
       "status": "not_applicable"
+    },
+    {
+      "id": "pdf_evidence",
+      "approved_by": "使用者",
+      "approved_on": "2026-12-17",
+      "decision": "接受 PDF 圖像證據",
+      "scope": "以 PDF 可見分類圖示與官方頁面文字完成本次權益查核；不要求下載裝飾 SVG 原始檔，未覆蓋的圖片不得宣稱已逐檔驗證。",
+      "status": "accepted"
+    },
+    {
+      "id": "premarch_estimate",
+      "approved_by": "使用者",
+      "approved_on": "2026-12-17",
+      "decision": "接受1～2月額度估算",
+      "scope": "維持消費日額度初估及月底檢核提示，不承諾月底實際入帳。",
+      "status": "accepted"
     }
   ]
 }

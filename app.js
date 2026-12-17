@@ -191,6 +191,7 @@ function calcRewardForCard(card, ctx, fxRate) {
     };
   }
   const effectiveCtx = { ...ctx, _allowedPayments };
+  const cubeEligibility=card.cube_version?cubeTransactionEligibility(ctx,card):null;
   const amountTWD = ctx.currency === 'TWD'
     ? ctx.amount
     : ctx.amount * fxRate;
@@ -207,7 +208,8 @@ function calcRewardForCard(card, ctx, fxRate) {
   // Filter applicable rules
   const applicableRules=card.reward_rules.filter(r=>{
     if(card.cube_version){
-      if(merchantInGroup(ctx.merchant,card,'cube_never_reward')) return false;
+      if(merchantInGroup(ctx.merchant,card,'cube_never_reward') || !cubeEligibility.general) return false;
+      if(r.cube_specified && !cubeEligibility.specified) return false;
       if(r.scope?.plan==='fixed' && ctx.cubePlan!=='fixed') return false;
       // A specified plan is the final plan for the authorization day, not a per-transaction switch.
       if(r.cube_specified && ctx.cubePlan && ctx.cubePlan!=='auto' && r.scope?.plan!==ctx.cubePlan) return false;
@@ -310,6 +312,12 @@ function calcRewardForCard(card, ctx, fxRate) {
     if(ctx.cubePlan==='fixed') notes.push({type:'info',text:'依已選定固定回饋方案試算，不假設可每日切換。'});
   }
   if(card.cube_version && !card.cube_expired){
+    if(cubeEligibility.conditions.length){
+      for(const c of cubeEligibility.conditions) notes.push({type:'info',text:c.note});
+      if(cubeEligibility.denied.length || !cubeEligibility.specified) notes.push({type:'warning',text:'本筆已知交易條件不符合指定加碼，依一般消費資格試算。'});
+      else if(!ctx.cubeTransactionType || ctx.cubeTransactionType==='unknown') notes.push({type:'warning',text:'未確認交易類型，指定回饋為條件式估算，請確認上述限制。'});
+    }
+    notes.push({type:'info',text:'實際請款特店、MCC、商品及支付金流由銀行認定；無法辨識時不保證指定回饋。'});
     if(ctx.cubePlan && ctx.cubePlan!=='auto') notes.push({type:'info',text:'依授權日最終選定方案：'+(PLAN_NAMES[ctx.cubePlan]||ctx.cubePlan)+'；同日其他消費也適用該方案。'});
     else notes.push({type:'warning',text:'單筆最佳方案假設：每日限切換一次，當日零時起所有消費皆依當日最終方案計算；不代表同日可同時享多個方案。'});
     if(ctx.authorizationDate && ctx.consumptionDate && cubeTaiwanDate(ctx.authorizationDate)!==cubeTaiwanDate(ctx.consumptionDate)) notes.push({type:'warning',text:'授權日與消費日不同：方案依授權日，上限依消費日；請確認已輸入授權日最終方案，跨權益期間請向銀行確認。'});
@@ -633,6 +641,7 @@ function calculate() {
     cubeCreditLimitTWD:optionalNumber('cube-credit-limit'),cubeMonthlySpecifiedSpendTWD:optionalNumber('cube-monthly-spend'),
     cubePlan:document.getElementById('cube-plan')?.value||undefined,
     cubeCrossBorder:!!document.getElementById('cube-cross-border')?.checked,
+    cubeTransactionType:document.getElementById('cube-transaction-type')?.value||'unknown',
     cubeSmallPayment:!!document.getElementById('cube-small-payment')?.checked,
     installment:!!document.getElementById('cube-installment')?.checked,
     cubeIneligibleAccount:!!document.getElementById('cube-ineligible-account')?.checked,
