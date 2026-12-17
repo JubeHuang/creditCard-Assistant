@@ -6,47 +6,225 @@
 // ============================================================
 // Helpers
 // ============================================================
-const MERCHANT_ALIASES = {
-  '7-eleven': '7-11',
-  '7eleven': '7-11',
-  '7 eleven': '7-11',
-  '蝦皮購物': '蝦皮',
-  '全家便利商店': '全家',
-};
+// Confirmed display aliases; preserve bank merchant lists and transaction conditions.
+const MERCHANT_ALIAS_GROUPS = [
+  [
+    "7-11",
+    "7-ELEVEN",
+    "7eleven",
+    "7 eleven"
+  ],
+  [
+    "蝦皮",
+    "蝦皮購物"
+  ],
+  [
+    "全家",
+    "全家便利商店"
+  ],
+  [
+    "Pokémon Center",
+    "Pokemon Center",
+    "寶可夢中心"
+  ],
+  [
+    "Onitsuka Tiger",
+    "鬼塚虎"
+  ],
+  [
+    "KKday",
+    "KKDAY"
+  ],
+  [
+    "App Store",
+    "APP Store"
+  ],
+  [
+    "foodpanda",
+    "Foodpanda"
+  ],
+  [
+    "yoxi",
+    "Yoxi"
+  ],
+  [
+    "adidas",
+    "Adidas"
+  ],
+  [
+    "% Arabica",
+    "%Arabica"
+  ],
+  [
+    "OPENTIX 兩廳院文化生活",
+    "OPENTIX兩廳院文化生活"
+  ],
+  [
+    "酷澎 Coupang",
+    "Coupang 酷澎",
+    "酷澎(Coupang)",
+    "酷澎",
+    "Coupang 酷澎(台灣)"
+  ],
+  [
+    "新世界免稅店",
+    "新世界免稅店 SHINSEGAE DUTY FREE"
+  ],
+  [
+    "IKEA",
+    "IKEA 宜家家居"
+  ],
+  [
+    "momo",
+    "momo購物網"
+  ],
+  [
+    "Hotels.com",
+    "Hotels"
+  ],
+  [
+    "易遊網",
+    "ezTravel易遊網"
+  ],
+  [
+    "日本環球影城 USJ",
+    "大阪環球影城",
+    "日本環球影城",
+    "USJ"
+  ],
+  [
+    "三創生活園區",
+    "三創生活"
+  ],
+  [
+    "超核心健身中心",
+    "超核心"
+  ],
+  [
+    "雄獅旅遊",
+    "雄獅旅行社"
+  ],
+  [
+    "高鐵",
+    "台灣高鐵"
+  ],
+  [
+    "萊爾富",
+    "萊爾富便利商店"
+  ],
+  [
+    "中油直營站",
+    "中油直營",
+    "台灣中油 直營站",
+    "台灣中油-直營站"
+  ],
+  [
+    "EVOASIS",
+    "源點EVOASIS"
+  ],
+  [
+    "EVALUE",
+    "華城電能EVALUE"
+  ],
+  [
+    "車麻吉",
+    "Autopass(車麻吉)"
+  ],
+  [
+    "LOPIA",
+    "LOPIA台灣"
+  ],
+  [
+    "遠東SOGO",
+    "遠東SOGO百貨"
+  ],
+  [
+    "新光三越",
+    "新光三越(含skm pay)"
+  ],
+  [
+    "Big City 遠東巨城",
+    "遠東巨城",
+    "Big City遠東巨城購物中心"
+  ],
+  [
+    "誠品生活",
+    "誠品生活(含線上)"
+  ],
+  [
+    "PChome 24h購物",
+    "PChome"
+  ],
+  [
+    "SKM Park",
+    "SKM Park Outlets"
+  ]
+];
 
-const MERCHANT_DISPLAY_NAMES = {
-  '7-11': '7-11',
-  '蝦皮': '蝦皮',
-  '全家': '全家',
-};
-
+function merchantKey(value) {
+  return String(value || '').normalize('NFKC').trim().toLowerCase();
+}
+const MERCHANT_ALIAS_INDEX = new Map();
+for (const names of MERCHANT_ALIAS_GROUPS) {
+  for (const name of names) MERCHANT_ALIAS_INDEX.set(merchantKey(name), names[0]);
+}
 function normMerchant(str) {
-  const s = String(str || '').trim().toLowerCase();
-  return MERCHANT_ALIASES[s] || s;
+  const key = merchantKey(str);
+  return merchantKey(MERCHANT_ALIAS_INDEX.get(key) || key);
 }
-
 function getMerchantDisplayName(str) {
-  const normalized = normMerchant(str);
-  return MERCHANT_DISPLAY_NAMES[normalized] || str;
+  return MERCHANT_ALIAS_INDEX.get(merchantKey(str)) || str;
+}
+function merchantSearchKey(str) {
+  return merchantKey(str).normalize('NFD').replace(/\p{M}/gu,'').replace(/\s+/g,'');
+}
+function getMerchantSearchNames(display) {
+  return MERCHANT_ALIAS_GROUPS.find(names => merchantKey(names[0]) === merchantKey(display)) || [display];
+}
+// Keep distinct services separate in the legacy substring matcher.
+const DISTINCT_MERCHANT_PAIRS = [
+  ['uber','uber eats'],['nol','nol world'],['net','netflix'],
+  ['全聯','大全聯'],['全支付','全支付國內合作通路'],
+  ['apple 直營','app store'],['apple 直營','apple 媒體服務'],['app store','apple 媒體服務'],
+  ['lalaport','lalaport南港'],['lalaport','lalaport台中'],['lalaport','mitsui shopping park lalaport(南港/台中)'],
+  ['lalaport','mitsui shopping park lalaport 南港'],['lalaport','mitsui shopping park lalaport 台中'],
+  ['att','att 4 fun']
+];
+function merchantMatches(left, right, exact = false) {
+  const l=normMerchant(left), r=normMerchant(right);
+  if(!l || !r) return false;
+  if(l===r) return true;
+  if(exact || DISTINCT_MERCHANT_PAIRS.some(([x,y])=>(l===x&&r===y)||(l===y&&r===x))) return false;
+  // Retain original substring behavior without inventing broader matches from aliases.
+  const rawL=merchantKey(left),rawR=merchantKey(right);
+  return rawL.includes(rawR)||rawR.includes(rawL);
 }
 
-// All merchants for autocomplete
-// ============================================================
+// Count unique card IDs, not occurrences or aliases.
 function getAllMerchants(date = new Date()) {
-  const map = {};
+  const index = new Map();
   for (const original of CARDS) {
     const card = cardForBenefitDate(original,date);
     if (!card.merchant_groups || card.cube_expired) continue;
     for (const [group,merchants] of Object.entries(card.merchant_groups)) {
       if(group.startsWith('cube_base_')||group==='cube_never_reward'||group==='cube_insurance') continue;
       for (const merchant of merchants) {
-        const displayName = getMerchantDisplayName(merchant);
-        if (!map[displayName]) map[displayName] = [];
-        if (!map[displayName].includes(card.card_name)) map[displayName].push(card.card_name);
+        const display = getMerchantDisplayName(merchant);
+        if (!index.has(display)) index.set(display,new Map());
+        index.get(display).set(card.card_id,card.card_name);
       }
     }
   }
-  return map;
+  return Object.fromEntries([...index].map(([name,cards])=>[name,[...cards.values()]]));
+}
+function searchMerchants(query, date = new Date()) {
+  const key=merchantSearchKey(query);
+  if(!key) return [];
+  return Object.entries(getAllMerchants(date)).map(([name,cards],i)=>{
+    const keys=getMerchantSearchNames(name).map(merchantSearchKey);
+    const rank=keys.includes(key)?0:keys.some(k=>k.startsWith(key))?1:keys.some(k=>k.includes(key))?2:3;
+    return {name,cards,rank,i};
+  }).filter(x=>x.rank<3).sort((x,y)=>x.rank-y.rank||x.i-y.i).map(({name,cards})=>[name,cards]);
 }
 
 // Keep the buttons and automatic recommendations on the same country policy.
@@ -71,10 +249,8 @@ function isPaymentAllowed(pm, merchant, card) {
   }
   if (!merchant) return true;
   const restrictions = card.merchant_payment_restrictions || {};
-  const nm = normMerchant(merchant);
   for (const [key, rules] of Object.entries(restrictions)) {
-    const nk = normMerchant(key);
-    if (nm === nk || nm.includes(nk) || nk.includes(nm)) {
+    if (merchantMatches(merchant, key)) {
       if (!(pm in rules)) return true;
       return rules[pm].includes(card.bank);
     }
@@ -85,10 +261,7 @@ function isPaymentAllowed(pm, merchant, card) {
 function merchantInGroup(merchant, card, groupKey) {
   const groups = card.merchant_groups || {};
   const list = groups[groupKey] || [];
-  const nm = normMerchant(merchant);
-  if(!nm) return false;
-  if(card.cube_version) return list.some(m=>normMerchant(m)===nm);
-  return list.some(m => normMerchant(m) === nm || nm.includes(normMerchant(m)) || normMerchant(m).includes(nm));
+  return list.some(m => merchantMatches(merchant,m,Boolean(card.cube_version)));
 }
 
 function scopeMatches(scope, ctx, card) {
@@ -668,9 +841,7 @@ const autocompleteList = document.getElementById('autocomplete-list');
 merchantInput.addEventListener('input', function() {
   const val = this.value.trim().toLowerCase();
   if (!val) { autocompleteList.classList.remove('visible'); return; }
-  const matches = Object.entries(getAllMerchants())
-    .filter(([m]) => m.toLowerCase().includes(val))
-    .slice(0, 8);
+  const matches = searchMerchants(val).slice(0, 8);
   if (matches.length === 0) { autocompleteList.classList.remove('visible'); return; }
   autocompleteList.innerHTML = matches.map(([m, cards]) =>
     `<div class="autocomplete-item" onclick="selectMerchant('${m.replace(/'/g, "\\'")}')">

@@ -108,7 +108,7 @@ test('country changes show exactly the requested payments and clear hidden selec
 
 test('new official merchants are searchable and receive the correct card bonus', () => {
   for (const merchant of ['日本MITSUI', 'LaLaport', 'Montbell', 'Alpen', '人形町今半']) {
-    assert.equal(run(`Boolean(getAllMerchants()[${JSON.stringify(merchant)}])`), true);
+    assert.equal(run(`Boolean(getAllMerchants()[getMerchantDisplayName(${JSON.stringify(merchant)})])`), true);
     const result = run(`calcRewardForCard(CARDS.find(c => c.card_id === 'esun_kumamon_jpy'), {
       amount: 1000, currency: 'JPY', country: 'JP', channel: 'offline',
       merchant: ${JSON.stringify(merchant)}, payments: ['physical_card']
@@ -155,7 +155,7 @@ test('Korean Pay+ merchants are searchable and use the existing country/payment 
   const merchants = run("CARDS.find(c => c.card_id === 'taishin_richart').merchant_groups.taishin_pay_plus_kr");
   assert.equal(merchants.length, 32);
   for (const merchant of merchants) {
-    assert.equal(run(`Boolean(getAllMerchants()[${JSON.stringify(merchant)}])`), true, merchant);
+    assert.equal(run(`Boolean(getAllMerchants()[getMerchantDisplayName(${JSON.stringify(merchant)})])`), true, merchant);
   }
   for (const [country, payment, eligible] of [['KR', 'taishin_pay_plus', true], ['TW', 'physical_card', false], ['KR', 'physical_card', false]]) {
     const result = run(`calcRewardForCard(CARDS.find(c => c.card_id === 'taishin_richart'), {
@@ -458,4 +458,39 @@ test('fourth and fifth results are compact, show net rates, and do not alter det
   assert.doesNotMatch(render([100,80,60,0,0]),/class="compact-results"/);
   const css=fs.readFileSync(path.join(root,'style.css'),'utf8');
   assert.match(css,/\.compact-results\s*\{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+});
+
+test('confirmed merchant aliases deduplicate by card ID and remain searchable',()=>{
+  const day='2027-01-01';
+  const lookup=q=>run("searchMerchants("+JSON.stringify(q)+","+JSON.stringify(day)+")");
+  for(const q of ['Pokémon Center','Pokemon Center','寶可夢中心','Pokemon','寶可夢']){
+    const rows=lookup(q);
+    assert.equal(rows.length,1,q);
+    assert.equal(rows[0][0],'Pokémon Center',q);
+    assert.equal(rows[0][1].length,1,q);
+  }
+  for(const [q,name,count] of [['KKDAY','KKday',3],['Foodpanda','foodpanda',3],['APP Store','App Store',2],['Adidas','adidas',1]]){
+    const rows=lookup(q);
+    assert.equal(rows[0][0],name,q);assert.equal(rows[0][1].length,count,q);
+  }
+  assert.equal(lookup('鬼塚虎')[0][0],'Onitsuka Tiger');
+  assert.equal(lookup('新世界免稅店 SHINSEGAE DUTY FREE')[0][0],'新世界免稅店');
+  assert.equal(lookup('台灣中油-直營站')[0][0],'中油直營站');
+  assert.equal(lookup('PChome')[0][0],'PChome 24h購物');
+  assert.ok(lookup('LaLaport').some(r=>r[0]==='LaLaport南港'));
+  assert.ok(lookup('LaLaport').some(r=>r[0]==='LaLaport台中'));
+  assert.equal(lookup('ATT')[0][0],'ATT');
+});
+test('merchant aliases keep bank restrictions and distinct services',()=>{
+  for(const name of ['Pokemon Center','Pokémon Center','寶可夢中心']){
+    const ctx={country:'JP',currency:'JPY',channel:'offline',amount:1000,merchant:name,payments:['physical_card'],benefitDate:'2027-01-15'};
+    const r=run("calcRewardForCard(CARDS.find(c=>c.card_id==='esun_kumamon_jpy'),"+JSON.stringify(ctx)+",1)");
+    assert.ok(r.ruleDetails.some(d=>d.rule.rule_id==='kumamon_jp_specified_2027'),name);
+  }
+  assert.equal(cubeQuote('酷澎 Coupang','2027-01-15',{cubeTransactionType:'non_taiwan_merchant'}).netRewardTWD,3);
+  assert.equal(cubeQuote('PChome 24h購物','2027-01-15',{cubeTransactionType:'stored_value'}).netRewardTWD,3);
+  assert.equal(cubeQuote('車麻吉','2027-01-15',{cubeTransactionType:'charging'}).netRewardTWD,3);
+  assert.equal(cubeQuote('中油直營站','2027-01-15',{channel:'offline'}).netRewardTWD,20);
+  assert.equal(cubeQuote('LOPIA','2027-01-15',{country:'JP',channel:'online'}).ruleDetails.some(d=>d.rule.cube_specified),false);
+  for(const [a,b] of [['Uber','Uber Eats'],['NOL','NOL World'],['NET','Netflix'],['LaLaport','LaLaport南港'],['全聯','大全聯'],['ATT','ATT 4 FUN']]) assert.equal(run("merchantMatches("+JSON.stringify(a)+","+JSON.stringify(b)+")"),false,a);
 });
