@@ -571,6 +571,7 @@ const CARDS = [
       }
     }
   },
+  // U Bear official benefits through 2027-02-28: https://event.esunbank.com.tw/credit/ubear/card.html
   {
     "card_id": "esun_ubear",
     "promo_until": "2027-02-28",
@@ -616,7 +617,8 @@ const CARDS = [
         },
         "stackable": true,
         "priority": 1,
-        "description": "國內外一般消費 1%（無上限；需帳單e化＋玉山臺幣帳戶自動扣繳）"
+        "description": "國內外一般消費 1%（無上限；需帳單e化＋玉山臺幣帳戶自動扣繳）",
+        "valid_until": "2027-02-28"
       },
       {
         "rule_id": "ubear_online_bonus_2pct_cap150",
@@ -636,14 +638,18 @@ const CARDS = [
         "stackable": true,
         "priority": 2,
         "exclusive_group": "ubear_online_bonus",
-        "description": "網路消費加碼 +2%（與基本 1% 疊加，合計最高 3%；每期上限 150）"
+        "description": "網路消費加碼 +2%（與基本 1% 疊加，合計最高 3%；每期上限 150）",
+        "shared_cap_group": "ubear_online_bonus",
+        "valid_until": "2027-02-28"
       },
       {
         "rule_id": "ubear_mobile_pay_bonus_2pct_cap150",
         "scope": {
           "payment_method_in": [
-            "line_pay"
-          ]
+            "line_pay",
+            "jkopay"
+          ],
+          "country": "TW"
         },
         "rate": 0.02,
         "cap": {
@@ -656,7 +662,9 @@ const CARDS = [
         "stackable": true,
         "priority": 2,
         "exclusive_group": "ubear_online_bonus",
-        "description": "指定行動支付加碼 +2%（與基本 1% 疊加，合計最高 3%；與網路消費共用每期上限 150）"
+        "description": "指定行動支付加碼 +2%（與基本 1% 疊加，合計最高 3%；與網路消費共用每期上限 150）",
+        "shared_cap_group": "ubear_online_bonus",
+        "valid_until": "2027-02-28"
       },
       {
         "rule_id": "ubear_streaming_10pct_cap100",
@@ -670,12 +678,15 @@ const CARDS = [
         },
         "stackable": false,
         "priority": 10,
-        "description": "指定數位訂閱平台 10%（每期上限 100；不另累計一般消費與網路消費回饋）"
+        "description": "指定數位訂閱平台 10%（每期上限 100；不另累計一般消費與網路消費回饋）",
+        "valid_until": "2027-02-28"
       }
     ],
     "payment_dictionary": {
       "supported_default": [
-        "physical_card"
+        "physical_card",
+        "line_pay",
+        "jkopay"
       ]
     },
     "merchant_payment_restrictions": {
@@ -1244,7 +1255,8 @@ const CARDS = [
         },
         "stackable": true,
         "priority": 2,
-        "description": "生活玩家精選通路加碼 +9%（與基本 1% 疊加，最高 10%；每月上限 500）"
+        "description": "生活玩家精選通路加碼 +9%（與基本 1% 疊加，最高 10%；每月上限 500）",
+        "shared_cap_group": "aov_bonus_monthly_500"
       },
       {
         "rule_id": "aov_overseas_offline_bonus_4pct_cap500",
@@ -1262,7 +1274,7 @@ const CARDS = [
           ],
           "payment_method_in": [
             "physical_card",
-            "apple_pay",
+            "apple_pay"
           ],
           "exclude_categories": "excluded_categories"
         },
@@ -1276,13 +1288,14 @@ const CARDS = [
         },
         "stackable": true,
         "priority": 2,
-        "description": "日韓泰／新加坡／美洲／歐洲實體消費加碼 +4%（與基本 1% 疊加，最高 5%；每月上限 500）"
+        "description": "日韓泰／新加坡／美洲／歐洲實體消費加碼 +4%（與基本 1% 疊加，最高 5%；每月上限 500）",
+        "shared_cap_group": "aov_bonus_monthly_500"
       }
     ],
     "payment_dictionary": {
       "supported_default": [
         "physical_card",
-        "apple_pay",
+        "apple_pay"
       ]
     },
     "merchant_payment_restrictions": {

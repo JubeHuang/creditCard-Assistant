@@ -39,7 +39,7 @@ const run = code => vm.runInContext(code, context);
 
 test('removed payment methods and Android store do not remain in active card data', () => {
   assert.doesNotMatch(run('JSON.stringify(CARDS)'), /google_wallet|samsung_pay|Google Play/i);
-  assert.doesNotMatch(run('JSON.stringify(ALL_MERCHANTS)'), /Google Play/i);
+  assert.doesNotMatch(run('JSON.stringify(getAllMerchants())'), /Google Play/i);
 });
 
 test('Chill tiers retain merchant-specific rates and a single shared label', () => {
@@ -96,7 +96,7 @@ test('country changes show exactly the requested payments and clear hidden selec
 
 test('new official merchants are searchable and receive the correct card bonus', () => {
   for (const merchant of ['日本MITSUI', 'LaLaport', 'Montbell', 'Alpen', '人形町今半']) {
-    assert.equal(run(`Boolean(ALL_MERCHANTS[${JSON.stringify(merchant)}])`), true);
+    assert.equal(run(`Boolean(getAllMerchants()[${JSON.stringify(merchant)}])`), true);
     const result = run(`calcRewardForCard(CARDS.find(c => c.card_id === 'esun_kumamon_jpy'), {
       amount: 1000, currency: 'JPY', country: 'JP', channel: 'offline',
       merchant: ${JSON.stringify(merchant)}, payments: ['physical_card']
@@ -143,7 +143,7 @@ test('Korean Pay+ merchants are searchable and use the existing country/payment 
   const merchants = run("CARDS.find(c => c.card_id === 'taishin_richart').merchant_groups.taishin_pay_plus_kr");
   assert.equal(merchants.length, 32);
   for (const merchant of merchants) {
-    assert.equal(run(`Boolean(ALL_MERCHANTS[${JSON.stringify(merchant)}])`), true, merchant);
+    assert.equal(run(`Boolean(getAllMerchants()[${JSON.stringify(merchant)}])`), true, merchant);
   }
   for (const [country, payment, eligible] of [['KR', 'taishin_pay_plus', true], ['TW', 'physical_card', false], ['KR', 'physical_card', false]]) {
     const result = run(`calcRewardForCard(CARDS.find(c => c.card_id === 'taishin_richart'), {
@@ -339,7 +339,7 @@ test('CUBE ranking shows purchase/payment conditions without quota or internal d
   assert.match(shown,/儲值及電子票券不適用/);
   assert.match(shown,/每日限切換一次/);
   assert.doesNotMatch(shown,/指定消費上限|200,000|500,000|永久信用額度|已用指定消費|月底信用額度|退款/);
-  run("(()=>{const ctx="+JSON.stringify(ctx)+";const result=calcWithBestPayment(CARDS.find(c=>c.card_id==='cathay_cube'),ctx,1);renderResults([result],ctx,1000,'TWD',1,[result]);})()");
+  run("(()=>{const ctx="+JSON.stringify(ctx)+";const result=calcWithBestPayment(CARDS.find(c=>c.card_id==='cathay_cube'),ctx,1);renderResults([result],ctx,1000);})()");
   assert.match(elements.results.innerHTML,/購買合格一般商品/);
   assert.doesNotMatch(elements.results.innerHTML,/指定消費上限|200,000|永久信用額度|部分規則已達上限/);
   const allpay={...ctx,merchant:'全聯',channel:'offline'};

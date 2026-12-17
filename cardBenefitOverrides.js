@@ -1,22 +1,5 @@
 // 尚待整併的個別權益更新及跨年度規則。
-// 已整理的幣倍卡、Richart 2026 主規則位於 cards.js；此處保留星展、2027 與 U Bear 的增量更新。
-
-// ===== HTML TEST: 星展傳說對決 2026 下半年 =====
-(function applyAovTestOverrides() {
-  const card = CARDS.find(card => card.card_id === "dbs_aov");
-  if (!card) return;
-
-  card.promo_until = "2026-12-31";
-
-  for (const rule of card.reward_rules) {
-    if (
-      rule.rule_id === "aov_lifestyle_selected_bonus_9pct_cap500" ||
-      rule.rule_id === "aov_overseas_offline_bonus_4pct_cap500"
-    ) {
-      rule.shared_cap_group = "aov_bonus_monthly_500";
-    }
-  }
-})();
+// 已整理的幣倍卡、Richart 2026、星展傳說對決與 U Bear 主規則位於 cards.js；此處保留跨年度權益更新。
 
 // 2027 announced benefits (verified 2026-12-15); preserve 2026 rules.
 // https://www.esunbank.com/zh-tw/personal/credit-card/intro/bank-card/kumamon_card
@@ -65,24 +48,6 @@
     });
     // LINE Pay/全盈+Pay常態2.3%；2026年底領券加碼與Chill不延長。
   }
-})();
-
-// U Bear official benefits through 2027-02-28:
-// https://event.esunbank.com.tw/credit/ubear/card.html
-(function applyUBearJKOPay() {
-  const card = CARDS.find(c => c.card_id === "esun_ubear");
-  if (!card) return;
-  card.payment_dictionary.supported_default = [...new Set([...card.payment_dictionary.supported_default, "line_pay", "jkopay"])];
-  card.reward_rules = card.reward_rules.map(r => {
-    if (r.rule_id === "ubear_mobile_pay_bonus_2pct_cap150") return {
-      ...r, scope: { ...r.scope, payment_method_in: ["line_pay", "jkopay"], country: "TW" },
-      shared_cap_group: "ubear_online_bonus", valid_until: "2027-02-28"
-    };
-    if (r.rule_id === "ubear_online_bonus_2pct_cap150") return {
-      ...r, shared_cap_group: "ubear_online_bonus", valid_until: "2027-02-28"
-    };
-    return { ...r, valid_until: "2027-02-28" };
-  });
 })();
 
 // CUBE 2027 H1 — cards.js 保留 2026 版。按臺灣日期選取權益。

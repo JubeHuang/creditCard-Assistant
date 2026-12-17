@@ -48,7 +48,6 @@ function getAllMerchants(date = new Date()) {
   }
   return map;
 }
-const ALL_MERCHANTS=getAllMerchants();
 
 // Keep the buttons and automatic recommendations on the same country policy.
 const PAYMENTS_BY_COUNTRY = {
@@ -707,7 +706,7 @@ function calculate() {
   results.sort((a, b) => b.netRewardTWD - a.netRewardTWD);
 
   const top3 = results.slice(0, 3);
-  renderResults(top3, ctx, amountTWD, currency, fxRate, results);
+  renderResults(top3, ctx, amountTWD);
 }
 
 function showError(msg) {
@@ -736,7 +735,7 @@ function getRankingNotes(result, ctx) {
   return [...notes.filter(n=>n.type==='action'),...notes.filter(n=>n.type!=='action')];
 }
 
-function renderResults(top3, ctx, amountTWD, currency, fxRate, allResults) {
+function renderResults(top3, ctx, amountTWD) {
   const rankLabels = ['#1 最佳', '#2 次選', '#3 備選'];
   const rankClasses = ['rank-1', 'rank-2', 'rank-3'];
 
