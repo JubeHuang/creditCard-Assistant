@@ -122,7 +122,18 @@
         <div class="field"><label for="cube-credit-limit">消費日永久信用額度（NT$）</label><input type="number" id="cube-credit-limit" min="0" step="1" placeholder="不含臨時調額、溢繳"></div>
         <div class="field"><label for="cube-monthly-spend">本月已用指定消費（NT$）</label><input type="number" id="cube-monthly-spend" min="0" step="1" placeholder="含超額及其他方案，本筆前累計"></div>
       </div>
-      <label><input type="checkbox" id="cube-fixed"> 已選定 CUBE 固定回饋方案</label>
+      <div class="field"><label for="cube-plan">授權日最終方案（每日限切換一次）</label>
+      <select id="cube-plan">
+        <option value="auto">自動推薦（假設今天可切換）</option>
+        <option value="play_digital">玩數位</option><option value="le_savor">樂饗購</option>
+        <option value="fun_travel">趣旅行</option><option value="selected">集精選</option>
+        <option value="formosa">台塑家</option><option value="allpay">全支付</option>
+        <option value="fixed">固定回饋（已選定）</option>
+      </select></div>
+      <div><label><input type="checkbox" id="cube-cross-border"> CUBE 本筆為跨境交易（即使以台幣付款）</label></div>
+      <div><label><input type="checkbox" id="cube-small-payment"> 本筆經聯合信用卡處理中心小額支付平台（非一般消費）</label></div>
+      <div><label><input type="checkbox" id="cube-installment"> 本筆為特店分期（不適用指定加碼）</label></div>
+      <div><label><input type="checkbox" id="cube-ineligible-account"> 卡片或帳戶不符合活動回饋資格</label></div>
       <div><label><input type="checkbox" id="cube-excluded-specified"> 本筆不符合指定通路條款（仍須確認一般消費資格）</label></div>
       <div><label><input type="checkbox" id="cube-excluded-all"> 本筆不符合任何小樹點回饋資格</label></div>
       <small>1–2 月尚須月底額度檢核；跨月退款請按原消費月份調整累計。計算器不追蹤帳務。</small>

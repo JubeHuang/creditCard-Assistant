@@ -14,7 +14,7 @@
       "url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list?cub_prerender=true",
       "section": "新權益頁籤：台塑家至注意事項；同頁目前權益用作前版對照",
       "status": "partial",
-      "retrieval": "已目視核對使用者提供的21頁PDF可見分類與主要條款；部分頁首遮蔽、共同注意事項未展開。ⓘ彈窗依使用者決定不列必要查核。",
+      "retrieval": "已目視核對使用者提供的21頁PDF可見分類與主要條款；部分頁首遮蔽、共同注意事項未展開。ⓘ彈窗依使用者決定不列必要查核。 共同注意事項已另由3張截圖核對，見 common。",
       "archive": "docs/benefit-audits/evidence/cube-2026-12-17-rights.md"
     },
     {
@@ -24,6 +24,14 @@
       "status": "partial",
       "retrieval": "使用者提供 4 頁官方公告列印 PDF，核心公式與完整計算範例可讀；第1–2頁交界固定導覽遮蔽少量文字。",
       "archive": "docs/benefit-audits/evidence/cube-2026-12-17-cap.md"
+    },
+    {
+      "id": "common",
+      "url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list?tab=tab2",
+      "section": "共同注意事項第1–23條",
+      "status": "complete",
+      "retrieval": "使用者提供展開後三張截圖，已目視核對，末段有重疊；保存摘要、原圖雜湊。",
+      "archive": "docs/benefit-audits/evidence/cube-2026-12-17-common-terms.md"
     }
   ],
   "images": [
@@ -225,7 +233,7 @@
     "embedded_images": "partial",
     "old_new_diff": "partial",
     "merchant_rates_exclusions": "partial",
-    "official_examples_tests": "complete",
+    "official_examples_tests": "partial",
     "unknowns_flagged": "complete",
     "regression_tests": "complete",
     "independent_review": "blocked"
@@ -310,6 +318,26 @@
       "test": "CUBE official 2026-12-15 cap notice p2-3: exhausted, raised limit, two purchases; CUBE pre-March estimates warn about month-end check and bank consumption date takes precedence",
       "status": "partial",
       "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-cap.md"
+    },
+    {
+      "id": "F09",
+      "source": "common",
+      "section": "第2、3、7條",
+      "summary": "當日最終方案自零時生效，每日限切換一次，依授權日及每筆四捨五入。",
+      "code": "app.js / index.html: cubePlan",
+      "test": "CUBE common terms 2-3,7 official examples: final plan and rounded points",
+      "status": "partial",
+      "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-common-terms.md"
+    },
+    {
+      "id": "F10",
+      "source": "common",
+      "section": "第4、12、14、15、17、19條",
+      "summary": "合格保費、分期、支付、一般消費排除、帳戶資格及境外費用。",
+      "code": "app.js / cardBenefitOverrides.js / index.html",
+      "test": "CUBE common terms 4,12,14-15,17,19: exclusions and cross-border fee",
+      "status": "partial",
+      "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-common-terms.md"
     }
   ],
   "open_issues": [
@@ -366,28 +394,28 @@
     {
       "id": "general",
       "section": "共同條款",
-      "detail": "一般消費排除、實際扣款日、支付限制、分期、外幣及方案切換條件尚未逐項驗證",
+      "detail": "共同注意事項1–23已核對。新增方案選擇、整數算例、合格保費/明確排除項目、特店分期、小額支付、卡片資格與跨境費用選項。尚未全面建模MCC、交易類別及第三方支付特殊例外；授權日方案需使用者輸入，非自動重建歷史。",
       "code": "app.js: calcRewardForCard",
       "status": "open"
     },
     {
       "id": "cap",
       "section": "上限",
-      "detail": "核心公式與3月後消費範例已取得並測試；1–2月舊制月底結算細節仍未實作，已標為估算。退款帳務依使用者決定排除，不是阻擋原因。",
+      "detail": "公告及共同注意事項第13條已核對：當日永久額度變更不溯及已核發點數。1–2月仍保留月底結算估算提示，不追蹤帳務；跨月退款已核准排除。",
       "code": "app.js: calcRewardForCard",
       "status": "open"
     },
     {
       "id": "image",
       "section": "全部",
-      "detail": "PDF 可見分類圖示已目視核對，原19個 SVG 未逐檔下載；部分頁首遮蔽、共同注意事項及其他圖像與活動子頁仍待核對。ⓘ彈窗依使用者決定不列必要查核。",
+      "detail": "共同注意事項已補件；PDF可見分類圖示已核對，原SVG未逐檔取得、部分頁首遮蔽及活動子頁未完整核對。ⓘ彈窗不列必要查核。",
       "code": "docs/benefit-audits/cathay_cube-2027-h1.json",
       "status": "open"
     },
     {
       "id": "archive",
       "section": "全部",
-      "detail": "兩份官方 PDF 已建立頁碼與 SHA-256 摘要證據；原檔不公開上傳。部分頁面遮蔽及共同注意事項未展開，ⓘ彈窗不再要求補件。",
+      "detail": "兩份PDF及三張共同注意事項截圖均已建立摘要與SHA-256，原檔不公開上傳；PDF頁首遮蔽及未取得的其他圖像仍待查核。",
       "code": "docs/benefit-audits/cathay_cube-2027-h1.json",
       "status": "open"
     },
@@ -429,13 +457,20 @@
       "summary": "4月累計從0起，消費30萬元、永久額度130萬元，按公告3%公式推導9,000點。",
       "status": "complete",
       "test": "CUBE official 2026-12-15 cap notice p2-3: exhausted, raised limit, two purchases（外部提供正確當月累計，不含自動退款）"
+    },
+    {
+      "source": "common",
+      "section": "第7條兩組官方算例",
+      "summary": "雄獅旅遊1800元得5點、新光三越3000元得90點；Agoda授權1/15趣旅行、消費1/20，5000元得150點。",
+      "status": "partial",
+      "test": "CUBE common terms 2-3,7 official examples: final plan and rounded points（待CI）"
     }
   ],
   "regression": {
     "status": "complete",
     "tested_commit": "d319ce0e76846202fa0f3e2be2f334ec9aa52142",
     "run_url": "https://github.com/JubeHuang/creditCard-Assistant/actions/runs/49958425633",
-    "note": "2026-12-17 CI 成功；涵蓋公告消費算例與既有回歸測試，不含使用者排除的退款帳務追蹤。"
+    "note": "2026-12-17 CI 成功；涵蓋公告消費算例與既有回歸測試，不含使用者排除的退款帳務追蹤。 共同注意事項新增兩組測試，待新CI。"
   },
   "scope_decisions": [
     {

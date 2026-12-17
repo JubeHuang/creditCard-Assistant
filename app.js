@@ -196,7 +196,8 @@ function calcRewardForCard(card, ctx, fxRate) {
     : ctx.amount * fxRate;
 
   // Foreign tx fee
-  const isForeign = ctx.country !== 'TW';
+  // CUBE common terms §19: TWD transactions may still be cross-border.
+  const isForeign = ctx.country !== 'TW' || Boolean(card.cube_version && (ctx.currency !== 'TWD' || ctx.cubeCrossBorder));
   const feeWaiverByPayment = card.fee_waiver_by_payment || {};
   const paymentHasFeeWaiver = ctx.payments && ctx.payments.some(p => feeWaiverByPayment[p]);
   const fxFee = (isForeign && card.foreign_transaction_fee != null && !paymentHasFeeWaiver)
@@ -208,9 +209,13 @@ function calcRewardForCard(card, ctx, fxRate) {
     if(card.cube_version){
       if(merchantInGroup(ctx.merchant,card,'cube_never_reward')) return false;
       if(r.scope?.plan==='fixed' && ctx.cubePlan!=='fixed') return false;
-      if(r.cube_specified && r.scope?.plan!=='fixed' && ctx.cubePlan==='fixed') return false;
+      // A specified plan is the final plan for the authorization day, not a per-transaction switch.
+      if(r.cube_specified && ctx.cubePlan && ctx.cubePlan!=='auto' && r.scope?.plan!==ctx.cubePlan) return false;
+      if(r.cube_specified && ctx.cubeSmallPayment && !['le_savor','selected','formosa','allpay'].includes(r.scope?.plan)) return false;
+      if(r.cube_specified && ctx.cubeIneligibleAccount) return false;
+      if(!r.cube_specified && ctx.cubeSmallPayment) return false;
       if(r.cube_specified && (ctx.installment || ctx.cubeExcludedSpecified)) return false;
-      if(ctx.cubeExcludedAllRewards) return false;
+      if(ctx.cubeExcludedAllRewards || ctx.cubeIneligibleAccount) return false;
     }
     return scopeMatches(r.scope||{},effectiveCtx,card);
   });
@@ -269,7 +274,7 @@ function calcRewardForCard(card, ctx, fxRate) {
       const limit=ctx.cubeCreditLimitTWD, spent=ctx.cubeMonthlySpecifiedSpendTWD;
       if(Number.isFinite(limit)&&limit>=0&&Number.isFinite(spent)&&spent>=0){
         const eligible=Math.min(amountTWD,Math.max(0,limit+extra-spent));
-        const base=merchantInGroup(ctx.merchant,card,'cube_base_excluded')?0:0.003;
+        const base=(ctx.cubeSmallPayment || merchantInGroup(ctx.merchant,card,'cube_base_excluded'))?0:0.003;
         reward=eligible*rule.rate+(amountTWD-eligible)*base;
       }
     }
@@ -281,7 +286,7 @@ function calcRewardForCard(card, ctx, fxRate) {
   const netRewardTWD = totalRewardTWD - fxFee;
   const effectiveRate = amountTWD > 0 ? (netRewardTWD / amountTWD) : 0;
 
-  const needsPlanSwitch = finalRules.some(r => r.scope && r.scope.requires_plan_switch);
+  const needsPlanSwitch = finalRules.some(r => r.scope && r.scope.requires_plan_switch) && !(card.cube_version && ctx.cubePlan && ctx.cubePlan!=='auto');
   const planSwitchRules = finalRules.filter(r => r.scope && r.scope.requires_plan_switch);
 
   // Plan name lookup map
@@ -303,6 +308,13 @@ function calcRewardForCard(card, ctx, fxRate) {
     if(!known) notes.push({type:'warning',text:'未填永久信用額度及本月已用指定消費，暫以全額符合上限估算；實際回饋可能較低。'});
     else notes.push({type:'info',text:'本月剩餘指定消費額度 NT$'+Math.max(0,ctx.cubeCreditLimitTWD+extra-ctx.cubeMonthlySpecifiedSpendTWD).toLocaleString('zh-TW')});
     if(ctx.cubePlan==='fixed') notes.push({type:'info',text:'依已選定固定回饋方案試算，不假設可每日切換。'});
+  }
+  if(card.cube_version && !card.cube_expired){
+    if(ctx.cubePlan && ctx.cubePlan!=='auto') notes.push({type:'info',text:'依授權日最終選定方案：'+(PLAN_NAMES[ctx.cubePlan]||ctx.cubePlan)+'；同日其他消費也適用該方案。'});
+    else notes.push({type:'warning',text:'單筆最佳方案假設：每日限切換一次，當日零時起所有消費皆依當日最終方案計算；不代表同日可同時享多個方案。'});
+    if(ctx.authorizationDate && ctx.consumptionDate && cubeTaiwanDate(ctx.authorizationDate)!==cubeTaiwanDate(ctx.consumptionDate)) notes.push({type:'warning',text:'授權日與消費日不同：方案依授權日，上限依消費日；請確認已輸入授權日最終方案，跨權益期間請向銀行確認。'});
+    if(isForeign && ctx.country==='TW') notes.push({type:'info',text:'依外幣或跨境交易認定試算國外交易服務費；不因此認定為海外實體指定消費。'});
+    if(merchantInGroup(ctx.merchant,card,'cube_insurance')) notes.push({type:'info',text:'合格保費0.3%；國泰人壽躉繳、投資型及利率變動型年金保費除外。'});
   }
   if(card.cube_expired) notes.push({type:'warning',text:'2027/6/30權益已屆期，尚未確認下一期，不以舊優惠試算。'});
   for (const label of new Set(finalRules.map(r => r.display_name).filter(Boolean))) {
@@ -619,7 +631,11 @@ function calculate() {
   const optionalNumber=id=>{const v=document.getElementById(id)?.value;return v===''||v==null?undefined:Number(v);};
   const ctx = { amount, currency, country, channel, merchant, payments: specifiedPayments.length > 0 ? specifiedPayments : null,
     cubeCreditLimitTWD:optionalNumber('cube-credit-limit'),cubeMonthlySpecifiedSpendTWD:optionalNumber('cube-monthly-spend'),
-    cubePlan:document.getElementById('cube-fixed')?.checked?'fixed':undefined,
+    cubePlan:document.getElementById('cube-plan')?.value||undefined,
+    cubeCrossBorder:!!document.getElementById('cube-cross-border')?.checked,
+    cubeSmallPayment:!!document.getElementById('cube-small-payment')?.checked,
+    installment:!!document.getElementById('cube-installment')?.checked,
+    cubeIneligibleAccount:!!document.getElementById('cube-ineligible-account')?.checked,
     cubeExcludedSpecified:!!document.getElementById('cube-excluded-specified')?.checked,
     cubeExcludedAllRewards:!!document.getElementById('cube-excluded-all')?.checked };
   const amountTWD = currency === 'TWD' ? amount : amount * fxRate;

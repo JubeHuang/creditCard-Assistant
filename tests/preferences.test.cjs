@@ -241,3 +241,28 @@ test('CUBE verified branch names and explicitly excluded transactions',()=>{
   assert.equal(cubeQuote('PChome','2027-03-01',{cubeExcludedAllRewards:true}).netRewardTWD,0);
   assert.equal(cubeQuote('全聯','2027-03-01',{payments:['allpay'],cubeExcludedAllRewards:true}).netRewardTWD,0);
 });
+
+test('CUBE common terms 2-3,7 official examples: final plan and rounded points',()=>{
+  const travel=cubeQuote('雄獅旅遊','2027-01-10',{amount:1800,cubePlan:'le_savor'});
+  assert.equal(travel.netRewardTWD,5);
+  const shopping=cubeQuote('新光三越','2027-01-10',{amount:3000,cubePlan:'le_savor',channel:'offline'});
+  assert.equal(shopping.netRewardTWD,90);
+  assert.equal(shopping.needsPlanSwitch,false);
+  const agoda=cubeQuote('Agoda','2027-01-20',{amount:5000,authorizationDate:'2027-01-15',consumptionDate:'2027-01-20',cubePlan:'fun_travel'});
+  assert.equal(agoda.netRewardTWD,150);
+  assert.ok(agoda.notes.some(n=>n.text.includes('授權日與消費日不同')));
+  assert.equal(cubeQuote('Agoda','2027-01-20',{amount:5000,cubePlan:'le_savor'}).netRewardTWD,15);
+  assert.ok(cubeQuote('ChatGPT','2027-03-01').notes.some(n=>n.text.includes('每日限切換一次')));
+});
+test('CUBE common terms 4,12,14-15,17,19: exclusions and cross-border fee',()=>{
+  for(const m of ['國泰人壽躉繳保費','國泰人壽投資型保費','國泰人壽利率變動型年金保費','信用卡年費','帳單分期','醫療費','國泰不動產租金代收'])assert.equal(cubeQuote(m,'2027-03-01').netRewardTWD,0,m);
+  assert.equal(cubeQuote('保費','2027-03-01').netRewardTWD,3);
+  assert.equal(cubeQuote('ChatGPT','2027-03-01',{installment:true}).netRewardTWD,3);
+  assert.equal(cubeQuote('ChatGPT','2027-03-01',{payments:['line_pay']}).netRewardTWD,3);
+  assert.equal(cubeQuote('ChatGPT','2027-03-01',{cubeIneligibleAccount:true}).netRewardTWD,0);
+  assert.equal(cubeQuote('任意小額支付店家','2027-03-01',{cubeSmallPayment:true}).netRewardTWD,0);
+  assert.equal(cubeQuote('ChatGPT','2027-03-01',{cubeCrossBorder:true}).fxFee,15);
+  assert.equal(cubeQuote('ChatGPT','2027-03-01',{cubeCrossBorder:true}).netRewardTWD,15);
+  assert.equal(cubeQuote('ChatGPT','2027-03-01',{currency:'USD'}).fxFee,15);
+  assert.equal(cubeQuote('任意網店','2027-03-01',{cubeCrossBorder:true}).ruleDetails.some(d=>d.rule.scope.plan==='fun_travel'),false);
+});
