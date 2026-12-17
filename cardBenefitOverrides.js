@@ -432,3 +432,22 @@
     // LINE Pay/全盈+Pay常態2.3%；2026年底領券加碼與Chill不延長。
   }
 })();
+
+
+// U Bear official benefits through 2027-02-28:
+// https://event.esunbank.com.tw/credit/ubear/card.html
+(function applyUBearJKOPay() {
+  const card = CARDS.find(c => c.card_id === "esun_ubear");
+  if (!card) return;
+  card.payment_dictionary.supported_default = [...new Set([...card.payment_dictionary.supported_default, "line_pay", "jkopay"])];
+  card.reward_rules = card.reward_rules.map(r => {
+    if (r.rule_id === "ubear_mobile_pay_bonus_2pct_cap150") return {
+      ...r, scope: { ...r.scope, payment_method_in: ["line_pay", "jkopay"], country: "TW" },
+      shared_cap_group: "ubear_online_bonus", valid_until: "2027-02-28"
+    };
+    if (r.rule_id === "ubear_online_bonus_2pct_cap150") return {
+      ...r, shared_cap_group: "ubear_online_bonus", valid_until: "2027-02-28"
+    };
+    return { ...r, valid_until: "2027-02-28" };
+  });
+})();
