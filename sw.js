@@ -1,4 +1,4 @@
-const CACHE = 'creditcard-2027-kumamon-richart-v4';
+const CACHE = 'creditcard-2027-kumamon-richart-v5';
 const ASSETS = ['.', 'index.html', 'style.css', 'app.js', 'cards.js', 'cardBenefitOverrides.js', 'userProfile.js', 'manifest.json'];
 
 self.addEventListener('install', e => {
