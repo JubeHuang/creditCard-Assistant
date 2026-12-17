@@ -314,15 +314,15 @@ test('CUBE common third-party gateway exclusions and charging exception',()=>{
   assert.ok(!q('全聯','eligible',{payments:['allpay'],channel:'offline',currency:'USD'}).ruleDetails.some(d=>d.rule.cube_specified));
 });
 
-test('CUBE quick comparison has only cross-border input; defaults to automatic plan and eligible estimate',()=>{
+test('CUBE quick comparison has no card-specific inputs; defaults to automatic plan and eligible estimate',()=>{
   for(const id of ['cube-credit-limit','cube-monthly-spend','cube-plan','cube-transaction-type','cube-small-payment','cube-installment','cube-ineligible-account','cube-excluded-specified','cube-excluded-all']){
     assert.equal(elements[id],undefined,id);
   }
-  assert.ok(elements['cube-cross-border']);
-  assert.match(html,/CUBE 跨境交易/);
+  assert.equal(elements['cube-cross-border'],undefined);
+  assert.doesNotMatch(html,/CUBE 跨境交易/);
   const source=fs.readFileSync(path.join(root,'app.js'),'utf8');
   assert.match(source,/cubePlan:'auto', cubeTransactionType:'unknown'/);
-  assert.doesNotMatch(source,/getElementById\('cube-(?:credit-limit|monthly-spend|plan|transaction-type|small-payment|installment|ineligible-account|excluded-specified|excluded-all)'\)/);
+  assert.doesNotMatch(source,/getElementById\('cube-(?:credit-limit|monthly-spend|plan|transaction-type|small-payment|installment|ineligible-account|excluded-specified|excluded-all|cross-border)'\)/);
   assert.equal(cubeQuote('PChome','2027-03-01',{cubePlan:'auto'}).netRewardTWD,30);
   assert.equal(cubeQuote('PChome','2027-03-01',{cubePlan:'auto',cubeTransactionType:'electronic_ticket'}).netRewardTWD,3);
 });
@@ -348,4 +348,38 @@ test('CUBE ranking shows purchase/payment conditions without quota or internal d
   assert.ok(allpayNotes.some(n=>n.text.includes('菸酒')));
   const other=run("calcRewardForCard(CARDS.find(c=>c.card_id==='sinopac_dawho'),{amount:1000,currency:'TWD',country:'TW',channel:'online',merchant:'',payments:['physical_card']},1)");
   assert.ok(other.notes.some(n=>n.text.includes('16,000')));
+});
+
+test('compact form keeps country and channel together, including mobile CSS',()=>{
+  const row=html.match(/<div class="input-row location-channel-row">([\s\S]*?)(?=<div class="field" style="margin-bottom:14px">)/);
+  assert.ok(row);
+  assert.match(row[1],/id="country"/);
+  assert.match(row[1],/id="channel-group"/);
+  assert.match(row[1],/data-val="online"/);
+  assert.match(row[1],/data-val="offline"/);
+  assert.doesNotMatch(row[1],/id="merchant"/);
+  const css=fs.readFileSync(path.join(root,'style.css'),'utf8');
+  assert.match(css,/\.input-row\.location-channel-row\s*\{\s*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(css,/#channel-group\s*\{\s*display: grid/);
+});
+test('country and channel still distinguish overseas fees and physical-store bonuses',()=>{
+  const online=cubeQuote('ChatGPT','2027-03-01',{country:'US',channel:'online'});
+  assert.equal(online.fxFee,15);
+  assert.equal(online.netRewardTWD,15);
+  const unknownOnline=cubeQuote('任意海外商店','2027-03-01',{country:'JP',channel:'online'});
+  const physical=cubeQuote('任意海外商店','2027-03-01',{country:'JP',channel:'offline'});
+  assert.equal(unknownOnline.ruleDetails.some(d=>d.rule.scope.plan==='fun_travel'),false);
+  assert.equal(physical.ruleDetails.some(d=>d.rule.scope.plan==='fun_travel'),true);
+  assert.equal(physical.fxFee,15);
+  for(const [id,rule] of [
+    ['sinopac_bibei_usd','bibei_foreign_offline_bonus_4pct_cap800'],
+    ['dbs_eco','eco_overseas_offline_4pct_cap600'],
+    ['dbs_aov','aov_overseas_offline_bonus_4pct_cap500'],
+    ['esun_ubear','ubear_online_bonus_2pct_cap150']
+  ]){
+    const quote=channel=>run("calcRewardForCard(CARDS.find(c=>c.card_id==="+JSON.stringify(id)+"),"+JSON.stringify({amount:1000,currency:'TWD',country:'JP',channel,merchant:'',payments:['physical_card']})+",1)");
+    const has=(channel)=>quote(channel).ruleDetails.some(d=>d.rule.rule_id===rule);
+    assert.equal(has('online'),id==='esun_ubear',id);
+    assert.equal(has('offline'),id!=='esun_ubear',id);
+  }
 });

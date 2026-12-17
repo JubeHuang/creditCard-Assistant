@@ -640,3 +640,22 @@
 
 /* Hidden country-specific payment buttons must not retain layout space. */
 #payment-group .toggle[hidden] { display: none; }
+
+/* Keep the two required transaction attributes side by side on mobile as well. */
+.input-row.location-channel-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.location-channel-row .field { min-width: 0; }
+#channel-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  flex: 1;
+}
+#channel-group .toggle {
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 4px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+}

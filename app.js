@@ -644,8 +644,7 @@ function calculate() {
   // Quick comparison assumes a qualifying purchase and unused CUBE allowance.
   // Detailed exclusions/limits remain available to calcRewardForCard and its tests.
   const ctx = { amount, currency, country, channel, merchant, payments: specifiedPayments.length > 0 ? specifiedPayments : null,
-    cubePlan:'auto', cubeTransactionType:'unknown',
-    cubeCrossBorder:!!document.getElementById('cube-cross-border')?.checked };
+    cubePlan:'auto', cubeTransactionType:'unknown' };
   const amountTWD = currency === 'TWD' ? amount : amount * fxRate;
 
   // Calculate all cards

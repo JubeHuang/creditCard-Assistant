@@ -330,7 +330,7 @@
       "section": "公告 PDF 第1–3頁",
       "summary": "2027/3/1 起消費當日永久信用額度加20萬，舊制尚有月底檢核；完整範例可讀。",
       "code": "app.js: calcRewardForCard",
-      "test": "CUBE official 2026-12-15 cap notice p2-3: exhausted, raised limit, two purchases; CUBE pre-March estimates warn about month-end check and bank consumption date takes precedence; CUBE quick comparison has only cross-border input; CUBE ranking shows purchase/payment conditions without quota or internal diagnostic notes",
+      "test": "CUBE official 2026-12-15 cap notice p2-3: exhausted, raised limit, two purchases; CUBE pre-March estimates warn about month-end check and bank consumption date takes precedence; CUBE quick comparison has no card-specific inputs; CUBE ranking shows purchase/payment conditions without quota or internal diagnostic notes",
       "status": "complete",
       "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-cap.md",
       "scope_note": "完成本次消費前試算驗收範圍，未知條件為估算，非銀行帳務或完整MCC驗證。 使用者核准不顯示CUBE額度、資格輸入及上限備註；預設符合資格、額度充足。"
@@ -341,7 +341,7 @@
       "section": "第2、3、7條",
       "summary": "當日最終方案自零時生效，每日限切換一次，依授權日及每筆四捨五入。",
       "code": "app.js / index.html: cubePlan",
-      "test": "CUBE common terms 2-3,7 official examples: final plan and rounded points; CUBE quick comparison has only cross-border input; CUBE ranking shows purchase/payment conditions without quota or internal diagnostic notes",
+      "test": "CUBE common terms 2-3,7 official examples: final plan and rounded points; CUBE quick comparison has no card-specific inputs; CUBE ranking shows purchase/payment conditions without quota or internal diagnostic notes",
       "status": "complete",
       "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-common-terms.md",
       "scope_note": "完成本次消費前試算驗收範圍，未知條件為估算，非銀行帳務或完整MCC驗證。 使用者核准不顯示CUBE額度、資格輸入及上限備註；預設符合資格、額度充足。"
@@ -352,7 +352,7 @@
       "section": "第4、12、14、15、17、19條",
       "summary": "合格保費、分期、支付、一般消費排除、帳戶資格及境外費用。",
       "code": "app.js / cardBenefitOverrides.js / index.html",
-      "test": "CUBE common terms 4,12,14-15,17,19: exclusions and cross-border fee; CUBE common third-party gateway exclusions and charging exception; CUBE quick comparison has only cross-border input; CUBE ranking shows purchase/payment conditions without quota or internal diagnostic notes",
+      "test": "CUBE common terms 4,12,14-15,17,19: exclusions and cross-border fee; CUBE common third-party gateway exclusions and charging exception; CUBE quick comparison has no card-specific inputs; CUBE ranking shows purchase/payment conditions without quota or internal diagnostic notes",
       "status": "complete",
       "evidence": "docs/benefit-audits/evidence/cube-2026-12-17-common-terms.md",
       "scope_note": "完成本次消費前試算驗收範圍，未知條件為估算，非銀行帳務或完整MCC驗證。 使用者核准不顯示CUBE額度、資格輸入及上限備註；預設符合資格、額度充足。"
@@ -506,9 +506,9 @@
   ],
   "regression": {
     "status": "complete",
-    "tested_commit": "5549a2d3bd0f8175e85c71394a6fbbd9fff6c3d0",
-    "run_url": "https://github.com/JubeHuang/creditCard-Assistant/actions/runs/49994491846",
-    "note": "使用者核准的介面版本已通過計算及資料查核 CI（49994491885）；本次僅記錄核准及明確執行嚴格查核，仍需新 commit CI。"
+    "tested_commit": "1076e0da8ce22a95c1f7d147683d6ce6d8af94b2",
+    "run_url": "https://github.com/JubeHuang/creditCard-Assistant/actions/runs/49994960939",
+    "note": "已核准權益主版本在 main 計算及嚴格查核 CI 通過；本次僅修改介面輸入與排版，新增回歸測試待 PR CI；原權益人工核准不變。"
   },
   "scope_decisions": [
     {
@@ -558,6 +558,14 @@
       "decision": "自動推薦最高可切換方案；移除額度與資格輸入，優惠條件移至排名卡片",
       "scope": "前端僅保留CUBE跨境勾選；假設符合指定交易及額度尚足。固定回饋仍需已選定，不能視為每日可切換。CUBE上限不顯示，底層額度及排除規則、官方例子與回歸測試保留；其他卡片的低額上限不改。",
       "status": "accepted"
+    },
+    {
+      "id": "compact_location_channel_ui",
+      "approved_by": "使用者",
+      "approved_on": "2026-12-17",
+      "decision": "移除CUBE獨立跨境交易欄位；消費地點與消費通路同列",
+      "scope": "前端跨境交易以使用者選擇海外地點表達，線上/實體仍為必要資訊。底層跨境費用與交易條件、其他卡片權益不改。取代 quick_comparison_ui 中保留跨境欄位的決策。跨境地點為使用者選擇的近似值，可能影響國別及支付資格；不宣稱等同銀行實際收單地。",
+      "status": "accepted"
     }
   ],
   "image_inventory_scope": "pdf_visible",
@@ -568,5 +576,11 @@
     "reviewed_commit": "5549a2d3bd0f8175e85c71394a6fbbd9fff6c3d0",
     "scope": "確認目前介面調整及權益覆核結果；核准執行嚴格查核，最新 CI 通過後合併 PR #2 並檢查正式部署。",
     "note": "記錄使用者明確核准，不宣稱另有 GitHub 原生 review 或瀏覽器視覺驗收。既有 PDF 替代證據、估算與功能範圍限制不變。"
+  },
+  "ui_revision": {
+    "approved_on": "2026-12-17",
+    "method": "user_explicit_confirmation_in_chat",
+    "scope": "依前述介面建議實作，不變更銀行權益",
+    "base_commit": "1076e0da8ce22a95c1f7d147683d6ce6d8af94b2"
   }
 }
