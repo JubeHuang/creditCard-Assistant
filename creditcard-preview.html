@@ -1,0 +1,4329 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>信用卡回饋助理</title>
+  <style>
+
+  :root {
+    --bg: #ffffff;
+    --surface: #f7f8fa;
+    --surface-2: #ffffff;
+    --border: #e8ebef;
+    --border-strong: #d7dde4;
+    --text: #1a1a1a;
+    --text2: #666666;
+    --text3: #888888;
+    --accent: #4a9fd8;
+    --green: #248a58;
+    --red: #e06060;
+    --radius: 16px;
+    --radius-sm: 12px;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  .container {
+    position: relative;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  /* Header */
+  header {
+    margin-bottom: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 24px;
+  }
+
+  .header-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .header-label {
+    font-family: 'Funnel Sans', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--text3);
+  }
+
+  .header-updated {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--text3);
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .history-icon { flex-shrink: 0; }
+
+  h1 {
+    font-family: 'Geist', sans-serif;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    color: var(--text2);
+    font-weight: 400;
+  }
+
+  /* Card list */
+  .card-list-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 0;
+    margin-bottom: 16px;
+  }
+
+  .card-list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 20px 24px;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    user-select: none;
+  }
+  .card-list-header:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -3px;
+  }
+  .card-list-heading { display: flex; align-items: center; }
+
+  .card-list-title {
+    font-family: 'Geist', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .card-list-count {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    background: var(--border);
+    padding: 2px 7px;
+    border-radius: 10px;
+    margin-left: 8px;
+  }
+
+  .card-list-toggle {
+    font-size: 11px;
+    color: var(--text3);
+    transition: transform 0.2s;
+  }
+
+  .card-list-toggle.open { transform: rotate(180deg); }
+
+  .card-list-body {
+    margin-top: -6px;
+    padding: 0 24px 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+  }
+
+  .card-list-body.hidden { display: none; }
+
+  .card-chip {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+  }
+
+  .card-chip-name {
+    font-family: 'Geist', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-chip-bank {
+    font-size: 11px;
+    color: var(--text3);
+    margin-bottom: 6px;
+  }
+
+  .card-chip-promos {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .promo-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: 'Geist Mono', monospace;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    width: fit-content;
+  }
+
+  .promo-tag.expiring-soon {
+    background: rgba(224,96,96,0.1);
+    border: 1px solid rgba(224,96,96,0.25);
+    color: var(--red);
+  }
+
+  .promo-tag.active {
+    background: rgba(36,138,88,0.08);
+    border: 1px solid rgba(36,138,88,0.2);
+    color: var(--green);
+  }
+
+  /* Input panel */
+  .input-panel {
+    background:
+      radial-gradient(circle at 85% 8%, rgba(74,159,216,0.15) 0%, rgba(255,255,255,0) 42%),
+      linear-gradient(180deg, #ffffff 0%, #eef2f5 100%);
+    border: 1px solid #d5dce3;
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .input-panel:focus-within {
+    border-color: #b7c7d5;
+  }
+
+  .panel-title {
+    font-family: 'Geist', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    color: var(--text);
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  .input-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .input-row.triple {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .input-row.single {
+    grid-template-columns: 1fr;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  label {
+    font-family: 'Funnel Sans', sans-serif;
+    font-size: 11px;
+    color: var(--text2);
+    font-weight: 500;
+    letter-spacing: 0.03em;
+  }
+
+  input, select, textarea {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    padding: 10px 12px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+    width: 100%;
+  }
+
+  select {
+    padding-right: 36px;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23888' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+  }
+
+  input:focus, select:focus {
+    border-color: #9fb9ce;
+    box-shadow: 0 0 0 3px rgba(74, 159, 216, 0.12);
+  }
+
+  select option {
+    background: #ffffff;
+  }
+
+  /* FX row */
+  .fx-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .fx-input {
+    width: 120px !important;
+    flex-shrink: 0;
+  }
+
+  .fetch-rate-btn {
+    padding: 5px 10px;
+    background: #edf4fb;
+    border: 1px solid #cfe0ee;
+    border-radius: 8px;
+    color: #357fb0;
+    font-family: 'Funnel Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .fetch-rate-btn:hover { background: #daeaf7; }
+  .fetch-rate-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Toggles */
+  .toggle-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .toggle {
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-family: 'Funnel Sans', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: #ffffff;
+    color: var(--text2);
+    white-space: nowrap;
+  }
+
+  .toggle.active {
+    background: #edf4fb;
+    border-color: #cfe0ee;
+    color: #357fb0;
+  }
+
+  .toggle:hover:not(.active) {
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+
+  /* Merchant input */
+  .merchant-input-wrap {
+    position: relative;
+  }
+
+  .autocomplete-list {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    z-index: 100;
+    max-height: 200px;
+    overflow-y: auto;
+    margin-top: 4px;
+    display: none;
+  }
+
+  .autocomplete-list.visible { display: block; }
+
+  .autocomplete-item {
+    padding: 10px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.1s;
+  }
+
+  .autocomplete-item:last-child { border-bottom: none; }
+  .autocomplete-item:hover { background: #f3f7fb; }
+
+  .autocomplete-tag {
+    font-size: 10px;
+    font-family: 'Geist Mono', monospace;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(74,159,216,0.14);
+    color: var(--accent);
+  }
+
+  /* Calculate button */
+  .calc-btn {
+    width: 100%;
+    padding: 14px;
+    background: #4A9FD8;
+    color: #ffffff;
+    border: 1px solid #6CB1E1;
+    border-radius: var(--radius-sm);
+    font-family: 'Geist', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: all 0.15s;
+    margin-top: 4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  .calc-btn:hover {
+    filter: brightness(1.04);
+    transform: translateY(-1px);
+  }
+
+  .calc-btn:active {
+    transform: translateY(0);
+  }
+
+  /* Results section */
+  #results { margin-top: 24px; }
+
+  .results-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .results-title {
+    font-family: 'Funnel Sans', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--text3);
+  }
+
+  .context-summary {
+    font-family: 'Geist Mono', monospace;
+    font-size: 12px;
+    color: var(--text);
+  }
+
+  /* Card result */
+  .card-result {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 20px;
+    margin-bottom: 10px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+    animation: slideIn 0.3s ease both;
+  }
+
+  .card-result:hover {
+    border-color: var(--border-strong);
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-result:nth-child(1) { animation-delay: 0.0s; }
+  .card-result:nth-child(2) { animation-delay: 0.07s; }
+  .card-result:nth-child(3) { animation-delay: 0.14s; }
+
+  /* Rank badge */
+  .rank-badge {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 100%;
+    border-radius: var(--radius) 0 0 var(--radius);
+  }
+
+  .rank-1 .rank-badge { background: #357fb0; }
+  .rank-2 .rank-badge { background: #5f86a0; }
+  .rank-3 .rank-badge { background: #6b7e8b; }
+
+  .card-result-inner { padding-left: 12px; }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+
+  .card-info {}
+
+  .rank-label {
+    font-family: 'Funnel Sans', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+  }
+
+  .rank-1 .rank-label { color: #357fb0; }
+  .rank-2 .rank-label { color: #5f86a0; }
+  .rank-3 .rank-label { color: #6b7e8b; }
+
+  .card-name {
+    font-family: 'Geist', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+
+  .card-bank {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  .reward-amount {
+    text-align: right;
+  }
+
+  .reward-value {
+    font-family: 'Geist Mono', monospace;
+    font-size: 26px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .rank-1 .reward-value { color: #357fb0; }
+  .rank-2 .reward-value { color: #5f86a0; }
+  .rank-3 .reward-value { color: #6b7e8b; }
+
+  .reward-label {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 2px;
+  }
+
+  /* Rate breakdown */
+  .rate-breakdown {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+
+  .rate-pill {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: #f1f4f8;
+    border: 1px solid var(--border);
+    color: var(--text2);
+  }
+
+  .rate-pill.main { background: #edf4fb; border-color: #cfe0ee; color: #357fb0; }
+  .rate-pill.plus { background: #edf9f2; border-color: #c9e8d8; color: #248a58; }
+  .rate-pill.total { background: #e9f2fa; border-color: #b7d0e3; color: #2f6f99; font-weight: 500; }
+  .rate-pill.fee { background: rgba(224,96,96,0.08); border-color: rgba(224,96,96,0.25); color: var(--red); }
+
+  /* Notes */
+  .card-notes {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .note {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.5;
+  }
+
+  .note-icon {
+    flex-shrink: 0;
+    font-size: 10px;
+    margin-top: 2px;
+  }
+
+  .note.warning { color: #e0a84a; }
+  .note.action { color: #248a58; }
+  .note.info { color: var(--text2); }
+
+  /* Best recommendation */
+  .best-rec {
+    background: #eef5fc;
+    border: 1px solid #cfe0ee;
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-top: 20px;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.6;
+    animation: slideIn 0.4s ease 0.3s both;
+  }
+
+  .best-rec strong {
+    color: #357fb0;
+  }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 60px 24px;
+    color: var(--text3);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .empty-icon {
+    font-size: 40px;
+    margin-bottom: 12px;
+    opacity: 0.4;
+  }
+
+  .empty-text {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* Error */
+  .error-box {
+    background: rgba(224,96,96,0.08);
+    border: 1px solid rgba(224,96,96,0.2);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--red);
+  }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: var(--border-strong);
+    margin: 10px 0;
+  }
+
+  /* Responsive */
+  @media (max-width: 500px) {
+    .input-row { grid-template-columns: 1fr; }
+    .input-row.triple { grid-template-columns: 1fr 1fr; }
+    h1 { font-size: 22px; }
+    header, .input-panel, #results { padding-left: 16px; padding-right: 16px; }
+
+    .fx-row {
+      flex-wrap: wrap;
+      row-gap: 8px;
+    }
+
+    .fx-input {
+      width: 90px !important;
+    }
+
+  }
+
+/* Hidden country-specific payment buttons must not retain layout space. */
+#payment-group .toggle[hidden] { display: none; }
+
+/* Keep the two required transaction attributes side by side on mobile as well. */
+.input-row.location-channel-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.location-channel-row .field { min-width: 0; }
+#channel-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  flex: 1;
+}
+#channel-group .toggle {
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 4px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+}
+
+/* Compact alternatives: ranks 4 and 5 sit on one row; detailed ranks are untouched. */
+.compact-results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.compact-result {
+  min-width: 0;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.compact-rank {
+  font-family: 'Funnel Sans', sans-serif;
+  color: var(--text3);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+.compact-name {
+  font-family: 'Geist', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.compact-reward {
+  font-family: 'Geist Mono', monospace;
+  font-size: 20px;
+  font-weight: 500;
+  color: #6b7e8b;
+  overflow-wrap: anywhere;
+  margin-top: 2px;
+}
+.compact-rate {
+  color: var(--text2);
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+}
+
+.preview-tools{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:18px;color:var(--text2);font-size:12px;background:var(--surface);line-height:1.6}.preview-tools strong{color:var(--text)}.preview-tools label{display:flex;align-items:center;gap:8px;margin-top:7px}.preview-tools input[type=date]{width:auto;flex:1;min-width:0;font-size:14px;padding:6px 8px}
+</style>
+
+  <meta name="theme-color" content="#0f1117">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="回饋助理">
+
+</head>
+<body>
+<div class="container">
+  <aside class="preview-tools"><strong>PR #3 測試版 · dd38098</strong><div>未上線；部分銀行權益尚待查核。可切換試算日期，測試 2027 權益。</div><label for="preview-date">試算日期 <input type="date" id="preview-date"></label><div>外幣匯率可自行輸入；自動抓取需要網路。</div></aside>
+
+  <header>
+    <div class="header-meta">
+      <div class="header-label">信用卡回饋計算機</div>
+      <div class="header-updated" title="最後更新日期">
+        <svg class="history-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+        <time datetime="2026-12-17" aria-label="最後更新日期 2026年12月17日">2026/12/17</time>
+      </div>
+    </div>
+    <h1>刷哪張最划算？</h1>
+    <p class="subtitle">根據你的消費情境，精確計算持有卡片的回饋排名</p>
+  </header>
+
+  <!-- Card List -->
+  <div class="card-list-section">
+    <button class="card-list-header" id="card-list-header" type="button" aria-expanded="false" aria-controls="card-list-body" onclick="toggleCardList()">
+      <span class="card-list-heading">
+        <span class="card-list-title">持有卡片</span>
+        <span class="card-list-count" id="card-list-count">0</span>
+      </span>
+      <svg class="card-list-toggle" id="card-list-toggle" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div class="card-list-body hidden" id="card-list-body"></div>
+  </div>
+
+  <!-- Input Panel -->
+  <div class="input-panel">
+    <div class="panel-title">消費情境</div>
+
+    <div class="input-row">
+      <div class="field">
+        <label>消費金額</label>
+        <input type="number" id="amount" placeholder="例：3820" min="1" step="1">
+      </div>
+      <div class="field">
+        <label>消費幣別</label>
+        <select id="currency">
+          <option value="TWD">TWD 台幣</option>
+          <option value="JPY">JPY 日圓</option>
+          <option value="USD">USD 美元</option>
+          <option value="EUR">EUR 歐元</option>
+          <option value="KRW">KRW 韓圓</option>
+          <option value="GBP">GBP 英鎊</option>
+          <option value="OTHER">其他外幣</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- FX rate row (hidden when TWD) -->
+    <div class="fx-row" id="fx-row" style="display:none">
+      <span>匯率：1</span>
+      <span id="fx-currency-label">JPY</span>
+      <span>=</span>
+      <input type="number" id="fx-rate" class="fx-input" placeholder="0.22" step="0.001" min="0.001">
+      <span>TWD</span>
+      <button class="fetch-rate-btn" id="fetch-rate-btn" onclick="fetchFxRate()" title="自動抓取匯率">自動抓取</button>
+      <span id="fx-rate-status" style="font-size:11px;color:var(--text3)"></span>
+    </div>
+
+    <div class="input-row single">
+      <div class="field">
+        <label for="merchant">商家 / 消費平台</label>
+        <div class="merchant-input-wrap">
+          <input type="text" id="merchant" placeholder="例：momo、7-11、Netflix…" autocomplete="off">
+          <div class="autocomplete-list" id="autocomplete-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-row location-channel-row">
+      <div class="field">
+        <label for="country">消費地點</label>
+        <select id="country">
+          <option value="TW">台灣</option>
+          <option value="JP">日本</option>
+          <option value="KR">韓國</option>
+          <option value="US">美國</option>
+          <option value="EU">歐洲</option>
+          <option value="TH">泰國</option>
+          <option value="SG">新加坡</option>
+          <option value="OTHER">其他海外</option>
+        </select>
+      </div>
+      <div class="field">
+        <label id="channel-label">消費通路</label>
+        <div class="toggle-group" id="channel-group" role="group" aria-labelledby="channel-label">
+          <button class="toggle active" data-val="online" onclick="setToggle('channel-group', this)">線上</button>
+          <button class="toggle" data-val="offline" onclick="setToggle('channel-group', this)">實體</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="field" style="margin-bottom:14px">
+      <label>支付方式（可複選；不選則自動推薦最佳）</label>
+      <div class="toggle-group" id="payment-group">
+        <button class="toggle" data-val="line_pay" onclick="toggleMulti(this)">LINE Pay</button>
+        <button class="toggle" data-val="apple_pay" onclick="toggleMulti(this)">Apple Pay</button>
+        <button class="toggle" data-val="physical_card" onclick="toggleMulti(this)">實體卡</button>
+        <button class="toggle" data-val="taishin_pay" onclick="toggleMulti(this)">台新Pay</button>
+        <button class="toggle" data-val="taishin_pay_plus" onclick="toggleMulti(this)">台新Pay+</button>
+        <button class="toggle" data-val="fullpay" onclick="toggleMulti(this)">全盈+Pay</button>
+        <button class="toggle" data-val="allpay" onclick="toggleMulti(this)">全支付</button>
+        <button class="toggle" data-val="pxpay" onclick="toggleMulti(this)">PX Pay</button>
+        <button class="toggle" data-val="my_famipay" onclick="toggleMulti(this)">My FamiPay</button>
+        <button class="toggle" data-val="formosa_pay" onclick="toggleMulti(this)">台塑石油Pay</button>
+        <button class="toggle" data-val="paypay" onclick="toggleMulti(this)">PayPay</button>
+        <button class="toggle" data-val="jkopay" onclick="toggleMulti(this)">街口支付</button>
+      </div>
+    </div>
+
+    <div class="field" id="kumamon-korea-qualification" hidden style="display:none;margin-bottom:14px">
+      <label style="display:flex;align-items:flex-start;gap:8px"><input type="checkbox" id="kumamon-korea-qualified" style="width:auto;flex:none;margin-top:3px" disabled> 熊本熊韓國2.5%：已另行登錄，且2027首季韓國韓元實體累積消費含本筆滿NT$6,666</label>
+    </div>
+    <button class="calc-btn" onclick="calculate()">計算最佳回饋 →</button>
+  </div>
+
+  <!-- Results -->
+  <div id="results">
+    <div class="empty-state">
+      <div class="empty-icon">💳</div>
+      <div class="empty-text">輸入消費情境後點擊計算<br>即可看到持有卡片的回饋排名</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- 資料載入順序：卡片權益 → 下半年權益覆寫 → 固定使用者資格 → 計算邏輯 -->
+<script>
+(() => {
+ const NativeDate = window.Date;
+ const field = document.getElementById('preview-date');
+ const parts = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new NativeDate());
+ const get = type => parts.find(p=>p.type===type).value;
+ field.value = get('year')+'-'+get('month')+'-'+get('day');
+ window.Date = class PreviewDate extends NativeDate {
+   constructor(...args) { super(...(args.length ? args : [field.value ? field.value+'T12:00:00+08:00' : NativeDate.now()])); }
+   static now() { return field.value ? NativeDate.parse(field.value+'T12:00:00+08:00') : NativeDate.now(); }
+ };
+})();
+</script>
+<script>
+// 信用卡回饋助理 — 卡片資料
+// 此檔案保留已整理的基礎權益；個別新年度規則與尚待整併的更新見 cardBenefitOverrides.js。
+
+const CARDS = [
+  {
+    "card_id": "sinopac_bibei_usd",
+    "promo_until": "2026-12-31",
+    "bank": "永豐銀行",
+    "card_name": "幣倍卡（美元）",
+    "card_network": "Mastercard",
+    "billing_currency": "USD",
+    "foreign_transaction_fee": 0.015,
+    "reward_currency": "cashback",
+    "assumptions": {
+      "user_level": "level2",
+      "level2_prerequisites_always_met": true
+    },
+    "merchant_groups": {
+      "bibei_selected": [
+        "SUICA",
+        "PASMO",
+        "ICOCA",
+        "大國藥妝",
+        "Sugi藥妝",
+        "Rakuten",
+        "Mercari",
+        "Amazon",
+        "iHerb",
+        "Selfridges",
+        "eBay",
+        "淘寶",
+        "Gmarket",
+        "Olive Young",
+        "航空公司",
+        "旅行社",
+        "Booking.com",
+        "Agoda",
+        "Hotels",
+        "Expedia",
+        "Trip.com",
+        "Airbnb",
+        "Klook",
+        "KKDAY",
+        "Trivago",
+        "AsiaYo",
+        "歐特儀松山機場停車"
+      ],
+      "bibei_insurance": [
+        "保費",
+        "壽險",
+        "產險"
+      ]
+    },
+    "reward_rules": [
+      {
+        "rule_id": "bibei_domestic_base_1pct",
+        "scope": {
+          "country": "TW"
+        },
+        "rate": 0.01,
+        "cap": null,
+        "stackable": true,
+        "priority": 1,
+        "description": "國內一般消費 1%（無上限）"
+      },
+      {
+        "rule_id": "bibei_foreign_base_2pct",
+        "scope": {
+          "foreign": true
+        },
+        "rate": 0.02,
+        "cap": null,
+        "stackable": true,
+        "priority": 1,
+        "description": "國外一般消費 2%（無上限）"
+      },
+      {
+        "rule_id": "bibei_selected_bonus_4pct_cap800",
+        "scope": {
+          "merchant_group": "bibei_selected"
+        },
+        "rate": 0.04,
+        "cap": {
+          "period": "statement_cycle",
+          "max_reward_twd": 800,
+          "cap_applies_to": "this_rule_only"
+        },
+        "requires": {
+          "task_completed": true
+        },
+        "shared_cap_group": "bibei_selected_4pct_bonus",
+        "exclusive_group": "bibei_selected_4pct",
+        "stackable": true,
+        "priority": 3,
+        "description": "精選通路加碼 +4%（每帳單週期上限 800；需完成指定任務）"
+      },
+      {
+        "rule_id": "bibei_foreign_offline_bonus_4pct_cap800",
+        "scope": {
+          "foreign": true,
+          "channel": [
+            "offline"
+          ]
+        },
+        "rate": 0.04,
+        "cap": {
+          "period": "statement_cycle",
+          "max_reward_twd": 800,
+          "cap_applies_to": "this_rule_only"
+        },
+        "requires": {
+          "task_completed": true
+        },
+        "shared_cap_group": "bibei_selected_4pct_bonus",
+        "exclusive_group": "bibei_selected_4pct",
+        "stackable": true,
+        "priority": 3,
+        "description": "國外實體一般消費加碼 +4%（每帳單週期上限 800；需完成指定任務）"
+      },
+      {
+        "rule_id": "bibei_insurance_1_2pct",
+        "scope": {
+          "merchant_group": "bibei_insurance"
+        },
+        "rate": 0.012,
+        "cap": null,
+        "stackable": false,
+        "priority": 10,
+        "description": "保費 1.2% 現金回饋（無上限；不與一般消費回饋重複計算）"
+      }
+    ],
+    "payment_dictionary": {
+      "supported_default": [
+        "physical_card"
+      ]
+    },
+    "merchant_payment_restrictions": {
+      "7-11": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      },
+      "7-eleven": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      },
+      "全家": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      },
+      "全家便利商店": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      }
+    }
+  },
+  {
+    "card_id": "sinopac_sport",
+    "promo_until": "2026-12-31",
+    "bank": "永豐銀行",
+    "card_name": "SPORT 卡",
+    "card_network": "Mastercard",
+    "billing_currency": "TWD",
+    "foreign_transaction_fee": 0.015,
+    "reward_currency": "points",
+    "assumptions": {
+      "sport_task_always_met": true
+    },
+    "reward_rules": [
+      {
+        "rule_id": "sport_base_1pct",
+        "scope": {},
+        "rate": 0.01,
+        "cap": null,
+        "requires": {
+          "e_statement_enabled": true
+        },
+        "stackable": true,
+        "priority": 1,
+        "description": "一般消費 1%（含電子／行動帳單加碼；無上限）"
+      },
+      {
+        "rule_id": "sport_activity_bonus_1pct_cap50",
+        "scope": {},
+        "rate": 0.01,
+        "cap": {
+          "period": "calendar_month",
+          "max_reward_twd": 50
+        },
+        "requires": {
+          "sport_task_always_met": true,
+          "autopay_enabled": true
+        },
+        "stackable": true,
+        "priority": 2,
+        "description": "運動獎勵 +1%（每月上限 50；需達運動門檻並設定自扣）"
+      },
+      {
+        "rule_id": "sport_selected_bonus_3pct_cap300",
+        "scope": {
+          "merchant_group": "sport_selected"
+        },
+        "rate": 0.03,
+        "cap": {
+          "period": "calendar_month",
+          "max_reward_twd": 300
+        },
+        "requires": {
+          "sport_task_always_met": true,
+          "autopay_enabled": true
+        },
+        "stackable": true,
+        "priority": 3,
+        "exclusive_group": "sport_selected_bonus",
+        "description": "指定通路加碼 +3%（與基本／運動獎勵疊加，合計最高 5%；每月上限 300）"
+      },
+      {
+        "rule_id": "sport_mobile_pay_bonus_3pct_cap300",
+        "scope": {
+          "payment_method_in": [
+            "apple_pay",
+            "garmin_pay"
+          ]
+        },
+        "rate": 0.03,
+        "cap": {
+          "period": "calendar_month",
+          "max_reward_twd": 300
+        },
+        "requires": {
+          "sport_task_always_met": true,
+          "autopay_enabled": true
+        },
+        "stackable": true,
+        "priority": 3,
+        "exclusive_group": "sport_selected_bonus",
+        "description": "指定行動支付加碼 +3%（與基本／運動獎勵疊加，合計最高 5%；與指定通路共用每月上限 300）"
+      }
+    ],
+    "payment_dictionary": {
+      "supported_default": [
+        "physical_card",
+        "apple_pay",
+        "garmin_pay"
+      ]
+    },
+    "merchant_payment_restrictions": {
+      "7-11": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      },
+      "7-eleven": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      },
+      "全家": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      },
+      "全家便利商店": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      }
+    },
+    "merchant_groups": {
+      "sport_selected": [
+        "World Gym",
+        "健身工廠",
+        "Curves",
+        "喬山健康科技",
+        "喬山生機",
+        "Welltivity數位大健康生活平台",
+        "台北市運動中心",
+        "新北市運動中心",
+        "Nuli女力APP",
+        "摩曼頓",
+        "Anytime Fitness",
+        "超核心健身中心",
+        "DAZN",
+        "屈臣氏",
+        "康是美",
+        "寶雅",
+        "好心肝健檢中心",
+        "杏一藥局",
+        "大樹藥局",
+        "丁丁藥局",
+        "新高橋藥局",
+        "APP Store",
+        "Nintendo",
+        "PlayStation",
+        "Steam"
+      ]
+    }
+  },
+  {
+    "card_id": "sinopac_dawho",
+    "promo_until": "2026-12-31",
+    "bank": "永豐銀行",
+    "card_name": "DAWHO 現金回饋卡",
+    "card_network": "Mastercard",
+    "billing_currency": "TWD",
+    "foreign_transaction_fee": 0.015,
+    "reward_currency": "cashback",
+    "assumptions": {
+      "dawho_level": "premium"
+    },
+    "merchant_groups": {
+      "easycard_auto_topup": [
+        "悠遊卡自動加值"
+      ]
+    },
+    "reward_rules": [
+      {
+        "rule_id": "dawho_domestic_1pct",
+        "scope": {
+          "country": "TW"
+        },
+        "rate": 0.01,
+        "cap": null,
+        "stackable": true,
+        "priority": 1,
+        "description": "國內一般消費 1%（無上限）"
+      },
+      {
+        "rule_id": "dawho_foreign_2pct",
+        "scope": {
+          "foreign": true
+        },
+        "rate": 0.02,
+        "cap": null,
+        "stackable": true,
+        "priority": 1,
+        "description": "國外一般消費 2%（無上限）"
+      },
+      {
+        "rule_id": "dawho_task_2_5pct_cap400",
+        "scope": {},
+        "rate": 0.025,
+        "cap": {
+          "period": "statement_cycle",
+          "max_reward_twd": 400,
+          "cap_applies_to": "this_rule_only"
+        },
+        "requires": {
+          "dawho_level": "premium",
+          "task_completed": true
+        },
+        "stackable": true,
+        "priority": 2,
+        "description": "大戶等級完成指定任務加碼 +2.5%（國內合計 3.5%、國外合計 4.5%；每月帳單週期上限 400）"
+      },
+      {
+        "rule_id": "dawho_easycard_3pct_cap100",
+        "scope": {
+          "merchant_group": "easycard_auto_topup"
+        },
+        "rate": 0.03,
+        "cap": {
+          "period": "statement_cycle",
+          "max_reward_twd": 100
+        },
+        "requires": {
+          "dawho_level": "premium",
+          "task_completed": true
+        },
+        "stackable": false,
+        "priority": 10,
+        "description": "悠遊卡自動加值 3%（每月帳單週期上限 100；不含一般消費及任務加碼回饋）"
+      }
+    ],
+    "payment_dictionary": {
+      "supported_default": [
+        "physical_card"
+      ]
+    },
+    "merchant_payment_restrictions": {
+      "7-11": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      },
+      "7-eleven": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      },
+      "全家": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      },
+      "全家便利商店": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      }
+    }
+  },
+  // U Bear official benefits through 2027-02-28: https://event.esunbank.com.tw/credit/ubear/card.html
+  {
+    "card_id": "esun_ubear",
+    "promo_until": "2027-02-28",
+    "bank": "玉山銀行",
+    "card_name": "U Bear 卡",
+    "card_network": "Mastercard",
+    "billing_currency": "TWD",
+    "foreign_transaction_fee": 0.015,
+    "reward_currency": "cashback",
+    "assumptions": {
+      "e_statement_enabled": true,
+      "pxpay_treated_as_online": true
+    },
+    "merchant_groups": {
+      "ubear_online": [
+        "全支付",
+        "街口支付",
+        "LINE Pay",
+        "momo",
+        "蝦皮",
+        "淘寶",
+        "線上訂房",
+        "高鐵線上購票"
+      ],
+      "ubear_streaming": [
+        "Netflix",
+        "ChatGPT",
+        "Gemini",
+        "Steam",
+        "Nintendo",
+        "PlayStation",
+        "Google One",
+        "Google Services"
+      ]
+    },
+    "reward_rules": [
+      {
+        "rule_id": "ubear_base_1pct",
+        "scope": {},
+        "rate": 0.01,
+        "cap": null,
+        "requires": {
+          "e_statement_enabled": true,
+          "autopay_enabled": true
+        },
+        "stackable": true,
+        "priority": 1,
+        "description": "國內外一般消費 1%（無上限；需帳單e化＋玉山臺幣帳戶自動扣繳）",
+        "valid_until": "2027-02-28"
+      },
+      {
+        "rule_id": "ubear_online_bonus_2pct_cap150",
+        "scope": {
+          "channel": [
+            "online"
+          ]
+        },
+        "rate": 0.02,
+        "cap": {
+          "period": "statement_cycle",
+          "max_reward_twd": 150
+        },
+        "requires": {
+          "e_statement_enabled": true
+        },
+        "stackable": true,
+        "priority": 2,
+        "exclusive_group": "ubear_online_bonus",
+        "description": "網路消費加碼 +2%（與基本 1% 疊加，合計最高 3%；每期上限 150）",
+        "shared_cap_group": "ubear_online_bonus",
+        "valid_until": "2027-02-28"
+      },
+      {
+        "rule_id": "ubear_mobile_pay_bonus_2pct_cap150",
+        "scope": {
+          "payment_method_in": [
+            "line_pay",
+            "jkopay",
+            "allpay",
+            "fullpay"
+          ],
+          "country": "TW"
+        },
+        "rate": 0.02,
+        "cap": {
+          "period": "statement_cycle",
+          "max_reward_twd": 150
+        },
+        "requires": {
+          "e_statement_enabled": true
+        },
+        "stackable": true,
+        "priority": 2,
+        "exclusive_group": "ubear_online_bonus",
+        "description": "指定行動支付加碼 +2%（與基本 1% 疊加，合計最高 3%；與網路消費共用每期上限 150）",
+        "shared_cap_group": "ubear_online_bonus",
+        "valid_until": "2027-02-28"
+      },
+      {
+        "rule_id": "ubear_streaming_10pct_cap100",
+        "scope": {
+          "merchant_group": "ubear_streaming"
+        },
+        "rate": 0.1,
+        "cap": {
+          "period": "statement_cycle",
+          "max_reward_twd": 100
+        },
+        "stackable": false,
+        "priority": 10,
+        "description": "指定數位訂閱平台 10%（每期上限 100；不另累計一般消費與網路消費回饋）",
+        "valid_until": "2027-02-28"
+      }
+    ],
+    "payment_dictionary": {
+      "supported_default": [
+        "physical_card",
+        "line_pay",
+        "jkopay",
+        "apple_pay",
+        "allpay",
+        "fullpay"
+      ]
+    },
+    "merchant_payment_restrictions": {
+      "7-11": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      },
+      "7-eleven": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      },
+      "全家": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      },
+      "全家便利商店": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      }
+    }
+  },
+  {
+    "card_id": "esun_kumamon_jpy",
+    "promo_until": "2026-12-31",
+    "bank": "玉山銀行",
+    "card_name": "熊本熊卡（日圓雙幣）",
+    "card_network": "JCB",
+    "billing_currency": "JPY",
+    "foreign_transaction_fee": 0.015,
+    "reward_currency": "cashback",
+    "merchant_groups": {
+      "kumamon_japan_specified": [
+        "SUICA",
+        "PASMO",
+        "ICOCA",
+        "BicCamera",
+        "松本清",
+        "唐吉訶德",
+        "日本MITSUI",
+        "LaLaport",
+        "Montbell",
+        "Alpen",
+        "人形町今半",
+        "UNIQLO",
+        "GU",
+        "Yodobashi",
+        "大國藥妝",
+        "無印良品",
+        "勝烈亭",
+        "敘敘苑",
+        "牛角",
+        "力丸燒肉",
+        "六歌仙燒肉",
+        "shake shack",
+        "DOUTOR Coffee",
+        "Fuglen",
+        "鳥貴族",
+        "一蘭拉麵",
+        "松屋",
+        "SUKIYA",
+        "壽司郎",
+        "藏壽司",
+        "東京迪士尼樂園",
+        "東京華納兄弟哈利波特影城",
+        "日本環球影城",
+        "豪斯登堡",
+        "九州非洲獅樂園",
+        "名古屋樂高樂園",
+        "吉伊卡哇樂園",
+        "JR鐵路公司",
+        "日本航空",
+        "樂天旅遊",
+        "東橫INN",
+        "星野集團",
+        "TOYOTA Rent a Car",
+        "Times Car Rental",
+        "NIPPON RENT-A-CAR",
+        "OTS租車",
+        "ORIX租車",
+        "Budget租車",
+        "Prince Hotel"
+      ]
+    },
+    "reward_rules": [
+      {
+        "rule_id": "kumamon_domestic_0_5pct",
+        "scope": {
+          "country": "TW"
+        },
+        "rate": 0.005,
+        "cap": null,
+        "requires": {
+          "e_statement_enabled": true,
+          "autopay_enabled": true
+        },
+        "stackable": true,
+        "priority": 1,
+        "description": "國內一般消費 0.5%（無上限；需帳單e化＋玉山帳戶自動扣繳）"
+      },
+      {
+        "rule_id": "kumamon_japan_2_5pct",
+        "scope": {
+          "country": "JP"
+        },
+        "rate": 0.025,
+        "cap": null,
+        "stackable": true,
+        "priority": 1,
+        "description": "日本一般消費 2.5%（無上限）"
+      },
+      {
+        "rule_id": "kumamon_japan_specified_bonus_6pct_cap500",
+        "scope": {
+          "country": "JP",
+          "merchant_group": "kumamon_japan_specified"
+        },
+        "rate": 0.06,
+        "cap": {
+          "period": "statement_cycle",
+          "max_reward_twd": 500
+        },
+        "requires": {
+          "campaign_registered": true
+        },
+        "stackable": true,
+        "priority": 2,
+        "description": "日本指定商店加碼 +6%（與日本一般 2.5% 疊加，合計最高 8.5%；每期上限 500）"
+      },
+      {
+        "rule_id": "kumamon_paypay_3_5pct_cap100",
+        "scope": {
+          "country": "JP",
+          "payment_method": "paypay"
+        },
+        "rate": 0.035,
+        "cap": {
+          "period": "quarter",
+          "max_reward_twd": 100
+        },
+        "description": "PayPay 3.5%（每季上限 100；另免 1.5% 國外交易服務費）",
+        "fee_waiver": true,
+        "stackable": false,
+        "priority": 10,
+        "valid_until": "2026-12-31"
+      }
+    ],
+    "fee_waiver_by_payment": {
+      "paypay": true
+    },
+    "payment_dictionary": {
+      "supported_default": [
+        "physical_card",
+        "paypay"
+      ]
+    },
+    "merchant_payment_restrictions": {
+      "7-11": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      },
+      "7-eleven": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      },
+      "全家": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      },
+      "全家便利商店": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      }
+    }
+  },
+  {
+    "card_id": "dbs_eco",
+    "promo_until": "2026-12-31",
+    "bank": "星展銀行",
+    "card_name": "ECO 永續卡",
+    "card_network": "Mastercard",
+    "billing_currency": "TWD",
+    "foreign_transaction_fee": 0.015,
+    "reward_currency": "cashback",
+    "assumptions": {
+      "task_completed": false
+    },
+    "merchant_groups": {
+      "dbs_eco_merchants": [
+        "Tesla 充電資費",
+        "Gogoro 電池資費",
+        "鮮乳坊",
+        "茶籽堂",
+        "禾乃川",
+        "直接跟農夫買",
+        "綠藤生機",
+        "艾瑪絲"
+      ]
+    },
+    "reward_rules": [
+      {
+        "rule_id": "eco_base_1pct",
+        "scope": {},
+        "rate": 0.01
+      },
+      {
+        "rule_id": "eco_overseas_offline_4pct_cap600",
+        "description": "海外指定國實體消費 4% 回饋（上限 600 TWD／期）",
+        "scope": {
+          "foreign": true,
+          "channel": [
+            "offline"
+          ],
+          "country_in": [
+            "JP",
+            "KR",
+            "TH",
+            "SG",
+            "EU",
+            "US"
+          ]
+        },
+        "rate": 0.04,
+        "cap": {
+          "period": "statement_cycle",
+          "max_reward_twd": 600
+        }
+      },
+      {
+        "rule_id": "eco_merchant_10pct_cap300",
+        "description": "永續指定通路 10% 回饋（上限 300 TWD／期）",
+        "scope": {
+          "merchant_group": "dbs_eco_merchants"
+        },
+        "rate": 0.1,
+        "cap": {
+          "period": "statement_cycle",
+          "max_reward_twd": 300
+        }
+      }
+    ],
+    "payment_dictionary": {
+      "supported_default": [
+        "physical_card"
+      ]
+    },
+    "merchant_payment_restrictions": {
+      "7-11": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      },
+      "7-eleven": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      },
+      "全家": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      },
+      "全家便利商店": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      }
+    }
+  },
+  {
+    "card_id": "dbs_aov",
+    "promo_until": "2026-12-31",
+    "bank": "星展銀行",
+    "card_name": "傳說對決聯名卡",
+    "card_network": "Mastercard",
+    "billing_currency": "TWD",
+    "foreign_transaction_fee": 0.015,
+    "reward_currency": "points",
+    "assumptions": {
+      "exclude_new_user_rules": true,
+      "has_dbs_digital_account": true,
+      "autopay_enabled": true,
+      "do_not_track_cap_usage": true
+    },
+    "merchant_groups": {
+      "dbs_aov_lifestyle_selected": [
+        "App Store",
+        "Garena",
+        "GASH",
+        "MyCard",
+        "Nintendo",
+        "PlayStation",
+        "Steam",
+        "巴哈姆特",
+        "Logitech",
+        "NOVA",
+        "三創生活園區",
+        "寬宏售票",
+        "KKTIX",
+        "年代售票",
+        "拓元售票",
+        "Animate",
+        "野獸國",
+        "POPMART",
+        "鼎美玩具",
+        "KHTOY",
+        "TOYSNAP",
+        "東海模型",
+        "YouTube Premium",
+        "Netflix",
+        "Disney+",
+        "Twitch",
+        "TikTok",
+        "愛奇藝",
+        "Catchplay",
+        "KKTV",
+        "LiTV",
+        "Spotify",
+        "KKBOX",
+        "蝦皮",
+        "淘寶",
+        "Uber Eats",
+        "foodpanda",
+        "麥當勞",
+        "肯德基",
+        "摩斯漢堡",
+        "拿坡里",
+        "Pizza Hut"
+      ]
+    },
+    "excluded_categories": [
+      "bill_payment_platform",
+      "utilities",
+      "tuition",
+      "medical",
+      "parking",
+      "insurance",
+      "investment_platform",
+      "gambling",
+      "topup_or_prepaid",
+      "electronic_ticket_auto_topup",
+      "pxmart_and_pxpay",
+      "tax_and_government_fee",
+      "bank_related_fees"
+    ],
+    "reward_rules": [
+      {
+        "rule_id": "aov_domestic_base_1pct_autopay",
+        "scope": {
+          "country": "TW",
+          "exclude_categories": "excluded_categories"
+        },
+        "rate": 0.01,
+        "cap": null,
+        "requires": {
+          "autopay_enabled": true
+        },
+        "stackable": true,
+        "priority": 1,
+        "description": "國內一般消費 1%（無上限；需指定星展帳戶自動扣繳）"
+      },
+      {
+        "rule_id": "aov_foreign_base_1pct_autopay",
+        "scope": {
+          "foreign": true,
+          "exclude_categories": "excluded_categories"
+        },
+        "rate": 0.01,
+        "cap": null,
+        "requires": {
+          "autopay_enabled": true
+        },
+        "stackable": true,
+        "priority": 1,
+        "description": "國外一般消費 1%（無上限；需指定星展帳戶自動扣繳）"
+      },
+      {
+        "rule_id": "aov_lifestyle_selected_bonus_9pct_cap500",
+        "scope": {
+          "country": "TW",
+          "merchant_group": "dbs_aov_lifestyle_selected",
+          "exclude_categories": "excluded_categories"
+        },
+        "rate": 0.09,
+        "cap": {
+          "period": "calendar_month",
+          "max_reward_twd": 500
+        },
+        "requires": {
+          "autopay_enabled": true
+        },
+        "stackable": true,
+        "priority": 2,
+        "description": "生活玩家精選通路加碼 +9%（與基本 1% 疊加，最高 10%；每月上限 500）",
+        "shared_cap_group": "aov_bonus_monthly_500"
+      },
+      {
+        "rule_id": "aov_overseas_offline_bonus_4pct_cap500",
+        "scope": {
+          "country_in": [
+            "JP",
+            "KR",
+            "TH",
+            "SG",
+            "US",
+            "EU"
+          ],
+          "channel": [
+            "offline"
+          ],
+          "payment_method_in": [
+            "physical_card",
+            "apple_pay"
+          ],
+          "exclude_categories": "excluded_categories"
+        },
+        "rate": 0.04,
+        "cap": {
+          "period": "calendar_month",
+          "max_reward_twd": 500
+        },
+        "requires": {
+          "autopay_enabled": true
+        },
+        "stackable": true,
+        "priority": 2,
+        "description": "日韓泰／新加坡／美洲／歐洲實體消費加碼 +4%（與基本 1% 疊加，最高 5%；每月上限 500）",
+        "shared_cap_group": "aov_bonus_monthly_500"
+      }
+    ],
+    "payment_dictionary": {
+      "supported_default": [
+        "physical_card",
+        "apple_pay"
+      ]
+    },
+    "merchant_payment_restrictions": {
+      "7-11": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      },
+      "7-eleven": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      },
+      "全家": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      },
+      "全家便利商店": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      }
+    }
+  },
+  {
+    "card_id": "taishin_richart",
+    "promo_until": "2027-03-31",
+    "bank": "台新銀行",
+    "card_name": "Richart 卡",
+    "card_network": "Mastercard",
+    "billing_currency": "TWD",
+    "foreign_transaction_fee": 0.015,
+    "reward_currency": "points",
+    "assumptions": {
+      "user_level": "level2",
+      "autopay_enabled": true
+    },
+    "merchant_groups": {
+      "tian_tian_shua": [
+        "萬家福",
+        "樂家康",
+        "大買家",
+        "唐吉訶德",
+        "LOPIA",
+        "智生活",
+        "臺鐵",
+        "高鐵",
+        "台灣大車隊",
+        "LINEGO",
+        "Yoxi",
+        "Uber",
+        "台灣Bolt",
+        "中油直營",
+        "全國加油",
+        "全國特急電",
+        "源點EVOASIS",
+        "華城電能EVALUE",
+        "USPACE",
+        "Autopass(車麻吉)",
+        "寶雅",
+        "康是美",
+        "屈臣氏",
+        "杏一醫療",
+        "大樹藥局",
+        "丁丁藥局",
+        "佑全保健藥妝",
+        "健康人生藥局"
+      ],
+      "da_bi_shua": [
+        "新光三越(含skm pay)",
+        "遠東百貨",
+        "遠東SOGO",
+        "漢神巨蛋",
+        "漢神百貨",
+        "微風",
+        "台北101",
+        "遠東巨城",
+        "廣三SOGO",
+        "南紡購物中心",
+        "誠品生活(含線上)",
+        "京站",
+        "三創生活",
+        "夢時代",
+        "統一時代(含DREAM PLAZA)",
+        "中友百貨",
+        "Mitsui Shopping Park LaLaport(南港/台中)",
+        "MITSUI OUTLET PARK(林口/台中港/台南)",
+        "華泰名品城",
+        "SKM Park Outlets",
+        "IKEA",
+        "特力屋",
+        "HOLA",
+        "宜得利",
+        "瑪黑家居",
+        "UNIQLO",
+        "GU",
+        "ZARA",
+        "NET",
+        "lululemon",
+        "漢神洲際"
+      ],
+      "hao_xiang_shua": [
+        "全臺餐飲(不含餐券)",
+        "王品瘋Pay",
+        "Uber Eats",
+        "Foodpanda",
+        "拓元售票",
+        "KKTIX",
+        "年代售票",
+        "寬宏售票",
+        "OPENTIX兩廳院文化生活",
+        "FunNow",
+        "錢櫃",
+        "好樂迪",
+        "ONCOR",
+        "sing!go",
+        "享溫馨",
+        "晶華國際酒店集團",
+        "雲朗觀光",
+        "台灣萬豪國際集團旗下飯店",
+        "煙波國際觀光集團",
+        "老爺酒店集團",
+        "福華集團",
+        "漢來飯店事業群",
+        "台北君悅酒店",
+        "高雄洲際酒店",
+        "臺中勤美洲際酒店",
+        "礁溪寒沐酒店"
+      ],
+      "shu_qu_shua": [
+        "蝦皮",
+        "momo",
+        "酷澎(Coupang)",
+        "PChome",
+        "淘寶",
+        "Amazon",
+        "東森",
+        "博客來",
+        "Richart Mart",
+        "PayEasy",
+        "iHerb",
+        "SHEIN",
+        "Farfetch",
+        "Olive Young",
+        "知識衛星",
+        "Amazing Talker",
+        "Tutor ABC",
+        "Hahow",
+        "PressPlay",
+        "MyCard",
+        "遊戲橘子",
+        "Steam",
+        "PlayStation",
+        "Nintendo",
+        "Netflix",
+        "Disney+",
+        "ChatGPT",
+        "Notion",
+        "Canva",
+        "Perplexity",
+        "Claude"
+      ],
+      "wan_lv_shua": [
+        "中華航空",
+        "長榮航空",
+        "星宇航空",
+        "台灣虎航",
+        "國泰航空",
+        "華信航空",
+        "立榮航空",
+        "樂桃航空",
+        "阿聯酋航空",
+        "亞洲航空",
+        "酷航",
+        "捷星航空",
+        "新加坡航空",
+        "日本航空",
+        "越捷航空",
+        "Uber",
+        "Grab",
+        "SUICA",
+        "ICOCA",
+        "PASMO",
+        "WOWPASS",
+        "AIRSIM",
+        "Klook",
+        "KKday",
+        "Agoda",
+        "Booking.com",
+        "Trip.com",
+        "Airbnb",
+        "Hotels.com",
+        "Expedia",
+        "雄獅旅遊",
+        "易遊網",
+        "東南旅遊",
+        "可樂旅遊",
+        "長汎假期",
+        "五福旅遊",
+        "喜鴻假期",
+        "易飛旅遊",
+        "燦星旅遊",
+        "加利利旅行社",
+        "鳳凰國際旅行社",
+        "山富旅遊",
+        "行健旅遊"
+      ],
+      "pay_zhe_shua_taishinpay_3_8_merchants": [
+        "7-11",
+        "全家",
+        "萊爾富",
+        "OK超商",
+        "寶雅",
+        "康是美",
+        "馬光中醫",
+        "小北百貨",
+        "楓康超市",
+        "九乘九",
+        "光南",
+        "撥筋堂",
+        "佑全保健藥妝",
+        "健康人生藥局",
+        "新光三越",
+        "IKEA",
+        "中友百貨",
+        "486團購",
+        "adidas",
+        "卡多摩",
+        "華山1914",
+        "SO NICE",
+        "50% Fifty Percent",
+        "比漾廣場",
+        "IROO",
+        "摩曼頓",
+        "Richart Mart",
+        "NET",
+        "ATT",
+        "捷運",
+        "55688",
+        "歐特儀停車",
+        "漢堡王",
+        "屋馬",
+        "采盟免稅店",
+        "Louisa",
+        "怡客",
+        "金韓食",
+        "色鼎",
+        "涮屋馬"
+      ],
+      // 韓國台新Pay+合作店家供搜尋，並非完整白名單；實際受理依門市櫃台標示為準。
+      "taishin_pay_plus_kr": [
+        "GS25",
+        "CU",
+        "7-11",
+        "emart24",
+        "Paris Baguette",
+        "南浦雪濃湯 Nampo Seolleongtang",
+        "London Bagel Museum",
+        "Tous les Jours",
+        "Perment Bakeshop",
+        "姊妹麵條 Sisters Noodle",
+        "COMPOSE COFFEE",
+        "A TWOSOME PLACE",
+        "PASCUCCI",
+        "MEGA COFFEE",
+        "CAFE LAYERED",
+        "TERAROSA",
+        "Mammoth Coffee",
+        "dal.komm COFFEE",
+        "EDIYA COFFEE",
+        "UNIQLO",
+        "DAISO",
+        "LOTTE Super",
+        "新世界免稅店 SHINSEGAE DUTY FREE",
+        "innisfree",
+        "GS THE FRESH",
+        "Hanaro Mart",
+        "Galleria 百貨",
+        "Delight Dermatology",
+        "COVERNAT",
+        "加勒比海灣 Caribbean Bay",
+        "愛寶樂園 Everland",
+        "MUSINSA"
+      ],
+      "tian_tian_shua_taishinpay_only": [
+        "7-11",
+        "全家"
+      ],
+      "chill_10pct": [
+        "詹記",
+        "萬客什鍋",
+        "海底撈",
+        "屋馬",
+        "茶六",
+        "新村站著吃",
+        "燒肉政宗",
+        "碳佐麻里",
+        "雞湯大叔",
+        "gonna",
+        "BRUN",
+        "CAFE ACME",
+        "The Antipodean",
+        "貳樓",
+        "樂子",
+        "Fake Sober",
+        "Draft Land",
+        "臺虎精釀",
+        "ABV",
+        "Bar TCRC",
+        "Bar Home",
+        "Phowa",
+        "MOONROCK",
+        "50嵐",
+        "得正",
+        "五桐號",
+        "龜記",
+        "UG TEA",
+        "叮哥",
+        "CAFE!N",
+        "%Arabica",
+        "COMPOSE COFFEE",
+        "台灣代駕",
+        "Motodomo"
+      ],
+      "chill_5pct": [
+        "饗饗",
+        "NAGOMI",
+        "WEVERSE",
+        "K-MONSTAR",
+        "微樂客",
+        "五大唱片",
+        "仙女樹",
+        "FANME",
+        "NOL",
+        "巴哈姆特",
+        "BOOK WALKER",
+        "Animate",
+        "樂天KOBO",
+        "Readmoo",
+        "Netflix",
+        "Disney+",
+        "愛爾達",
+        "好好生醫",
+        "POPCARE",
+        "營養師輕食",
+        "VITABOX",
+        "MYPROTEIN",
+        "UrMart",
+        "Anytime Fitness",
+        "健身工廠",
+        "World Gym",
+        "超核心",
+        "KX PILATES",
+        "虎鐵",
+        "17FIT",
+        "Adidas",
+        "New Balance",
+        "PUMA",
+        "Onitsuka Tiger",
+        "Nike",
+        "HOKA",
+        "Salomon",
+        "lululemon",
+        "Pinkoi"
+      ],
+      "chill_3_3pct": [
+        "Apple 直營",
+        "Studio A",
+        "DJI",
+        "Insta360",
+        "GoPro",
+        "蝦皮",
+        "淘寶",
+        "酷澎",
+        "Uber Eats"
+      ]
+    },
+    "reward_rules": [
+      {
+        "rule_id": "richart_base_0_3pct",
+        "scope": {
+          "channel": [
+            "online",
+            "offline"
+          ]
+        },
+        "rate": 0.003,
+        "cap": null,
+        "stackable": true,
+        "priority": 1,
+        "description": "一般消費 0.3%（無上限）"
+      },
+      {
+        "rule_id": "richart_5plans_bonus_3pct",
+        "scope": {
+          "requires_plan_switch": true,
+          "plan_in": [
+            "tian_tian_shua",
+            "da_bi_shua",
+            "hao_xiang_shua",
+            "shu_qu_shua",
+            "wan_lv_shua"
+          ],
+          "payment_method_in": [
+            "physical_card",
+            "taishin_pay",
+            "apple_pay"
+          ],
+          "merchant_group_in": [
+            "tian_tian_shua",
+            "da_bi_shua",
+            "hao_xiang_shua",
+            "shu_qu_shua",
+            "wan_lv_shua"
+          ]
+        },
+        "rate": 0.03,
+        "cap": null,
+        "stackable": true,
+        "priority": 3,
+        "requires": {
+          "user_level": "level2",
+          "autopay_enabled": true
+        },
+        "exclusive_group": "richart_plan_bonus",
+        "description": "五大方案指定通路加碼 +3.0%（與一般 0.3% 合計 3.3%；需切方案）"
+      },
+      {
+        "rule_id": "richart_tiantian_convenience_taishinpay_bonus_3pct",
+        "scope": {
+          "requires_plan_switch": true,
+          "plan": "tian_tian_shua",
+          "payment_method": "taishin_pay",
+          "merchant_group": "tian_tian_shua_taishinpay_only"
+        },
+        "rate": 0.03,
+        "cap": null,
+        "stackable": true,
+        "priority": 3,
+        "requires": {
+          "user_level": "level2",
+          "autopay_enabled": true
+        },
+        "exclusive_group": "richart_plan_bonus",
+        "description": "天天刷：7-11／全家使用台新Pay加碼 +3.0%（合計 3.3%；需切方案）"
+      },
+      {
+        "rule_id": "richart_wanlv_foreign_currency_bonus_3pct",
+        "scope": {
+          "requires_plan_switch": true,
+          "plan": "wan_lv_shua",
+          "foreign_currency": true
+        },
+        "rate": 0.03,
+        "cap": null,
+        "stackable": true,
+        "priority": 3,
+        "requires": {
+          "user_level": "level2",
+          "autopay_enabled": true
+        },
+        "exclusive_group": "richart_plan_bonus",
+        "description": "玩旅刷：外幣交易加碼 +3.0%（與一般 0.3% 合計 3.3%；需切方案）"
+      },
+      {
+        "rule_id": "richart_payzhe_taishinpay_bonus_3_5pct",
+        "scope": {
+          "plan": "pay_zhe_shua",
+          "payment_method": "taishin_pay",
+          "channel": [
+            "online",
+            "offline"
+          ]
+        },
+        "rate": 0.035,
+        "cap": null,
+        "stackable": true,
+        "priority": 3,
+        "requires": {
+          "user_level": "level2",
+          "autopay_enabled": true
+        },
+        "exclusive_group": "richart_plan_bonus",
+        "description": "Pay著刷：台新Pay加碼 +3.5%（與一般 0.3% 合計 3.8%；需切方案）"
+      },
+      {
+        "rule_id": "richart_payzhe_linepay_bonus_2pct",
+        "scope": {
+          "plan": "pay_zhe_shua",
+          "payment_method_in": [
+            "line_pay",
+            "fullpay"
+          ],
+          "channel": [
+            "online",
+            "offline"
+          ]
+        },
+        "rate": 0.02,
+        "cap": null,
+        "stackable": true,
+        "priority": 3,
+        "requires": {
+          "user_level": "level2",
+          "autopay_enabled": true
+        },
+        "exclusive_group": "richart_plan_bonus",
+        "description": "Pay著刷：LINE Pay／全盈+Pay加碼 +2.0%（與一般 0.3% 合計 2.3%；需切方案）"
+      },
+      {
+        "rule_id": "richart_payzhe_taishinpayplus_jpkr_bonus_3_5pct",
+        "scope": {
+          "plan": "pay_zhe_shua",
+          "payment_method": "taishin_pay_plus",
+          "country_in": [
+            "JP",
+            "KR"
+          ]
+        },
+        "rate": 0.035,
+        "cap": null,
+        "stackable": true,
+        "priority": 4,
+        "requires": {
+          "user_level": "level2",
+          "autopay_enabled": true
+        },
+        "exclusive_group": "richart_plan_bonus",
+        "description": "Pay著刷：台新Pay+ 日本／韓國加碼 +3.5%（與一般 0.3% 合計 3.8%；免 1.5% 國外交易服務費）"
+      },
+      {
+        "rule_id": "richart_weekend_shua_bonus_1_7pct",
+        "scope": {
+          "plan": "weekend_shua",
+          "country": "TW",
+          "weekday": "weekend_or_holiday",
+          "payment_method_in": [
+            "physical_card",
+            "taishin_pay",
+            "apple_pay",
+            "line_pay",
+            "fullpay"
+          ],
+          "channel": [
+            "online",
+            "offline"
+          ]
+        },
+        "rate": 0.017,
+        "cap": null,
+        "stackable": true,
+        "priority": 3,
+        "requires": {
+          "user_level": "level2",
+          "autopay_enabled": true
+        },
+        "exclusive_group": "richart_plan_bonus",
+        "description": "假日刷加碼 +1.7%（與一般 0.3% 合計 2.0%；需切方案）"
+      },
+      {
+        "rule_id": "richart_chill_10pct_total",
+        "scope": {
+          "requires_plan_switch": true,
+          "plan": "chill_shua",
+          "merchant_group": "chill_10pct"
+        },
+        "rate": 0.097,
+        "cap": null,
+        "stackable": true,
+        "priority": 4,
+        "requires": {
+          "user_level": "level2",
+          "autopay_enabled": true
+        },
+        "exclusive_group": "richart_plan_bonus",
+        "valid_until": "2026-12-31",
+        "display_name": "Chill刷指定通路加碼",
+        "description": "Chill刷指定通路加碼 +9.7%（與一般 0.3% 合計 10%；需切方案）"
+      },
+      {
+        "rule_id": "richart_chill_5pct_total",
+        "scope": {
+          "requires_plan_switch": true,
+          "plan": "chill_shua",
+          "merchant_group": "chill_5pct"
+        },
+        "rate": 0.047,
+        "cap": null,
+        "stackable": true,
+        "priority": 4,
+        "requires": {
+          "user_level": "level2",
+          "autopay_enabled": true
+        },
+        "exclusive_group": "richart_plan_bonus",
+        "valid_until": "2026-12-31",
+        "display_name": "Chill刷指定通路加碼",
+        "description": "Chill刷指定通路加碼 +4.7%（與一般 0.3% 合計 5%；需切方案）"
+      },
+      {
+        "rule_id": "richart_chill_3_3pct_total",
+        "scope": {
+          "requires_plan_switch": true,
+          "plan": "chill_shua",
+          "merchant_group": "chill_3_3pct"
+        },
+        "rate": 0.03,
+        "cap": null,
+        "stackable": true,
+        "priority": 4,
+        "requires": {
+          "user_level": "level2",
+          "autopay_enabled": true
+        },
+        "exclusive_group": "richart_plan_bonus",
+        "valid_until": "2026-12-31",
+        "display_name": "Chill刷指定通路加碼",
+        "description": "Chill刷指定通路加碼 +3.0%（與一般 0.3% 合計 3.3%；需切方案）"
+      }
+    ],
+    "fee_waiver_by_payment": {
+      "paypay": true,
+      "taishin_pay_plus": true
+    },
+    "payment_dictionary": {
+      "supported_default": [
+        "physical_card",
+        "apple_pay",
+        "line_pay",
+        "fullpay",
+        "taishin_pay",
+        "taishin_pay_plus"
+      ]
+    },
+    "merchant_payment_restrictions": {
+      "7-11": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      },
+      "7-eleven": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      },
+      "全家": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      },
+      "全家便利商店": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      }
+    }
+  },
+  {
+    "card_id": "cathay_cube",
+    "promo_until": "2026-12-31",
+    "bank": "國泰世華銀行",
+    "card_name": "CUBE 卡",
+    "card_network": "Mastercard",
+    "billing_currency": "TWD",
+    "foreign_transaction_fee": 0.015,
+    "reward_currency": "points",
+    "assumptions": {
+      "user_level": "level2"
+    },
+    "merchant_groups": {
+      "play_digital": [
+        "ChatGPT",
+        "Perplexity",
+        "Notion",
+        "Canva",
+        "Claude",
+        "Cursor",
+        "Speak",
+        "Duolingo",
+        "Gamma",
+        "Gemini",
+        "Apple 媒體服務",
+        "Disney+",
+        "Netflix",
+        "Spotify",
+        "YouTube Premium",
+        "Max",
+        "蝦皮購物",
+        "momo",
+        "PChome 24h購物",
+        "小樹購",
+        "淘寶",
+        "天貓",
+        "Coupang 酷澎"
+      ],
+      "le_savor": [
+        "Uber Eats",
+        "Foodpanda",
+        "王品瘋Pay",
+        "拓元售票",
+        "KKTIX",
+        "年代售票",
+        "寬宏售票",
+        "OPENTIX 兩廳院文化生活",
+        "FunNow",
+        "錢櫃",
+        "好樂迪",
+        "ONCOR",
+        "sing!go",
+        "享溫馨"
+      ],
+      "fun_travel": [
+        "高鐵",
+        "臺鐵",
+        "Uber",
+        "Grab",
+        "SUICA",
+        "ICOCA",
+        "PASMO",
+        "Klook",
+        "KKday",
+        "Agoda",
+        "Booking.com",
+        "Trip.com",
+        "Airbnb",
+        "Hotels.com",
+        "Expedia",
+        "海外實體消費",
+        "東京迪士尼樂園",
+        "東京華納兄弟哈利波特影城",
+        "大阪環球影城",
+        "yoxi",
+        "台灣大車隊",
+        "iRent",
+        "和運租車",
+        "格上租車"
+      ],
+      "selected": [
+        "IKEA 宜家家居",
+        "萬家福",
+        "樂家康",
+        "LOPIA台灣",
+        "全聯福利中心",
+        "7-ELEVEN",
+        "全家便利商店",
+        "台灣中油 直營站",
+        "U-POWER",
+        "EVOASIS",
+        "EVALUE",
+        "TAIL",
+        "iCharging",
+        "車麻吉",
+        "uTagGo"
+      ]
+    },
+    "reward_rules": [
+      {
+        "rule_id": "cube_base_0_3pct",
+        "scope": {
+          "channel": [
+            "online",
+            "offline"
+          ],
+          "country": "ANY"
+        },
+        "rate": 0.003,
+        "cap": null,
+        "stackable": true,
+        "priority": 1,
+        "description": "一般消費 0.3%（無上限）"
+      },
+      {
+        "rule_id": "cube_level2_specified_3pct",
+        "scope": {
+          "requires_plan_switch": true,
+          "plan_in": [
+            "play_digital",
+            "le_savor",
+            "fun_travel"
+          ],
+          "merchant_group_in": [
+            "play_digital",
+            "le_savor",
+            "fun_travel"
+          ]
+        },
+        "rate": 0.027,
+        "cap": null,
+        "stackable": true,
+        "priority": 2,
+        "requires": {
+          "user_level": "level2"
+        },
+        "description": "玩數位／樂饗購／趣旅行加碼 +2.7%（與一般 0.3% 合計 3%；需切方案）"
+      },
+      {
+        "rule_id": "cube_selected_2pct",
+        "scope": {
+          "requires_plan_switch": true,
+          "plan": "selected",
+          "merchant_group": "selected"
+        },
+        "rate": 0.017,
+        "cap": null,
+        "stackable": true,
+        "priority": 2,
+        "requires": {
+          "user_level": "level2"
+        },
+        "description": "集精選加碼 +1.7%（與一般 0.3% 合計 2%；需切方案）"
+      }
+    ],
+    "payment_dictionary": {
+      "supported_default": [
+        "physical_card",
+        "apple_pay",
+        "line_pay"
+      ]
+    },
+    "merchant_payment_restrictions": {
+      "7-11": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      },
+      "7-eleven": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      },
+      "全家": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      },
+      "全家便利商店": {
+        "line_pay": [
+          "台新銀行"
+        ],
+        "apple_pay": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "physical_card": [
+          "國泰世華銀行",
+          "玉山銀行",
+          "台新銀行",
+          "永豐銀行"
+        ],
+        "taishin_pay": [
+          "台新銀行"
+        ]
+      }
+    }
+  }
+];
+
+</script>
+<script>
+// 尚待整併的個別權益更新及跨年度規則。
+// 已整理的幣倍卡、Richart 2026、星展傳說對決與 U Bear 主規則位於 cards.js；此處保留跨年度權益更新。
+
+// 2027 announced benefits; visible official text partially reviewed 2026-12-17. See audit records for unresolved items.
+// https://www.esunbank.com/zh-tw/personal/credit-card/intro/bank-card/kumamon_card
+// https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/ab46dfa7-5d88-11f1-b50f-0050568c09e3
+(function apply2027KumamonRichartBenefits() {
+  const k = CARDS.find(c => c.card_id === "esun_kumamon_jpy");
+  if (k) {
+    const q1 = { valid_from: "2027-01-01", valid_until: "2027-03-31" };
+    k.promo_until = "2027-06-30";
+    k.payment_dictionary.supported_default = [...new Set([...k.payment_dictionary.supported_default, "apple_pay", "jkopay"])];
+    k.merchant_groups.kumamon_japan_specified_2027 = [...k.merchant_groups.kumamon_japan_specified,
+      "PARCO", "atre", "LUMINE", "吉卜力公園", "Onitsuka Tiger", "鬼塚虎", "Pokémon Center", "Pokemon Center", "寶可夢中心", "LAWSON Ticket"];
+    k.merchant_groups.kumamon_korea_specified_2027 = ["T-money", "Olive Young", "現代百貨", "樂天百貨", "樂天超市", "新世界免稅店"];
+    k.merchant_groups.kumamon_korea_ticket_2027 = ["NOL World"];
+    k.reward_rules = k.reward_rules.map(r => {
+      if (r.rule_id === "kumamon_japan_2_5pct") return { ...r, scope: { ...r.scope, payment_method_not_in: ["paypay"] }, valid_until: "2027-06-30" };
+      if (r.rule_id === "kumamon_domestic_0_5pct") return { ...r, valid_until: "2027-06-30" };
+      if (r.rule_id === "kumamon_japan_specified_bonus_6pct_cap500") return { ...r, valid_until: "2026-12-31" };
+      return r;
+    });
+    const bonus = (id, scope, description, extra = {}) => ({
+      rule_id: id, scope, rate: 0.06, cap: { period: "statement_cycle", max_reward_twd: 400 },
+      shared_cap_group: "kumamon_2027_specified_6pct", requires: { campaign_registered: true },
+      stackable: true, priority: 2, ...q1, display_name: "台日韓指定商店加碼", description, ...extra
+    });
+    k.reward_rules.push(
+      bonus("kumamon_jp_specified_2027", { country: "JP", merchant_group: "kumamon_japan_specified_2027", payment_method_not_in: ["paypay"] }, "日本指定商店 +6%（每期台日韓共用400元；需登錄）"),
+      bonus("kumamon_kr_specified_2027", { country: "KR", merchant_group: "kumamon_korea_specified_2027", payment_method_in: ["physical_card", "apple_pay"] }, "韓國指定商店 +6%（每期共用400元；需登錄）"),
+      bonus("kumamon_nol_2027", { country: "KR", channel: ["online"], merchant_group: "kumamon_korea_ticket_2027", payment_method: "physical_card" }, "NOL World官方線上購票6%（每期共用400元；需登錄）"),
+      bonus("kumamon_jkopay_2027", { country: "TW", payment_method: "jkopay" }, "街口支付一般消費 +6%（每期共用400元；需登錄；超商及非一般消費排除）"),
+      bonus("kumamon_paypay_2027", { country: "JP", currency: "TWD", payment_method: "paypay" }, "日本PayPay 6%（每期共用400元；需登錄；新台幣扣款，不疊加一般消費）", { stackable: false, priority: 10 }),
+      { rule_id: "kumamon_kr_offline_2027", scope: { country: "KR", currency: "KRW", channel: ["offline"], kumamon_korea_qualified: true, merchant_group_not_in: ["kumamon_korea_ticket_2027"], payment_method_in: ["physical_card", "apple_pay"] },
+        rate: 0.025, cap: null, stackable: true, priority: 1, ...q1,
+        description: "韓國韓元實體消費2.5%（需另登錄且活動累積滿NT$6,666；2027年5月起回饋）" }
+    );
+  }
+  const r = CARDS.find(c => c.card_id === "taishin_richart");
+  if (r) {
+    r.promo_until = "2027-12-31";
+    r.reward_rules = r.reward_rules.map(x => ({ ...x, valid_until: x.valid_until || "2027-12-31" }));
+    r.merchant_groups.richart_eligible_insurance = ["合格一次付清保費"];
+    r.reward_rules.push({
+      rule_id: "richart_insurance_2027", scope: { country: "TW", merchant_exact: "合格一次付清保費", payment_method: "physical_card" },
+      rate: 0.01, cap: null, stackable: true, priority: 2, exclusive_group: "richart_plan_bonus",
+      valid_from: "2027-01-01", valid_until: "2027-12-31",
+      description: "合格國內一次付清保費加碼1%（含一般0.3%共1.3%；不含躉繳、投資型、彈性繳及0利率分期）"
+    });
+    // LINE Pay/全盈+Pay常態2.3%；2026年底領券加碼與Chill不延長。
+  }
+})();
+
+// CUBE 2027 H1 — cards.js 保留 2026 版。按臺灣日期選取權益。
+// 2026-12-15 查核：https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list?tab=tab2
+// 上限公告：https://www.cathay-cube.com.tw/cathaybk/personal/about/news/announcement/announcement/2026/1215
+function cubeTaiwanDate(date = new Date()) {
+  if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) return date;
+  const parts = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(date instanceof Date ? date.getTime() : date));
+  const v = type => parts.find(p => p.type === type).value;
+  return v('year')+'-'+v('month')+'-'+v('day');
+}
+const CUBE_2027_H1 = (() => {
+  const groups = {
+    play_digital:['ChatGPT','Perplexity','Notion','Canva','Claude','Cursor','Speak','Duolingo','Gamma','Gemini','Apple 媒體服務','Disney+','Netflix','Spotify','YouTube Premium','HBO Max','蝦皮購物','momo','momo購物網','PChome 24h購物','PChome','小樹購','Coupang 酷澎','酷澎','Coupang 酷澎(台灣)'],
+    le_savor:['Uber Eats','foodpanda','國內餐飲','麥當勞','拉亞漢堡','% Arabica','黑沃咖啡','SUBWAY','50嵐','麻古茶坊','六扇門時尚湯鍋','八方雲集','康是美','屈臣氏','遠東SOGO百貨','遠東SOGO','遠東Garden City','新光三越','遠東百貨','台北101','BELLAVITA','微風廣場','統一時代台北店','誠品生活','ATT 4 FUN','京站','美麗華','NOKE忠泰樂生活','大葉高島屋','Mitsui Shopping Park LaLaport 南港','Mitsui Shopping Park LaLaport 台中','LaLaport南港','LaLaport台中','宏匯廣場','台茂購物中心','大江國際購物中心','Big City遠東巨城購物中心','中友百貨','廣三SOGO','南紡購物中心','耐斯廣場','夢時代','漢神百貨','漢神巨蛋','新月廣場','CITYLINK','秀泰生活','環球購物中心','太平洋百貨','華泰名品城','SKM Park','MITSUI OUTLET PARK 林口','MITSUI OUTLET PARK 台中港','MITSUI OUTLET PARK 台南'],
+    fun_travel:['高鐵','台灣高鐵','Uber','Grab','yoxi','台灣大車隊','Klook','KKday','Agoda','Trip.com','ezTravel易遊網','易遊網','東京迪士尼樂園','東京華納兄弟哈利波特影城','大阪環球影城','USJ','中華航空','長榮航空','星宇航空','台灣虎航','國泰航空','樂桃航空','阿聯酋航空','酷航','捷星航空','日本航空','ANA全日空','亞洲航空','聯合航空','新加坡航空','越捷航空','大韓航空','達美航空','土耳其航空','卡達航空','法國航空','國泰飯店觀光事業','台灣萬豪國際集團酒店','晶華國際酒店集團','台灣洲際酒店集團','寒舍集團','雲朗觀光','煙波國際觀光集團','台灣長榮酒店','老爺酒店集團','虹夕諾雅 谷關','星野集團','全球迪士尼飯店','東橫INN','雄獅旅遊','雄獅旅行社','可樂旅遊','東南旅遊','五福旅遊','山富旅遊','鳳凰旅行社','Ezfly易飛網','永利旅行社','三賀旅行社'],
+    cube_apple_transit:['SUICA','PASMO','ICOCA'],
+    selected:['LOPIA台灣','LOPIA','台灣中油 直營站','台灣中油-直營站','U-POWER','EVOASIS','EVALUE','iCharging','車麻吉','uTagGo'],
+    cube_family:['全家便利商店'],
+    cube_formosa:['台塑石油加油站','台亞加油站','福懋加油站','統一速邁樂','統一速邁樂(限本島)加油站','台塑生醫','台塑生醫實體門市','長庚生技','長庚生技實體門市','台塑蔬菜','台塑蔬菜實體門市','台塑購物網'],
+    cube_convenience:['7-ELEVEN','全家便利商店','萊爾富','萊爾富便利商店'],
+    cube_allpay:['全聯福利中心','全聯','大全聯','全支付國內合作通路'],
+    cube_pxpay:['全聯福利中心','全聯'],
+    cube_never_reward:['稅款','學費','公用事業費用','路邊停車費','悠遊卡加值','一卡通加值','icash加值','eTag儲值','eTag智慧停車費','eToro','Wise','信用卡年費','信用卡利息','預借現金','帳單分期','通信貸款','餘額代償','公務機關費用','醫療費','電子化繳費','醫指付','國泰世華網銀繳費','CUBE App線上繳費','國泰人壽躉繳保費','國泰人壽投資型保費','國泰人壽利率變動型年金保費','代扣基金','國泰不動產租金代收','遠東SOGO貴賓廳消費','博弈交易'],
+    cube_insurance:['保費','壽險','產險']
+  };
+  groups.cube_formosa_fuel=['台塑石油加油站','台亞加油站','福懋加油站','統一速邁樂','統一速邁樂(限本島)加油站'];
+  groups.cube_base_excluded=[...groups.cube_convenience,...groups.cube_pxpay,'大全聯','OK便利商店','OK超商','麥當勞','拉亞漢堡','% Arabica','黑沃咖啡','SUBWAY','50嵐','麻古茶坊','六扇門時尚湯鍋','八方雲集',...groups.cube_never_reward];
+  const direct=['physical_card','apple_pay'];
+  const names={play_digital:'玩數位',le_savor:'樂饗購',fun_travel:'趣旅行',selected:'集精選',formosa:'台塑家',allpay:'全支付',fixed:'固定回饋'};
+  const plan=(id,name,rate,scope,extra={})=>({
+    rule_id:'cube_2027_'+id,scope:{requires_plan_switch:true,plan:name,...scope},rate,cap:null,stackable:false,priority:10,exclusive_group:'cube_2027_plan',cube_specified:true,description:names[name]+' 指定消費 '+(rate*100).toFixed(1)+'%（含一般回饋）',...extra
+  });
+  const rules=[{rule_id:'cube_2027_base',scope:{country:'ANY',channel:['online','offline'],merchant_group_not:'cube_base_excluded'},rate:0.003,cap:null,stackable:true,priority:1,description:'一般消費 0.3%（排除銀行不適用項目）'}];
+  for (const [level,rate] of [['level1',0.02],['level2',0.03],['level3',0.033]]) {
+    const make=(id,name,scope)=>plan(id+'_'+level,name,rate,scope,{requires:{user_level:level}});
+    rules.push(
+      make('digital','play_digital',{merchant_group:'play_digital',channel:['online'],payment_method_in:direct}),
+      make('dining','le_savor',{merchant_group:'le_savor',country:'TW',payment_method_in:direct}),
+      make('travel','fun_travel',{merchant_group:'fun_travel',payment_method_in:direct}),
+      make('foreign','fun_travel',{foreign:true,channel:['offline'],payment_method_in:direct}),
+      make('transit','fun_travel',{merchant_group:'cube_apple_transit',payment_method:'apple_pay'})
+    );
+  }
+  rules.push(
+    plan('selected','selected',0.02,{merchant_group:'selected',country:'TW',payment_method_in:direct}),
+    plan('family','selected',0.02,{merchant_group:'cube_family',country:'TW',channel:['offline'],payment_method_in:[...direct,'my_famipay']}),
+    plan('formosa','formosa',0.02,{merchant_group:'cube_formosa',country:'TW',payment_method_in:direct}),
+    plan('formosa_fuel_pay','formosa',0.02,{merchant_group:'cube_formosa_fuel',country:'TW',payment_method:'formosa_pay'}),
+    plan('convenience','formosa',0.02,{merchant_group:'cube_convenience',country:'TW',channel:['offline'],payment_method_in:direct}),
+    plan('allpay','allpay',0.02,{merchant_group:'cube_allpay',country:'TW',payment_method:'allpay'}),
+    plan('pxpay','allpay',0.02,{merchant_group:'cube_pxpay',country:'TW',channel:['offline'],payment_method:'pxpay'})
+  );
+  // 固定回饋不可視為每天自由切換；需使用者明確選定。
+  const fixed=(id,rate,scope)=>({
+    ...plan(id,'fixed',rate,{}),scope:{plan:'fixed',merchant_group_not_in:['cube_base_excluded','cube_insurance'],...scope},
+    description:'固定回饋 '+(rate*100).toFixed(1)+'%（已選定方案）'
+  });
+  rules.push(fixed('fixed_general',0.012,{country:'ANY'}),fixed('fixed_foreign',0.025,{foreign:true,channel:['offline'],payment_method_in:direct}));
+  return {groups,rules};
+})();
+function cardForBenefitDate(card,date=new Date()) {
+  if (card.card_id!=='cathay_cube') return card;
+  const day=cubeTaiwanDate(date);
+  if(day<'2027-01-01') return card;
+  const expired=day>'2027-06-30';
+  return {...card,cube_version:'2027-h1',cube_expired:expired,promo_until:'2027-06-30',source_checked:'2026-12-17',
+    merchant_groups:CUBE_2027_H1.groups,
+    reward_rules:expired?[]:CUBE_2027_H1.rules.filter(r=>!r.requires||r.requires.user_level===(card.user_profile?.user_level||card.assumptions?.user_level)),
+    payment_dictionary:{supported_default:['physical_card','apple_pay','line_pay','allpay','pxpay','my_famipay','formosa_pay']}
+  };
+}
+
+// CUBE 2027 H1 — conditions visible in official page (2026-12-17), independent of optional ⓘ.
+// Keep named merchant matching exact; transaction details are caller-provided, not guessed from MCC.
+const CUBE_TRANSACTION_CONDITIONS = [
+ {id:'pchome',merchants:['PChome','PChome 24h購物'],excluded:['stored_value','electronic_ticket'],note:'PChome：購買合格一般商品；儲值及電子票券不適用指定回饋。'},
+ {id:'tree_shop',merchants:['小樹購'],excluded:['electronic_ticket'],note:'小樹購：購買合格商品，電子票券不適用指定回饋。'},
+ {id:'coupang',merchants:['Coupang 酷澎','酷澎','Coupang 酷澎(台灣)'],country:'TW',excluded:['non_taiwan_merchant'],note:'酷澎僅台灣通路；請確認實際交易商家。'},
+ {id:'department',merchants:['遠東SOGO百貨','遠東SOGO','遠東Garden City','新光三越','遠東百貨','台北101','BELLAVITA','微風廣場','統一時代台北店','誠品生活','ATT 4 FUN','京站','美麗華','NOKE忠泰樂生活','大葉高島屋','Mitsui Shopping Park LaLaport 南港','Mitsui Shopping Park LaLaport 台中','LaLaport南港','LaLaport台中','宏匯廣場','台茂購物中心','大江國際購物中心','Big City遠東巨城購物中心','中友百貨','廣三SOGO','南紡購物中心','耐斯廣場','夢時代','漢神百貨','漢神巨蛋','新月廣場','CITYLINK','秀泰生活','環球購物中心','太平洋百貨','華泰名品城','SKM Park','MITSUI OUTLET PARK 林口','MITSUI OUTLET PARK 台中港','MITSUI OUTLET PARK 台南'],excluded:['independent_counter','wrong_branch'],note:'百貨依刷卡簽單特店名稱及指定分店，獨立店中櫃不適用；統一時代台北店不含 DREAM PLAZA。'},
+ {id:'dining',merchants:['國內餐飲','麥當勞','拉亞漢堡','% Arabica','黑沃咖啡','SUBWAY','50嵐','麻古茶坊','六扇門時尚湯鍋','八方雲集'],excluded:['meal_voucher'],note:'國內餐飲不含餐券；小額支付依樂饗購指定消費資格認定。'},
+ {id:'ride',merchants:['Uber','Grab','yoxi','台灣大車隊'],excluded:['long_rental','airport_transfer','designated_driver','corporate_rental','subscription_rental','street_cash'],note:'叫車限 App 或車上刷卡的短程服務，不含接送、長租、代駕等。'},
+ {id:'airline',merchants:['中華航空','長榮航空','星宇航空','台灣虎航','國泰航空','樂桃航空','阿聯酋航空','酷航','捷星航空','日本航空','ANA全日空','亞洲航空','聯合航空','新加坡航空','越捷航空','大韓航空','達美航空','土耳其航空','卡達航空','法國航空'],excluded:['indirect_booking','airline_non_ticket','mileage_fee','package'],note:'航空限指定公司臨櫃、官網或 App 機票；非機票、哩程兌換附加費及套裝不適用。'},
+ {id:'hotel',merchants:['國泰飯店觀光事業','台灣萬豪國際集團酒店','晶華國際酒店集團','台灣洲際酒店集團','寒舍集團','雲朗觀光','煙波國際觀光集團','台灣長榮酒店','老爺酒店集團','虹夕諾雅 谷關','星野集團','全球迪士尼飯店','東橫INN'],excluded:['indirect_booking','package','hotel_non_room'],note:'指定住宿限飯店臨櫃或官網直接訂房；交通、樂園或機酒套票不適用住宿加碼。'},
+ {id:'booking',merchants:['Klook','KKday','Agoda','Trip.com','ezTravel易遊網','易遊網'],excluded:['preauthorization'],note:'先訂後付須以實際扣款與授權日確認方案；預授權不當作已發生消費。'},
+ {id:'agency',merchants:['雄獅旅遊','雄獅旅行社','可樂旅遊','東南旅遊','五福旅遊','山富旅遊','鳳凰旅行社','Ezfly易飛網','永利旅行社','三賀旅行社'],excluded:['franchise','agency_non_travel'],note:'指定旅行社限直營旅遊商品，不含加盟或子公司。'},
+ {id:'charging',merchants:['U-POWER','EVOASIS','EVALUE','iCharging'],excluded:[],note:'指定充電站含該商戶經綠界或藍新交易；須確認實際特店。'},
+ {id:'carpark',merchants:['車麻吉'],excluded:['fuel','charging'],note:'車麻吉限停車，不含加油、充電。'},
+ {id:'utaggo',merchants:['uTagGo'],excluded:['monthly_parking'],note:'uTagGo：限合格停車消費，不含月租停車。'},
+ {id:'formosa_fuel',merchants:['台塑石油加油站','台亞加油站','福懋加油站','統一速邁樂','統一速邁樂(限本島)加油站'],excluded:['stored_value','wallet_topup','third_party_qr','wrong_branch'],note:'台塑家加油站排除儲值與第三方掃碼；統一速邁樂限本島。'},
+ {id:'formosa_store',merchants:['台塑生醫','台塑生醫實體門市','長庚生技','長庚生技實體門市','台塑蔬菜','台塑蔬菜實體門市'],channel:'offline',excluded:['third_party_gateway','wrong_branch'],note:'指定健康生活實體門市；不含綠界、藍新、91APP等第三方金流。'},
+ {id:'formosa_web',merchants:['台塑購物網'],excluded:['third_party_gateway'],note:'台塑購物網不含綠界、藍新、91APP等第三方金流。'},
+ {id:'allpay',merchants:['全聯福利中心','全聯','大全聯','全支付國內合作通路'],excluded:['tax','bill','cross_border','stored_value','wallet_topup','donation','ride_code','tobacco_alcohol','agency_sale','infant_formula','paper_voucher','electronic_ticket','welfare_card','excluded_item'],note:'全支付方案：購買合格商品或服務；排除繳稅繳費、跨境、儲值、捐款、乘車碼、菸酒、代收代售、指定奶粉、禮券、福利卡及公告排除商品。'}
+];
+const CUBE_EXCLUDED_TYPES=['gift','agency_sale','paper_voucher'];
+function cubeTransactionConditions(merchant){
+  return CUBE_TRANSACTION_CONDITIONS.filter(c=>c.merchants.some(m=>normMerchant(m)===normMerchant(merchant)));
+}
+function cubeTransactionEligibility(ctx,card){
+  const conditions=cubeTransactionConditions(ctx.merchant);
+  const kind=ctx.cubeTransactionType||'unknown';
+  const denied=conditions.filter(c=>(c.country&&ctx.country!==c.country)||(c.channel&&ctx.channel!==c.channel)||c.excluded.includes(kind)||(c.id==='allpay'&&(ctx.cubeCrossBorder||ctx.currency!=='TWD')));
+  const nonReward=['tax','bill','preauthorization','street_cash'].includes(kind);
+  // A known exclusion from a named benefit is conservatively not reclassified as another specified benefit.
+  // The merchant's ordinary reward eligibility remains separately evaluated.
+  const unknownGateway=['third_party_gateway','third_party_qr'].includes(kind);
+  const approvedCharging=kind==='approved_charging_gateway' && conditions.some(c=>c.id==='charging');
+  const ineligibleGateway=unknownGateway||(kind==='approved_charging_gateway'&&!approvedCharging);
+  return {conditions,denied,specified:!nonReward&&!denied.length&&!CUBE_EXCLUDED_TYPES.includes(kind)&&!ineligibleGateway,general:!nonReward};
+}
+
+</script>
+<script>
+// 信用卡回饋助理 — 使用者固定資格
+// 此檔案只描述持卡人的固定狀態，不屬於銀行公開權益資料。
+// 未來自動更新信用卡權益時，不應修改此檔案。
+
+const USER_PROFILE = {
+  "sinopac_bibei_usd": {
+    "user_level": "level2",
+    "level2_prerequisites_always_met": true,
+    "task_completed": true
+  },
+  "sinopac_sport": {
+    "sport_task_always_met": true,
+    "task_completed": true,
+    "e_statement_enabled": true,
+    "autopay_enabled": true
+  },
+  "sinopac_dawho": {
+    "dawho_level": "premium",
+    "task_completed": true
+  },
+  "esun_ubear": {
+    "e_statement_enabled": true,
+    "autopay_enabled": true,
+    "pxpay_treated_as_online": true
+  },
+  "esun_kumamon_jpy": {
+    "e_statement_enabled": true,
+    "autopay_enabled": true,
+    "campaign_registered": true
+  },
+  "dbs_eco": {
+    "task_completed": true
+  },
+  "dbs_aov": {
+    "exclude_new_user_rules": true,
+    "has_dbs_digital_account": true,
+    "autopay_enabled": true,
+    "do_not_track_cap_usage": true
+  },
+  "taishin_richart": {
+    "user_level": "level2",
+    "autopay_enabled": true
+  },
+  "cathay_cube": {
+    "user_level": "level2"
+  }
+};
+
+function userRequirementValueMatches(actual, expected) {
+  if (Array.isArray(expected)) return expected.includes(actual);
+
+  if (expected && typeof expected === "object") {
+    if (!actual || typeof actual !== "object") return false;
+    return Object.entries(expected).every(([key, value]) =>
+      userRequirementValueMatches(actual[key], value)
+    );
+  }
+
+  return actual === expected;
+}
+
+function userRequirementsMet(card, requires = {}) {
+  const profile = USER_PROFILE[card.card_id] || {};
+  return Object.entries(requires).every(([key, expected]) =>
+    userRequirementValueMatches(profile[key], expected)
+  );
+}
+
+// app.js 目前只依 reward_rules 計算。
+// 在 app.js 載入前，先依固定 USER_PROFILE 移除資格不符的規則。
+for (const card of CARDS) {
+  card.user_profile = USER_PROFILE[card.card_id] || {};
+  card.reward_rules = card.reward_rules.filter(rule =>
+    userRequirementsMet(card, rule.requires || {})
+  );
+}
+
+</script>
+<script>
+// 信用卡回饋助理 — 計算邏輯與 UI
+// 卡片資料請編輯 cards.js
+
+
+// ============================================================
+// ============================================================
+// Helpers
+// ============================================================
+const MERCHANT_ALIASES = {
+  '7-eleven': '7-11',
+  '7eleven': '7-11',
+  '7 eleven': '7-11',
+  '蝦皮購物': '蝦皮',
+  '全家便利商店': '全家',
+};
+
+const MERCHANT_DISPLAY_NAMES = {
+  '7-11': '7-11',
+  '蝦皮': '蝦皮',
+  '全家': '全家',
+};
+
+function normMerchant(str) {
+  const s = String(str || '').trim().toLowerCase();
+  return MERCHANT_ALIASES[s] || s;
+}
+
+function getMerchantDisplayName(str) {
+  const normalized = normMerchant(str);
+  return MERCHANT_DISPLAY_NAMES[normalized] || str;
+}
+
+// All merchants for autocomplete
+// ============================================================
+function getAllMerchants(date = new Date()) {
+  const map = {};
+  for (const original of CARDS) {
+    const card = cardForBenefitDate(original,date);
+    if (!card.merchant_groups || card.cube_expired) continue;
+    for (const [group,merchants] of Object.entries(card.merchant_groups)) {
+      if(group.startsWith('cube_base_')||group==='cube_never_reward'||group==='cube_insurance') continue;
+      for (const merchant of merchants) {
+        const displayName = getMerchantDisplayName(merchant);
+        if (!map[displayName]) map[displayName] = [];
+        if (!map[displayName].includes(card.card_name)) map[displayName].push(card.card_name);
+      }
+    }
+  }
+  return map;
+}
+
+// Keep the buttons and automatic recommendations on the same country policy.
+const PAYMENTS_BY_COUNTRY = {
+  TW: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay', 'fullpay', 'allpay', 'pxpay', 'my_famipay', 'formosa_pay', 'jkopay'],
+  JP: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay_plus', 'paypay'],
+  KR: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay_plus'],
+};
+function isPaymentAvailableInCountry(pm, country) {
+  return (PAYMENTS_BY_COUNTRY[country] || ['apple_pay', 'physical_card']).includes(pm);
+}
+
+function isPaymentAllowed(pm, merchant, card) {
+  if (pm === 'jkopay') return ['esun_kumamon_jpy', 'esun_ubear'].includes(card.card_id);
+  if(pm==='my_famipay'||pm==='formosa_pay') {
+    return card.cube_version==='2027-h1'&&!card.cube_expired&&Boolean(merchant)&&merchantInGroup(merchant,card,pm==='my_famipay'?'cube_family':'cube_formosa_fuel');
+  }
+  if(pm==='allpay' && card.card_id==='esun_ubear') return true;
+  if(pm==='allpay'||pm==='pxpay') {
+    if(card.cube_version!=='2027-h1'||card.cube_expired) return false;
+    return Boolean(merchant)&&merchantInGroup(merchant,card,pm==='allpay'?'cube_allpay':'cube_pxpay');
+  }
+  if (!merchant) return true;
+  const restrictions = card.merchant_payment_restrictions || {};
+  const nm = normMerchant(merchant);
+  for (const [key, rules] of Object.entries(restrictions)) {
+    const nk = normMerchant(key);
+    if (nm === nk || nm.includes(nk) || nk.includes(nm)) {
+      if (!(pm in rules)) return true;
+      return rules[pm].includes(card.bank);
+    }
+  }
+  return true;
+}
+
+function merchantInGroup(merchant, card, groupKey) {
+  const groups = card.merchant_groups || {};
+  const list = groups[groupKey] || [];
+  const nm = normMerchant(merchant);
+  if(!nm) return false;
+  if(card.cube_version) return list.some(m=>normMerchant(m)===nm);
+  return list.some(m => normMerchant(m) === nm || nm.includes(normMerchant(m)) || normMerchant(m).includes(nm));
+}
+
+function scopeMatches(scope, ctx, card) {
+  if (scope.currency && ctx.currency !== scope.currency) return false;
+  if (scope.kumamon_korea_qualified && !ctx.kumamonKoreaQualified) return false;
+  // country
+  if (scope.country && scope.country !== 'ANY') {
+    if (ctx.country !== scope.country) return false;
+  }
+  // foreign
+  if (scope.foreign !== undefined) {
+    const isForeign = ctx.country !== 'TW';
+    if (scope.foreign !== isForeign) return false;
+  }
+  // foreign currency (independent from purchase location)
+  if (scope.foreign_currency !== undefined) {
+    const isForeignCurrency = ctx.currency !== 'TWD';
+    if (scope.foreign_currency !== isForeignCurrency) return false;
+  }
+  // channel
+  if (scope.channel && scope.channel.length > 0) {
+    if (!scope.channel.includes(ctx.channel)) return false;
+  }
+  // country_in
+  if (scope.country_in) {
+    if (!scope.country_in.includes(ctx.country)) return false;
+  }
+  // Use _allowedPayments (filtered by merchant restrictions) if available
+  const effPay = ctx._allowedPayments !== undefined ? ctx._allowedPayments : ctx.payments;
+  if (scope.payment_method_not_in && effPay?.some(p => scope.payment_method_not_in.includes(p))) return false;
+  // payment_method (single — exact match required)
+  if (scope.payment_method) {
+    if (!effPay || !effPay.includes(scope.payment_method)) return false;
+  }
+  // payment_method_in — ctx must include at least one from list
+  if (scope.payment_method_in) {
+    if (!effPay || !effPay.some(p => scope.payment_method_in.includes(p))) return false;
+  }
+  if (scope.merchant_exact && normMerchant(ctx.merchant || '') !== normMerchant(scope.merchant_exact)) return false;
+  // merchant_group
+  if (scope.merchant_group) {
+    if (!ctx.merchant) return false;
+    if (!merchantInGroup(ctx.merchant, card, scope.merchant_group)) return false;
+  }
+  // merchant_group_in — merchant must match at least one group
+  if (scope.merchant_group_in) {
+    if (!ctx.merchant) return false;
+    const matched = scope.merchant_group_in.some(gk => merchantInGroup(ctx.merchant, card, gk));
+    if (!matched) return false;
+  }
+  if(scope.merchant_group_not && ctx.merchant && merchantInGroup(ctx.merchant,card,scope.merchant_group_not)) return false;
+  if(scope.merchant_group_not_in && ctx.merchant && scope.merchant_group_not_in.some(g=>merchantInGroup(ctx.merchant,card,g))) return false;
+  // requires_plan_switch — needs merchant to match a plan group AND payment to be eligible
+  // (this is handled by the merchant_group_in + payment_method_in checks above, so just pass)
+  // weekday
+  if (scope.weekday === 'weekend_or_holiday') {
+    // No purchase-date input: do not assume eligibility for holiday-only bonuses.
+    return false;
+  }
+  return true;
+}
+
+// Spending thresholds use the bonus rate, not the combined or net reward rate.
+function getSpendingLimitNotes(ruleDetails) {
+  const periods = { statement_cycle: '每帳單週期', calendar_month: '每月', quarter: '每季' };
+  const groups = new Map();
+  for (const { rule } of ruleDetails) {
+    if (!rule.cap || !(rule.rate > 0)) continue;
+    const key = rule.shared_cap_group || rule.rule_id;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(rule);
+  }
+  if (!groups.size) return ruleDetails.length ? [{ type: 'info', text: '本次適用回饋：無刷卡金額上限' }] : [];
+  const notes = [...groups.values()].map(rules => {
+    const first = rules[0];
+    const rate = rules.reduce((sum, rule) => sum + rule.rate, 0);
+    const limit = first.cap.max_reward_twd / rate;
+    const format = value => value.toLocaleString('zh-TW', { maximumFractionDigits: 2 });
+    const labels = [...new Set(rules.map(rule => rule.display_name || (rule.description || '加碼回饋').split('（')[0]))].join('／');
+    const period = periods[first.cap.period] || '活動期間';
+    const shared = first.shared_cap_group ? '；與其他適用通路共用額度' : '';
+    return { type: 'info', text: `${labels}：${period}回饋上限 NT$${format(first.cap.max_reward_twd)}；可刷金額約 NT$${format(limit)}${shared}` };
+  });
+  notes.push({ type: 'info', text: '可刷金額指用完完整回饋額度所需的消費金額，外幣以折合台幣計；未扣除本期已使用額度。' });
+  if (ruleDetails.some(({ rule }) => !rule.cap)) {
+    notes.push({ type: 'info', text: '有上限的加碼用完後，無上限的回饋仍繼續計算。' });
+  }
+  return notes;
+}
+
+function taipeiBenefitDate(date = new Date()) {
+  return cubeTaiwanDate(date);
+}
+
+// Explicit non-general-consumption merchant exclusions; do not infer the acquiring platform.
+function isEsunExcludedMerchant(merchant) {
+  const name = (merchant || '').trim().toLowerCase().replace(/\s+/g, '');
+  return /^(7[-–]?11|711|7[-–]?eleven|統一超商|全家(便利商店)?|familymart|萊爾富|hilife|ok(超商|便利商店|mart)?|全聯(福利中心|線上購)?|大全聯|pxmart|pxgo!?)(?:$|[（(]|門市|分店)/i.test(name)
+    || /繳稅|稅款|稅費|政府規費|非一般消費|繳費平台|電子票證加值|電子支付儲值|水電瓦斯費|醫療費用|學費/.test(name);
+}
+function isJKOPayInPeriod(card, date) {
+  return card.card_id === 'esun_ubear' ? date <= '2027-02-28' :
+    card.card_id === 'esun_kumamon_jpy' && date >= '2027-01-01' && date <= '2027-03-31';
+}
+function calcRewardForCard(card, ctx, fxRate) {
+  const benefitDate = taipeiBenefitDate(ctx.consumptionDate || ctx.transactionDate || ctx.benefitDate || new Date());
+  card=cardForBenefitDate(card,benefitDate);
+  // Pre-filter payments by merchant restrictions
+  const _allowedPayments = ctx.payments
+    ? ctx.payments.filter(pm => isPaymentAvailableInCountry(pm, ctx.country) && isPaymentAllowed(pm, ctx.merchant, card) && (pm !== 'jkopay' || isJKOPayInPeriod(card, benefitDate)))
+    : null;
+  if (ctx.payments && _allowedPayments.length === 0 && (ctx.merchant || ctx.payments.some(pm=>['allpay','pxpay','my_famipay','formosa_pay','jkopay'].includes(pm)))) {
+    return {
+      card,
+      amountTWD: ctx.currency === 'TWD' ? ctx.amount : ctx.amount * fxRate,
+      netRewardTWD: 0,
+      effectiveRate: 0,
+      ruleDetails: [],
+      notes: [{ type: 'warning', text: '此通路不支援這張卡' }],
+      needsPlanSwitch: false,
+      fxFee: 0,
+      usedPayments: ctx.payments,
+    };
+  }
+  const effectiveCtx = { ...ctx, _allowedPayments };
+  const cubeEligibility=card.cube_version?cubeTransactionEligibility(ctx,card):null;
+  const amountTWD = ctx.currency === 'TWD'
+    ? ctx.amount
+    : ctx.amount * fxRate;
+
+  // Foreign tx fee
+  // CUBE common terms §19: TWD transactions may still be cross-border.
+  const isForeign = ctx.country !== 'TW' || Boolean(card.cube_version && (ctx.currency !== 'TWD' || ctx.cubeCrossBorder || ctx.cubeTransactionType==='cross_border'));
+  const feeWaiverByPayment = card.fee_waiver_by_payment || {};
+  const paymentHasFeeWaiver = ctx.payments && ctx.payments.some(p => feeWaiverByPayment[p]);
+  const fxFee = (isForeign && card.foreign_transaction_fee != null && !paymentHasFeeWaiver)
+    ? card.foreign_transaction_fee * amountTWD : 0;
+
+  // ctx.payments is an array of selected payment methods
+  // Filter applicable rules
+  const datedCard = ['esun_kumamon_jpy', 'esun_ubear', 'taishin_richart'].includes(card.card_id);
+  const esunExcluded = card.bank === '玉山銀行' && ctx.country === 'TW' && isEsunExcludedMerchant(ctx.merchant);
+  const isUBear = card.card_id === 'esun_ubear';
+  const isRichart = card.card_id === 'taishin_richart';
+  const ubearBonusExcluded = isUBear && /保費|保險/.test(ctx.merchant || '');
+  const richartRetailExcluded = isRichart && ctx.country === 'TW' && /^(7-?11|7-eleven|全家|萊爾富|ok超商|全聯|大全聯)$/i.test(normMerchant(ctx.merchant || ''));
+  const richartUnrewarded = isRichart && (/繳稅|稅款|稅費|政府規費|繳費平台|電子票證加值|電子支付儲值|醫療費用|學費/.test(ctx.merchant || '') || ctx.richartInstallment === true);
+  const richartLimitKnown = Number.isFinite(ctx.richartCreditLimitTWD) && ctx.richartCreditLimitTWD >= 0 && Number.isFinite(ctx.richartSpecifiedSpendTWD) && ctx.richartSpecifiedSpendTWD >= 0;
+  const richartEligibleAmount = richartLimitKnown ? Math.min(amountTWD,Math.max(0,ctx.richartCreditLimitTWD+300000-ctx.richartSpecifiedSpendTWD)) : amountTWD;
+  const applicableRules=card.reward_rules.filter(r=>{
+    if (datedCard && ((r.valid_from && r.valid_from > benefitDate) || (r.valid_until && r.valid_until < benefitDate))) return false;
+    if (esunExcluded || (ubearBonusExcluded && r.exclusive_group === 'ubear_online_bonus')) return false;
+    if (isUBear && r.exclusive_group === 'ubear_online_bonus' && ctx.channel === 'offline' && !(_allowedPayments || []).some(pm=>['line_pay','jkopay','allpay','fullpay'].includes(pm))) return false;
+    if (isRichart) {
+      if (richartUnrewarded) return false;
+      if (r.exclusive_group === 'richart_plan_bonus') {
+        const id=r.rule_id;
+        const pm=_allowedPayments || [];
+        if (id==='richart_payzhe_linepay_bonus_2pct' && (ctx.country!=='TW'||ctx.currency!=='TWD'||richartRetailExcluded)) return false;
+        if (richartRetailExcluded && (/全聯|大全聯/.test(ctx.merchant || '') || !pm.includes('taishin_pay') || amountTWD>3000)) return false;
+        if (id==='richart_wanlv_foreign_currency_bonus_3pct' && !pm.some(p=>['physical_card','apple_pay','taishin_pay'].includes(p))) return false;
+        if (id.startsWith('richart_chill_') && !pm.some(p=>['physical_card','apple_pay','taishin_pay','line_pay'].includes(p))) return false;
+      }
+    }
+    if(card.cube_version){
+      if(merchantInGroup(ctx.merchant,card,'cube_never_reward') || !cubeEligibility.general) return false;
+      if(r.cube_specified && !cubeEligibility.specified) return false;
+      if(r.scope?.plan==='fixed' && ctx.cubePlan!=='fixed') return false;
+      // A specified plan is the final plan for the authorization day, not a per-transaction switch.
+      if(r.cube_specified && ctx.cubePlan && ctx.cubePlan!=='auto' && r.scope?.plan!==ctx.cubePlan) return false;
+      // Small-payment processing excludes general rewards; specified rewards still follow plan terms.
+      if(r.cube_specified && ctx.cubeIneligibleAccount) return false;
+      if((!r.cube_specified || r.scope?.plan==='fixed') && ctx.cubeSmallPayment) return false;
+      if(r.cube_specified && (ctx.installment || ctx.cubeExcludedSpecified)) return false;
+      if(ctx.cubeExcludedAllRewards || ctx.cubeIneligibleAccount) return false;
+    }
+    return scopeMatches(r.scope||{},effectiveCtx,card);
+  });
+
+  // Exclusive group handling: among same exclusive_group, keep max rate
+  const exclusiveGroups = {};
+  const nonExclusiveRules = [];
+  for (const rule of applicableRules) {
+    if (rule.exclusive_group) {
+      if (!exclusiveGroups[rule.exclusive_group]) exclusiveGroups[rule.exclusive_group] = [];
+      exclusiveGroups[rule.exclusive_group].push(rule);
+    } else {
+      nonExclusiveRules.push(rule);
+    }
+  }
+
+  // Pick best from each exclusive group
+  const chosenExclusive = Object.values(exclusiveGroups).map(rules =>
+    rules.sort((a, b) => b.rate - a.rate ||
+      // Prefer Chill's specific merchant label when another plan has the same rate.
+      Number(b.scope?.plan === 'chill_shua') - Number(a.scope?.plan === 'chill_shua')
+    )[0]
+  );
+
+  const allChosen = [...nonExclusiveRules, ...chosenExclusive];
+
+  // If any non-stackable rule with priority >= 10, use that alone
+  const highPriorityNonStack = allChosen.filter(r => r.stackable === false && (r.priority || 0) >= 10);
+  let finalRules;
+  if (highPriorityNonStack.length > 0) {
+    finalRules = [highPriorityNonStack[0]];
+  } else {
+    finalRules = allChosen;
+  }
+
+  if (richartRetailExcluded && !finalRules.some(r=>r.exclusive_group==='richart_plan_bonus')) finalRules=[];
+
+  // Calculate reward per rule
+  let totalRewardTWD = 0;
+  const ruleDetails = [];
+  const sharedCapUsed = {}; // shared_cap_group -> amount used so far
+
+  for (const rule of finalRules) {
+    let reward = rule.rate * (isRichart && rule.exclusive_group==='richart_plan_bonus' ? richartEligibleAmount : amountTWD);
+
+    if (rule.shared_cap_group && rule.cap) {
+      // Shared cap: total across all rules in the group cannot exceed cap
+      const used = sharedCapUsed[rule.shared_cap_group] || 0;
+      const remaining = Math.max(0, rule.cap.max_reward_twd - used);
+      reward = Math.min(reward, remaining);
+      sharedCapUsed[rule.shared_cap_group] = used + reward;
+    } else if (rule.cap) {
+      reward = Math.min(reward, rule.cap.max_reward_twd);
+    }
+
+    if(card.cube_version&&rule.cube_specified){
+      const extra=cubeTaiwanDate(ctx.consumptionDate||ctx.transactionDate||new Date())>='2027-03-01'?200000:500000;
+      const limit=ctx.cubeCreditLimitTWD, spent=ctx.cubeMonthlySpecifiedSpendTWD;
+      if(Number.isFinite(limit)&&limit>=0&&Number.isFinite(spent)&&spent>=0){
+        const eligible=Math.min(amountTWD,Math.max(0,limit+extra-spent));
+        const base=(ctx.cubeSmallPayment || merchantInGroup(ctx.merchant,card,'cube_base_excluded'))?0:0.003;
+        reward=eligible*rule.rate+(amountTWD-eligible)*base;
+      }
+    }
+    if(card.cube_version) reward=Math.round(reward);
+    if(isUBear) reward=Math.floor(reward+1e-9);
+    totalRewardTWD += reward;
+    ruleDetails.push({ rule, rewardTWD: reward });
+  }
+
+  // Taishin describes a per-transaction points floor; keep detail and total consistent.
+  if(isRichart && ruleDetails.length){
+    const rounded=Math.floor(totalRewardTWD+1e-9);
+    ruleDetails[ruleDetails.length-1].rewardTWD-=totalRewardTWD-rounded;
+    totalRewardTWD=rounded;
+  }
+  const netRewardTWD = totalRewardTWD - fxFee;
+  const effectiveRate = amountTWD > 0 ? (netRewardTWD / amountTWD) : 0;
+
+  const needsPlanSwitch = finalRules.some(r => r.scope && r.scope.requires_plan_switch) && !(card.cube_version && ctx.cubePlan && ctx.cubePlan!=='auto');
+  const planSwitchRules = finalRules.filter(r => r.scope && r.scope.requires_plan_switch);
+
+  // Plan name lookup map
+  const PLAN_NAMES = {
+    tian_tian_shua: '天天刷', da_bi_shua: '大筆刷', hao_xiang_shua: '好饗刷',
+    shu_qu_shua: '數趣刷', wan_lv_shua: '玩旅刷', pay_zhe_shua: 'Pay著刷',
+    weekend_shua: '假日刷', chill_shua: 'Chill刷', play_digital: '玩數位', le_savor: '樂饗購',
+    fun_travel: '趣旅行', selected: '集精選', formosa:'台塑家', allpay:'全支付', fixed:'固定回饋',
+  };
+
+  const cubeSpecified=card.cube_version&&finalRules.some(r=>r.cube_specified);
+  const notes=cubeSpecified?[]:getSpendingLimitNotes(ruleDetails);
+  if(isRichart && finalRules.some(r=>r.exclusive_group==='richart_plan_bonus')){
+    const index=notes.findIndex(n=>n.text==='本次適用回饋：無刷卡金額上限');
+    if(index>=0) notes.splice(index,1);
+    notes.push({type:'info',text:'每期指定消費可刷金額：永久信用額度＋NT$300,000；切換刷與保費共用，超額僅計合格一般消費0.3%。'});
+    if(!richartLimitKnown) notes.push({type:'info',text:'未輸入當期已用額度，暫按完整指定消費額度估算。'});
+    else notes.push({type:'info',text:'本期剩餘指定消費額度 NT$'+Math.max(0,ctx.richartCreditLimitTWD+300000-ctx.richartSpecifiedSpendTWD).toLocaleString('zh-TW')});
+  }
+  if (esunExcluded) notes.push({ type: 'warning', text: '玉山一般消費排除項目：本筆不提供回饋。' });
+  if (ubearBonusExcluded) notes.push({ type: 'info', text: 'U Bear 保費不列入網路消費加碼；基本回饋仍須符合一般消費定義。' });
+  if (card.card_id === 'esun_kumamon_jpy' && ctx.country === 'KR' && benefitDate >= '2027-01-01' && benefitDate <= '2027-03-31' && !ctx.kumamonKoreaQualified) {
+    notes.push({ type: 'info', text: '韓國實體2.5%須另登錄且累積滿NT$6,666；未確認達標不列入試算。' });
+  }
+  if(cubeSpecified){
+    const extra=cubeTaiwanDate(ctx.consumptionDate||ctx.transactionDate||new Date())>='2027-03-01'?200000:500000;
+    const known=Number.isFinite(ctx.cubeCreditLimitTWD)&&ctx.cubeCreditLimitTWD>=0&&Number.isFinite(ctx.cubeMonthlySpecifiedSpendTWD)&&ctx.cubeMonthlySpecifiedSpendTWD>=0;
+    notes.push({detailOnly:true,type:'info',text:'CUBE每月指定消費上限：消費日永久信用額度＋NT$'+extra.toLocaleString('zh-TW')+'；各方案共用'});
+    if(extra===500000) notes.push({detailOnly:true,type:'warning',text:'2027年1–2月仍有月底信用額度檢核，本次只按消費日額度初估，非最終入帳回饋。'});
+    notes.push({detailOnly:true,type:'info',text:'累計須包含所有方案及已超額的指定消費；退款應按原消費月份調整，不以退款月份扣減。'});
+    if(!known) notes.push({detailOnly:true,type:'warning',text:'未填永久信用額度及本月已用指定消費，暫以全額符合上限估算；實際回饋可能較低。'});
+    else notes.push({detailOnly:true,type:'info',text:'本月剩餘指定消費額度 NT$'+Math.max(0,ctx.cubeCreditLimitTWD+extra-ctx.cubeMonthlySpecifiedSpendTWD).toLocaleString('zh-TW')});
+    if(ctx.cubePlan==='fixed') notes.push({type:'info',text:'依已選定固定回饋方案試算，不假設可每日切換。'});
+  }
+  if(card.cube_version && !card.cube_expired){
+    if(cubeEligibility.conditions.length){
+      for(const c of cubeEligibility.conditions) notes.push({type:'info',text:c.note});
+      if(cubeEligibility.denied.length || !cubeEligibility.specified) notes.push({type:'warning',text:'本筆已知交易條件不符合指定加碼，依一般消費資格試算。'});
+      else if(!ctx.cubeTransactionType || ctx.cubeTransactionType==='unknown') notes.push({detailOnly:true,type:'warning',text:'未確認交易類型，指定回饋為條件式估算，請確認上述限制。'});
+    }
+    notes.push({detailOnly:true,type:'info',text:'實際請款特店、MCC、商品及支付金流由銀行認定；無法辨識時不保證指定回饋。'});
+    if(ctx.cubePlan && ctx.cubePlan!=='auto') notes.push({type:'info',text:'依授權日最終選定方案：'+(PLAN_NAMES[ctx.cubePlan]||ctx.cubePlan)+'；同日其他消費也適用該方案。'});
+    else notes.push({detailOnly:true,type:'warning',text:'單筆最佳方案假設：每日限切換一次，當日零時起所有消費皆依當日最終方案計算；不代表同日可同時享多個方案。'});
+    if(ctx.authorizationDate && ctx.consumptionDate && cubeTaiwanDate(ctx.authorizationDate)!==cubeTaiwanDate(ctx.consumptionDate)) notes.push({type:'warning',text:'授權日與消費日不同：方案依授權日，上限依消費日；請確認已輸入授權日最終方案，跨權益期間請向銀行確認。'});
+    if(isForeign && ctx.country==='TW') notes.push({type:'info',text:'依外幣或跨境交易認定試算國外交易服務費；不因此認定為海外實體指定消費。'});
+    if(merchantInGroup(ctx.merchant,card,'cube_insurance')) notes.push({type:'info',text:'合格保費0.3%；國泰人壽躉繳、投資型及利率變動型年金保費除外。'});
+  }
+  if(card.cube_expired) notes.push({type:'warning',text:'2027/6/30權益已屆期，尚未確認下一期，不以舊優惠試算。'});
+  for (const label of new Set(finalRules.map(r => r.display_name).filter(Boolean))) {
+    notes.push({ type: 'info', text: label });
+  }
+  if (ctx.country === 'KR' && _allowedPayments?.includes('taishin_pay_plus') &&
+      ctx.merchant && merchantInGroup(ctx.merchant, card, 'taishin_pay_plus_kr')) {
+    notes.push({ type: 'info', text: '韓國台新Pay+合作店家；請確認門市櫃台支援，實際受理依現場標示為準。' });
+  }
+  if (fxFee > 0) notes.push({ type: 'warning', text: `含海外手續費扣除 -${fxFee.toFixed(0)} TWD` });
+  if (isForeign && paymentHasFeeWaiver) notes.push({ type: 'action', text: '本次支付方式免收 1.5% 國外交易服務費' });
+  if (needsPlanSwitch) {
+    // Collect all plan names from matched rules
+    const planNames = new Set();
+    for (const r of planSwitchRules) {
+      const scope = r.scope || {};
+      const plans = scope.plan_in || (scope.plan ? [scope.plan] : []);
+      // Find which plan matched the merchant
+      for (const p of plans) {
+        const groupKey = p; // plan keys match merchant_group keys
+        if (merchantInGroup(ctx.merchant, card, groupKey)) {
+          planNames.add(PLAN_NAMES[p] || p);
+        }
+      }
+      if (planNames.size === 0) {
+        // fallback: show all plan options
+        plans.forEach(p => planNames.add(PLAN_NAMES[p] || p));
+      }
+    }
+    const planLabel = planNames.size > 0 ? [...planNames].join('／') : '對應方案';
+    notes.push({ type: 'action', text: `需切換方案：${planLabel}` });
+  }
+  const cappedRules = finalRules.filter(r => {
+    if (!r.cap) return false;
+    const rd = ruleDetails.find(d => d.rule === r);
+    return rd && r.rate * amountTWD > r.cap.max_reward_twd;
+  });
+  for (const r of cappedRules) {
+    notes.push({ type: 'warning', text: `${(r.description || '此優惠').split('（')[0]} 已達上限 ${r.cap.max_reward_twd} TWD` });
+  }
+
+  return {
+    card,
+    amountTWD,
+    netRewardTWD: Math.max(0, netRewardTWD),
+    effectiveRate,
+    ruleDetails,
+    notes,
+    needsPlanSwitch,
+    fxFee,
+    usedPayments: ctx.payments,
+  };
+}
+
+// Try all supported payment combinations to find best result for a card
+function calcWithBestPayment(card, ctx, fxRate) {
+  card=cardForBenefitDate(card,ctx.consumptionDate||ctx.transactionDate||ctx.benefitDate||new Date());
+  const supported = card.payment_dictionary
+    ? Object.values(card.payment_dictionary).flat()
+    : ['physical_card'];
+  // Filter by merchant payment restrictions
+  const uniquePayments = [...new Set(supported)].filter(pm =>
+    isPaymentAvailableInCountry(pm, ctx.country) && isPaymentAllowed(pm, ctx.merchant, card) && (pm!=='jkopay'||isJKOPayInPeriod(card,taipeiBenefitDate(ctx.consumptionDate||ctx.transactionDate||ctx.benefitDate||new Date())))
+  );
+  if (ctx.merchant && uniquePayments.length === 0) {
+    return {
+      card,
+      amountTWD: ctx.currency === 'TWD' ? ctx.amount : ctx.amount * fxRate,
+      netRewardTWD: 0,
+      effectiveRate: 0,
+      ruleDetails: [],
+      notes: [{ type: 'warning', text: '此通路不支援這張卡' }],
+      needsPlanSwitch: false,
+      fxFee: 0,
+      usedPayments: null,
+      suggestedPayment: null,
+    };
+  }
+  let best = null;
+  for (const pm of uniquePayments) {
+    const result = calcRewardForCard(card, { ...ctx, payments: [pm] }, fxRate);
+    if (!best || result.netRewardTWD > best.netRewardTWD) {
+      best = { ...result, suggestedPayment: pm };
+    }
+  }
+  if (ctx.payments && ctx.payments.length > 0) {
+    const allowedSpecified = ctx.payments.filter(pm => isPaymentAvailableInCountry(pm, ctx.country) && isPaymentAllowed(pm, ctx.merchant, card));
+    if (allowedSpecified.length > 0) {
+      const result = calcRewardForCard(card, { ...ctx, payments: allowedSpecified }, fxRate);
+      if (!best || result.netRewardTWD >= best.netRewardTWD) {
+        best = { ...result, suggestedPayment: allowedSpecified[0] };
+      }
+    }
+  }
+  if (!best) {
+    best = { ...calcRewardForCard(card, { ...ctx, payments: ['physical_card'] }, fxRate), suggestedPayment: 'physical_card' };
+  }
+  return best;
+}
+
+// ============================================================
+// Payment display names
+// ============================================================
+const PAY_NAMES = {
+  line_pay: 'LINE Pay',
+  apple_pay: 'Apple Pay',
+  physical_card: '實體卡',
+  taishin_pay: '台新Pay',
+  taishin_pay_plus: '台新Pay+',
+  fullpay: '全盈+Pay',
+  allpay:'全支付',
+  pxpay:'PX Pay',
+  my_famipay:'My FamiPay',
+  formosa_pay:'台塑石油Pay',
+  paypay: 'PayPay',
+  jkopay: '街口支付',
+};
+
+function getPaymentActionText(result, paymentMethod) {
+  const payName = PAY_NAMES[paymentMethod] || paymentMethod;
+  const requiresApplePayForSport = result.card.card_id === 'sinopac_sport' && paymentMethod === 'apple_pay';
+  return requiresApplePayForSport ? `必須使用 ${payName}` : `建議使用 ${payName}`;
+}
+
+// ============================================================
+// UI helpers
+// ============================================================
+function setToggle(groupId, el) {
+  document.querySelectorAll(`#${groupId} .toggle`).forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function toggleMulti(el) {
+  el.classList.toggle('active');
+}
+
+function getToggleVal(groupId) {
+  const active = document.querySelector(`#${groupId} .toggle.active`);
+  return active ? active.dataset.val : '';
+}
+
+function getMultiToggleVals(groupId) {
+  return [...document.querySelectorAll(`#${groupId} .toggle.active`)].map(t => t.dataset.val);
+}
+
+// Fetch FX rate from open exchange rate API
+async function fetchFxRate() {
+  const currency = document.getElementById('currency').value;
+  if (currency === 'TWD' || currency === 'OTHER') return;
+
+  const btn = document.getElementById('fetch-rate-btn');
+  const status = document.getElementById('fx-rate-status');
+  btn.disabled = true;
+  btn.textContent = '抓取中…';
+  status.textContent = '';
+
+  try {
+    const code = currency.toLowerCase();
+    const url = `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/${code}.json`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('網路錯誤');
+    const data = await res.json();
+    const rate = data[code]?.twd;
+    if (!rate) throw new Error('找不到匯率');
+    const rounded = Math.round(rate * 100) / 100;
+    document.getElementById('fx-rate').value = rounded;
+    const now = new Date();
+    const timeStr = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+    status.textContent = `已更新 ${timeStr}`;
+    status.style.color = 'var(--green)';
+  } catch (e) {
+    status.textContent = '抓取失敗，請手動輸入';
+    status.style.color = 'var(--red)';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '自動抓取';
+  }
+}
+
+// Card list rendering
+function renderCardList() {
+  const body = document.getElementById('card-list-body');
+  const countEl = document.getElementById('card-list-count');
+  const today = new Date();
+  today.setHours(0,0,0,0);
+
+  countEl.textContent = CARDS.length;
+
+  body.innerHTML = CARDS.map(original => {
+    const card=cardForBenefitDate(original);
+    const promoDates = [];
+
+    // Card-level promo_until
+    if (card.promo_until) {
+      const expiry = new Date(card.promo_until);
+      const daysLeft = Math.ceil((expiry - today) / (1000 * 60 * 60 * 24));
+      if (daysLeft >= 0) promoDates.push({ date: card.promo_until, daysLeft, label: '優惠活動' });
+    }
+
+    // Rule-level valid_until (only if different from card-level)
+    card.reward_rules.filter(r => r.valid_until && r.valid_until !== card.promo_until).forEach(r => {
+      const expiry = new Date(r.valid_until);
+      const daysLeft = Math.ceil((expiry - today) / (1000 * 60 * 60 * 24));
+      if (daysLeft >= 0) promoDates.push({ date: r.valid_until, daysLeft, label: r.display_name || r.description?.split('（')[0] || '限時優惠' });
+    });
+
+    const uniquePromoDates = promoDates.filter((promo, index, all) =>
+      all.findIndex(other => other.date === promo.date && other.label === promo.label) === index
+    );
+    const promos = uniquePromoDates.map(({ date, daysLeft, label }) => {
+      const dateStr = date.slice(5).replace('-', '/');
+      const text = daysLeft <= 30
+        ? `⚠ ${label}剩 ${daysLeft} 天（至 ${dateStr}）`
+        : `✓ ${label}至 ${dateStr}`;
+      const cls = daysLeft <= 30 ? 'expiring-soon' : 'active';
+      return `<span class="promo-tag ${cls}">${text}</span>`;
+    });
+
+    return `
+      <div class="card-chip">
+        <div class="card-chip-name" title="${card.card_name}">${card.card_name}</div>
+        <div class="card-chip-bank">${card.bank} · ${card.card_network}</div>
+        ${promos.length ? `<div class="card-chip-promos">${promos.join('')}</div>` : ''}
+      </div>`;
+  }).join('');
+}
+
+function toggleCardList() {
+  const body = document.getElementById('card-list-body');
+  const toggle = document.getElementById('card-list-toggle');
+  const header = document.getElementById('card-list-header');
+  const expanded = header.getAttribute('aria-expanded') !== 'true';
+  body.classList.toggle('hidden', !expanded);
+  toggle.classList.toggle('open', expanded);
+  header.setAttribute('aria-expanded', String(expanded));
+}
+
+function updatePaymentAvailability() {
+  const country = document.getElementById('country').value;
+  const koreaQualification = document.getElementById('kumamon-korea-qualification');
+  const koreaCheckbox = document.getElementById('kumamon-korea-qualified');
+  const isKorea = country === 'KR';
+  koreaQualification.hidden = !isKorea;
+  koreaQualification.style.display = isKorea ? '' : 'none';
+  koreaCheckbox.disabled = !isKorea;
+  if (!isKorea) koreaCheckbox.checked = false;
+  document.querySelectorAll('#payment-group .toggle').forEach(button => {
+    const available = isPaymentAvailableInCountry(button.dataset.val, country);
+    button.hidden = !available;
+    button.disabled = !available;
+    if (!available) button.classList.remove('active');
+  });
+  // A ranking calculated for the previous country is no longer applicable.
+  document.getElementById('results').innerHTML = '<div class="empty-state"><div class="empty-text">輸入消費情境後點擊計算<br>即可看到持有卡片的回饋排名</div></div>';
+}
+document.getElementById('country').addEventListener('change', updatePaymentAvailability);
+updatePaymentAvailability();
+renderCardList();
+
+// Currency FX row
+document.getElementById('currency').addEventListener('change', function() {
+  const fxRow = document.getElementById('fx-row');
+  const label = document.getElementById('fx-currency-label');
+  if (this.value !== 'TWD') {
+    fxRow.style.display = 'flex';
+    label.textContent = this.value;
+  } else {
+    fxRow.style.display = 'none';
+  }
+});
+
+// Autocomplete
+const merchantInput = document.getElementById('merchant');
+const autocompleteList = document.getElementById('autocomplete-list');
+
+merchantInput.addEventListener('input', function() {
+  const val = this.value.trim().toLowerCase();
+  if (!val) { autocompleteList.classList.remove('visible'); return; }
+  const matches = Object.entries(getAllMerchants())
+    .filter(([m]) => m.toLowerCase().includes(val))
+    .slice(0, 8);
+  if (matches.length === 0) { autocompleteList.classList.remove('visible'); return; }
+  autocompleteList.innerHTML = matches.map(([m, cards]) =>
+    `<div class="autocomplete-item" onclick="selectMerchant('${m.replace(/'/g, "\\'")}')">
+      <span>${m}</span>
+      <span class="autocomplete-tag">${cards.length} 張卡有優惠</span>
+    </div>`
+  ).join('');
+  autocompleteList.classList.add('visible');
+});
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.merchant-input-wrap')) autocompleteList.classList.remove('visible');
+});
+
+function selectMerchant(name) {
+  merchantInput.value = name;
+  autocompleteList.classList.remove('visible');
+}
+
+// ============================================================
+// Main calculate
+// ============================================================
+function calculate() {
+  const amount = parseFloat(document.getElementById('amount').value);
+  const currency = document.getElementById('currency').value;
+  const merchant = document.getElementById('merchant').value.trim();
+  const country = document.getElementById('country').value;
+  const channel = getToggleVal('channel-group') || 'online';
+  const specifiedPayments = getMultiToggleVals('payment-group')
+    .filter(pm => isPaymentAvailableInCountry(pm, country)); // array, may be empty
+
+  if (!amount || amount <= 0) {
+    showError('請輸入有效的消費金額');
+    return;
+  }
+
+  let fxRate = 1;
+  if (currency !== 'TWD') {
+    fxRate = parseFloat(document.getElementById('fx-rate').value);
+    if (!fxRate || fxRate <= 0) {
+      showError(`請輸入 ${currency} 對台幣的即時匯率`);
+      return;
+    }
+  }
+
+  // Quick comparison assumes a qualifying purchase and unused CUBE allowance.
+  // Detailed exclusions/limits remain available to calcRewardForCard and its tests.
+  const ctx = { amount, currency, country, channel, merchant, payments: specifiedPayments.length > 0 ? specifiedPayments : null,
+    kumamonKoreaQualified: country === 'KR' && document.getElementById('kumamon-korea-qualified')?.checked === true,
+    cubePlan:'auto', cubeTransactionType:'unknown' };
+  const amountTWD = currency === 'TWD' ? amount : amount * fxRate;
+
+  // Calculate all cards
+  const results = CARDS.map(card => {
+    if (ctx.payments && ctx.payments.length > 0) {
+      // Try each selected payment individually, return the best result
+      let best = null;
+      for (const pm of ctx.payments) {
+        const r = calcRewardForCard(card, { ...ctx, payments: [pm] }, fxRate);
+        if (!best || r.netRewardTWD > best.netRewardTWD) {
+          best = { ...r, suggestedPayment: pm };
+        }
+      }
+      return best;
+    } else {
+      return calcWithBestPayment(card, ctx, fxRate);
+    }
+  });
+
+  results.sort((a, b) => b.netRewardTWD - a.netRewardTWD);
+
+  const top3 = results.slice(0, 3);
+  renderResults(top3, ctx, amountTWD, results);
+}
+
+function showError(msg) {
+  document.getElementById('results').innerHTML = `<div class="error-box">⚠ ${msg}</div>`;
+}
+
+// Ranking cards show how to get the offer, not internal quota or audit diagnostics.
+function getRankingNotes(result, ctx) {
+  const original = result.notes || [];
+  if (result.card.card_id !== 'cathay_cube') {
+    if (!ctx.payments && result.suggestedPayment && result.suggestedPayment !== 'physical_card')
+      return [...original, {type:'action',text:getPaymentActionText(result,result.suggestedPayment)}];
+    return [...original];
+  }
+  const notes=original.filter(n=>!n.detailOnly&&n.text!=='本次適用回饋：無刷卡金額上限');
+  const specified=result.ruleDetails.some(d=>d.rule.cube_specified);
+  if(result.card.cube_version==='2027-h1' && specified){
+    const pm=result.suggestedPayment || (result.usedPayments?.length===1?result.usedPayments[0]:null);
+    if(pm)notes.push({type:'action',text:pm==='physical_card'?'使用 CUBE 卡直接刷卡（線上直接輸入卡號亦可）':'使用 '+(PAY_NAMES[pm]||pm)+' 付款'});
+    if(result.needsPlanSwitch)notes.push({type:'info',text:'每日限切換一次，同日消費皆依當日最終方案。'});
+    notes.push({type:'info',text:'限合格指定消費；特店分期、禮品、代收代售及禮券不適用加碼。實際回饋依銀行交易認定。'});
+  }else if(!ctx.payments&&result.suggestedPayment&&result.suggestedPayment!=='physical_card'){
+    notes.push({type:'action',text:getPaymentActionText(result,result.suggestedPayment)});
+  }
+  // Keep plan/payment actions above merchant conditions and warnings.
+  return [...notes.filter(n=>n.type==='action'),...notes.filter(n=>n.type!=='action')];
+}
+
+function renderResults(top3, ctx, amountTWD, allResults = top3) {
+  const rankLabels = ['#1 最佳', '#2 次選', '#3 備選'];
+  const rankClasses = ['rank-1', 'rank-2', 'rank-3'];
+
+  let html = `<div class="results-header">
+    <span class="results-title">回饋排名</span>
+    <span class="context-summary">${ctx.merchant || '一般消費'} · ${amountTWD.toFixed(0)} TWD</span>
+  </div>`;
+
+  for (let i = 0; i < top3.length; i++) {
+    const r = top3[i];
+    if (r.netRewardTWD <= 0 && i > 0) continue;
+
+    // Rate breakdown pills
+    const pills = r.ruleDetails.map((rd, idx) => {
+      const pct = (rd.rule.rate * 100).toFixed(1);
+      if (idx === 0) return `<span class="rate-pill main">${pct}%</span>`;
+      return `<span class="rate-pill plus">+${pct}%</span>`;
+    });
+    if (r.fxFee > 0 && r.amountTWD > 0) {
+      const feePct = (r.fxFee / r.amountTWD * 100).toFixed(1);
+      pills.push(`<span class="rate-pill fee">-${feePct}% 手續費</span>`);
+    }
+    if (r.ruleDetails.length > 1 || r.fxFee > 0) {
+      const totalRate = (r.effectiveRate * 100).toFixed(2);
+      pills.push(`<span class="rate-pill total">= ${totalRate}%</span>`);
+    }
+
+    const notesHtml = getRankingNotes(r,ctx).map(n =>
+      `<div class="note ${n.type}"><span class="note-icon">${n.type === 'warning' ? '⚠' : n.type === 'action' ? '→' : '·'}</span><span>${n.text}</span></div>`
+    ).join('');
+
+    html += `
+    <div class="card-result ${rankClasses[i]}">
+      <div class="rank-badge"></div>
+      <div class="card-result-inner">
+        <div class="card-header">
+          <div class="card-info">
+            <div class="rank-label">${rankLabels[i]}</div>
+            <div class="card-name">${r.card.card_name}</div>
+            <div class="card-bank">${r.card.bank}</div>
+          </div>
+          <div class="reward-amount">
+            <div class="reward-value">NT$ ${Math.round(r.netRewardTWD)}</div>
+            <div class="reward-label">預估回饋</div>
+          </div>
+        </div>
+        <div class="rate-breakdown">${pills.join('')}</div>
+        ${notesHtml ? `<div class="divider"></div><div class="card-notes">${notesHtml}</div>` : ''}
+      </div>
+    </div>`;
+  }
+
+  // Additional alternatives use the same sorted results, without changing the detailed top three.
+  const compactCards = (allResults || []).slice(3, 5).map((r, index) => {
+    if (!(r.netRewardTWD > 0)) return '';
+    return `
+    <div class="compact-result">
+      <div class="compact-rank">#${index + 4}</div>
+      <div class="compact-name">${r.card.card_name}</div>
+      <div class="compact-reward">NT$ ${Math.round(r.netRewardTWD)}</div>
+      <div class="compact-rate">實質回饋率 ${(r.effectiveRate * 100).toFixed(2)}%</div>
+    </div>`;
+  }).filter(Boolean);
+  if (compactCards.length) {
+    html += `<div class="compact-results">${compactCards.join('')}</div>`;
+  }
+
+  // Best recommendation sentence
+  const best = top3[0];
+  const bestPayName = (!ctx.payments && best.suggestedPayment) ? PAY_NAMES[best.suggestedPayment] || best.suggestedPayment : null;
+  const requiresSpecificPayment = !ctx.payments && best.suggestedPayment && best.card.card_id === 'sinopac_sport' && best.suggestedPayment === 'apple_pay';
+  const payTip = bestPayName && bestPayName !== '實體卡'
+    ? `${requiresSpecificPayment ? '，必須使用' : '，使用'} <strong>${bestPayName}</strong>`
+    : '';
+  const planTip = best.needsPlanSwitch ? '（請記得切換對應方案）' : '';
+
+  html += `<div class="best-rec">
+    💡 建議刷 <strong>${best.card.card_name}</strong>${payTip}，可獲回饋 <strong>NT$${Math.round(best.netRewardTWD)}</strong>（約 ${(best.effectiveRate * 100).toFixed(2)}%）${planTip}。
+    ${best.card.card_id!=='cathay_cube' && best.notes.some(n => n.type === 'warning') ? '<br><span style="color:var(--text2);font-size:12px">⚠ 部分規則已達上限，實際回饋以當期剩餘額度為準。</span>' : ''}
+  </div>`;
+
+  document.getElementById('results').innerHTML = html;
+}
+
+</script>
+<script>
+document.getElementById('preview-date').addEventListener('change', () => {
+  renderCardList();
+  updatePaymentAvailability();
+  document.getElementById('autocomplete-list').classList.remove('visible');
+});
+</script>
+</body>
+</html>
