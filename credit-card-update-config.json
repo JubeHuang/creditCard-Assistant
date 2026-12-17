@@ -73,7 +73,14 @@
         "ignore_info_popovers": true,
         "require_common_expandable_terms": true,
         "track_cross_month_refunds": false,
-        "note": "適用CUBE查核；不忽略已取得的官方交易限制。"
+        "note": "適用CUBE查核；不忽略已取得的官方交易限制。",
+        "accept_pdf_visible_images": true,
+        "accept_premarch_estimate": true,
+        "accept_conditional_estimates": true,
+        "period": {
+          "from": "2027-01-01",
+          "until": "2027-06-30"
+        }
       }
     }
   ]

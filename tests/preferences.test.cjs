@@ -71,7 +71,7 @@ test('page initializes and calculates without a holiday input', () => {
 
 test('country changes show exactly the requested payments and clear hidden selections', () => {
   const expected = {
-    TW: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay', 'fullpay', 'allpay', 'pxpay'],
+    TW: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay', 'fullpay', 'allpay', 'pxpay', 'my_famipay', 'formosa_pay'],
     JP: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay_plus', 'paypay'],
     KR: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay_plus'],
   };
@@ -293,4 +293,14 @@ test('CUBE visible merchant restrictions: explicit exclusions across six plans',
   assert.ok(q('中華航空','unknown').notes.some(n=>n.text.includes('條件式估算')));
   assert.ok(q('U-POWER','unknown').notes.some(n=>n.text.includes('綠界')));
   assert.equal(q('酷澎','eligible',{country:'KR'}).ruleDetails.some(d=>d.rule.cube_specified),false);
+});
+
+test('CUBE explicitly allowed payment exceptions do not extend to other plans',()=>{
+  assert.equal(cubeQuote('全家','2027-03-01',{channel:'offline',payments:['my_famipay'],cubePlan:'selected'}).netRewardTWD,20);
+  assert.equal(cubeQuote('全家','2027-03-01',{channel:'offline',payments:['my_famipay'],cubePlan:'formosa'}).netRewardTWD,0);
+  assert.equal(cubeQuote('台塑石油加油站','2027-03-01',{channel:'offline',payments:['formosa_pay']}).netRewardTWD,20);
+  assert.equal(cubeQuote('台塑石油加油站','2027-03-01',{channel:'offline',payments:['formosa_pay'],cubeTransactionType:'stored_value'}).ruleDetails.some(d=>d.rule.cube_specified),false);
+  assert.equal(cubeQuote('台塑生醫','2027-03-01',{channel:'offline',payments:['formosa_pay']}).netRewardTWD,0);
+  assert.equal(cubeQuote('KKday','2027-03-01',{cubeTransactionType:'electronic_ticket'}).netRewardTWD,30);
+  assert.equal(cubeQuote('任意小額支付店家','2027-03-01',{cubeSmallPayment:true,cubePlan:'fixed'}).netRewardTWD,0);
 });

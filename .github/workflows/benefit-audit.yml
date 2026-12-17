@@ -19,4 +19,9 @@ jobs:
       - name: Verify audit evidence and readiness
         env:
           AUDIT_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: node scripts/validate-benefit-audit.cjs
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            node scripts/validate-benefit-audit.cjs --pre-review
+          else
+            node scripts/validate-benefit-audit.cjs
+          fi

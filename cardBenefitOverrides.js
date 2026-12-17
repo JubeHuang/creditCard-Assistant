@@ -408,6 +408,7 @@ const CUBE_2027_H1 = (() => {
     cube_never_reward:['稅款','學費','公用事業費用','路邊停車費','悠遊卡加值','一卡通加值','icash加值','eTag儲值','eTag智慧停車費','eToro','Wise','信用卡年費','信用卡利息','預借現金','帳單分期','通信貸款','餘額代償','公務機關費用','醫療費','電子化繳費','醫指付','國泰世華網銀繳費','CUBE App線上繳費','國泰人壽躉繳保費','國泰人壽投資型保費','國泰人壽利率變動型年金保費','代扣基金','國泰不動產租金代收','遠東SOGO貴賓廳消費','博弈交易'],
     cube_insurance:['保費','壽險','產險']
   };
+  groups.cube_formosa_fuel=['台塑石油加油站','台亞加油站','福懋加油站','統一速邁樂','統一速邁樂(限本島)加油站'];
   groups.cube_base_excluded=[...groups.cube_convenience,...groups.cube_pxpay,'大全聯','OK便利商店','OK超商','麥當勞','拉亞漢堡','% Arabica','黑沃咖啡','SUBWAY','50嵐','麻古茶坊','六扇門時尚湯鍋','八方雲集',...groups.cube_never_reward];
   const direct=['physical_card','apple_pay'];
   const names={play_digital:'玩數位',le_savor:'樂饗購',fun_travel:'趣旅行',selected:'集精選',formosa:'台塑家',allpay:'全支付',fixed:'固定回饋'};
@@ -427,8 +428,9 @@ const CUBE_2027_H1 = (() => {
   }
   rules.push(
     plan('selected','selected',0.02,{merchant_group:'selected',country:'TW',payment_method_in:direct}),
-    plan('family','selected',0.02,{merchant_group:'cube_family',country:'TW',channel:['offline'],payment_method_in:direct}),
+    plan('family','selected',0.02,{merchant_group:'cube_family',country:'TW',channel:['offline'],payment_method_in:[...direct,'my_famipay']}),
     plan('formosa','formosa',0.02,{merchant_group:'cube_formosa',country:'TW',payment_method_in:direct}),
+    plan('formosa_fuel_pay','formosa',0.02,{merchant_group:'cube_formosa_fuel',country:'TW',payment_method:'formosa_pay'}),
     plan('convenience','formosa',0.02,{merchant_group:'cube_convenience',country:'TW',channel:['offline'],payment_method_in:direct}),
     plan('allpay','allpay',0.02,{merchant_group:'cube_allpay',country:'TW',payment_method:'allpay'}),
     plan('pxpay','allpay',0.02,{merchant_group:'cube_pxpay',country:'TW',channel:['offline'],payment_method:'pxpay'})
@@ -449,7 +451,7 @@ function cardForBenefitDate(card,date=new Date()) {
   return {...card,cube_version:'2027-h1',cube_expired:expired,promo_until:'2027-06-30',source_checked:'2026-12-17',
     merchant_groups:CUBE_2027_H1.groups,
     reward_rules:expired?[]:CUBE_2027_H1.rules.filter(r=>!r.requires||r.requires.user_level===(card.user_profile?.user_level||card.assumptions?.user_level)),
-    payment_dictionary:{supported_default:['physical_card','apple_pay','line_pay','allpay','pxpay']}
+    payment_dictionary:{supported_default:['physical_card','apple_pay','line_pay','allpay','pxpay','my_famipay','formosa_pay']}
   };
 }
 
@@ -474,7 +476,7 @@ const CUBE_TRANSACTION_CONDITIONS = [
  {id:'formosa_web',merchants:['台塑購物網'],excluded:['third_party_gateway'],note:'台塑購物網不含綠界、藍新、91APP等第三方金流。'},
  {id:'allpay',merchants:['全聯福利中心','全聯','大全聯','全支付國內合作通路'],excluded:['tax','bill','cross_border','stored_value','wallet_topup','donation','ride_code','tobacco_alcohol','agency_sale','infant_formula','paper_voucher','electronic_ticket','welfare_card','excluded_item'],note:'全支付方案排除繳稅繳費、跨境、儲值、捐款、乘車碼、菸酒、代收代售、指定奶粉、禮券、福利卡及公告排除商品。'}
 ];
-const CUBE_EXCLUDED_TYPES=['gift','agency_sale','paper_voucher','electronic_ticket'];
+const CUBE_EXCLUDED_TYPES=['gift','agency_sale','paper_voucher'];
 function cubeTransactionConditions(merchant){
   return CUBE_TRANSACTION_CONDITIONS.filter(c=>c.merchants.some(m=>normMerchant(m)===normMerchant(merchant)));
 }

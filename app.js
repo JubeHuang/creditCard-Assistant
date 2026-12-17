@@ -52,7 +52,7 @@ const ALL_MERCHANTS=getAllMerchants();
 
 // Keep the buttons and automatic recommendations on the same country policy.
 const PAYMENTS_BY_COUNTRY = {
-  TW: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay', 'fullpay', 'allpay', 'pxpay'],
+  TW: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay', 'fullpay', 'allpay', 'pxpay', 'my_famipay', 'formosa_pay'],
   JP: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay_plus', 'paypay'],
   KR: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay_plus'],
 };
@@ -61,6 +61,9 @@ function isPaymentAvailableInCountry(pm, country) {
 }
 
 function isPaymentAllowed(pm, merchant, card) {
+  if(pm==='my_famipay'||pm==='formosa_pay') {
+    return card.cube_version==='2027-h1'&&!card.cube_expired&&Boolean(merchant)&&merchantInGroup(merchant,card,pm==='my_famipay'?'cube_family':'cube_formosa_fuel');
+  }
   if(pm==='allpay'||pm==='pxpay') {
     if(card.cube_version!=='2027-h1'||card.cube_expired) return false;
     return Boolean(merchant)&&merchantInGroup(merchant,card,pm==='allpay'?'cube_allpay':'cube_pxpay');
@@ -177,7 +180,7 @@ function calcRewardForCard(card, ctx, fxRate) {
   const _allowedPayments = ctx.payments
     ? ctx.payments.filter(pm => isPaymentAvailableInCountry(pm, ctx.country) && isPaymentAllowed(pm, ctx.merchant, card))
     : null;
-  if (ctx.payments && _allowedPayments.length === 0 && (ctx.merchant || ctx.payments.some(pm=>pm==='allpay'||pm==='pxpay'))) {
+  if (ctx.payments && _allowedPayments.length === 0 && (ctx.merchant || ctx.payments.some(pm=>['allpay','pxpay','my_famipay','formosa_pay'].includes(pm)))) {
     return {
       card,
       amountTWD: ctx.currency === 'TWD' ? ctx.amount : ctx.amount * fxRate,
@@ -215,7 +218,7 @@ function calcRewardForCard(card, ctx, fxRate) {
       if(r.cube_specified && ctx.cubePlan && ctx.cubePlan!=='auto' && r.scope?.plan!==ctx.cubePlan) return false;
       // Small-payment processing excludes general rewards; specified rewards still follow plan terms.
       if(r.cube_specified && ctx.cubeIneligibleAccount) return false;
-      if(!r.cube_specified && ctx.cubeSmallPayment) return false;
+      if((!r.cube_specified || r.scope?.plan==='fixed') && ctx.cubeSmallPayment) return false;
       if(r.cube_specified && (ctx.installment || ctx.cubeExcludedSpecified)) return false;
       if(ctx.cubeExcludedAllRewards || ctx.cubeIneligibleAccount) return false;
     }
@@ -435,6 +438,8 @@ const PAY_NAMES = {
   fullpay: '全盈+Pay',
   allpay:'全支付',
   pxpay:'PX Pay',
+  my_famipay:'My FamiPay',
+  formosa_pay:'台塑石油Pay',
   paypay: 'PayPay',
 };
 
