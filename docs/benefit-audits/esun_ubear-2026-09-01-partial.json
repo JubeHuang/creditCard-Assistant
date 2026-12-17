@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "card_id": "esun_ubear",
+  "period": {
+    "from": "2026-09-01",
+    "until": "2027-02-28"
+  },
+  "checked_on": "2026-12-17",
+  "status": "partial",
+  "reviewer": "未完成",
+  "sources": [
+    {
+      "id": "main",
+      "url": "https://event.esunbank.com.tw/credit/ubear/card.html",
+      "section": "卡片優惠、一般消費、網路消費、數位訂閱、官方算例",
+      "status": "partial",
+      "retrieval": "已閱官方網頁可見文字；尚非完整圖文查核",
+      "archive": "docs/benefit-audits/evidence/esun_ubear-2026-12-17-visible-text.md"
+    },
+    {
+      "id": "mobile",
+      "url": "https://www.esunbank.com/zh-tw/personal/credit-card/intro/bank-card/u-bear?tabid=tab02",
+      "section": "常見網路消費清單",
+      "status": "partial",
+      "retrieval": "已閱官方網頁可見文字；尚非完整圖文查核",
+      "archive": "docs/benefit-audits/evidence/esun_ubear-2026-12-17-visible-text.md"
+    },
+    {
+      "id": "common",
+      "url": "https://event.esunbank.com.tw/credit/notice/index.html",
+      "section": "2026-12-01不回饋公告",
+      "status": "partial",
+      "retrieval": "已閱官方網頁可見文字；尚非完整圖文查核",
+      "archive": "docs/benefit-audits/evidence/esun_ubear-2026-12-17-visible-text.md"
+    }
+  ],
+  "images": [
+    {
+      "name": "discount_1.svg",
+      "url": "https://event.esunbank.com.tw/credit/ubear/img/discount_1.svg",
+      "section": "一般消費",
+      "status": "blocked",
+      "retrieval": "工具無法取得",
+      "classification": "unknown",
+      "evidence": "docs/benefit-audits/evidence/esun_ubear-2026-12-17-visible-text.md",
+      "review_notes": "工具回傳無法存取SVG，未檢視。"
+    },
+    {
+      "name": "discount_3.svg",
+      "url": "https://event.esunbank.com.tw/credit/ubear/img/discount_3.svg",
+      "section": "網路消費",
+      "status": "blocked",
+      "retrieval": "工具無法取得",
+      "classification": "unknown",
+      "evidence": "docs/benefit-audits/evidence/esun_ubear-2026-12-17-visible-text.md",
+      "review_notes": "工具回傳無法存取SVG，未檢視。"
+    }
+  ],
+  "image_inventory_complete": false,
+  "checklist": {
+    "official_sources": "partial",
+    "official_text_archive": "partial",
+    "embedded_images": "blocked",
+    "old_new_diff": "partial",
+    "merchant_rates_exclusions": "partial",
+    "official_examples_tests": "partial",
+    "unknowns_flagged": "complete",
+    "regression_tests": "partial",
+    "independent_review": "pending"
+  },
+  "findings": [
+    {
+      "id": "rounding",
+      "source": "main",
+      "section": "網路消費官方算例",
+      "summary": "逐筆各回饋項目無條件捨去；兩筆共202元。",
+      "code": "app.js: calcRewardForCard",
+      "test": "U Bear official Shopee example; U Bear official LINE Pay example",
+      "status": "complete"
+    },
+    {
+      "id": "mobile",
+      "source": "mobile",
+      "section": "常見網路消費清單",
+      "summary": "新增全支付及全盈+Pay，加碼與網購共用；實體Apple Pay無網購加碼。",
+      "code": "cards.js; app.js",
+      "test": "U Bear 全支付; U Bear 全盈+Pay; U Bear offline Apple Pay not online bonus",
+      "status": "complete"
+    },
+    {
+      "id": "subscription",
+      "source": "main",
+      "section": "指定數位訂閱",
+      "summary": "補Google One及Google Services名稱，維持10%上限100。第三方代扣辨識仍待補。",
+      "code": "cards.js: ubear_streaming",
+      "test": "U Bear Google One direct",
+      "status": "partial"
+    }
+  ],
+  "open_issues": [
+    {
+      "id": "images",
+      "section": "權益圖片",
+      "detail": "原始SVG無法取得，其他圖像及背景尚未建立完整清單。",
+      "code": "app.js / cards.js / cardBenefitOverrides.js",
+      "status": "open",
+      "resolution": ""
+    },
+    {
+      "id": "merchant",
+      "section": "指定消費及交易排除",
+      "detail": "商家比對仍有部分字串推定，未完整核對實際請款名稱、第三方代扣、其他未支援行動支付及逐項例外。",
+      "code": "app.js / cards.js / cardBenefitOverrides.js",
+      "status": "open",
+      "resolution": ""
+    },
+    {
+      "id": "historical",
+      "section": "新舊權益比較",
+      "detail": "未取得獨立舊期完整官方存檔；本期有效日及費率已確認。",
+      "code": "app.js / cards.js / cardBenefitOverrides.js",
+      "status": "open",
+      "resolution": ""
+    },
+    {
+      "id": "scope",
+      "section": "帳務情境",
+      "detail": "一般消費排除、特店分期例外、已用額度、退款與完整資格層級尚未逐項驗證。使用者已要求不新增獨立小額支付欄位；此決定不等於免除銀行規則查核。",
+      "code": "app.js / cards.js / cardBenefitOverrides.js",
+      "status": "open",
+      "resolution": ""
+    }
+  ],
+  "official_examples": [
+    {
+      "source": "main",
+      "section": "網路消費舉例1",
+      "summary": "6666元及133元分別199元、3元。",
+      "status": "complete",
+      "test": "U Bear official Shopee example; U Bear official LINE Pay example",
+      "reason": ""
+    },
+    {
+      "source": "main",
+      "section": "網路消費舉例2",
+      "summary": "僅電子帳單資格的官方算例未覆蓋；固定持卡資格為兩者皆完成。",
+      "status": "blocked",
+      "test": "待補或取得明確範圍核准",
+      "reason": ""
+    }
+  ],
+  "regression": {
+    "status": "partial",
+    "tested_commit": "8ae62b91df33cf10b99de1411fc160ce9e79f63c",
+    "run_url": "https://github.com/JubeHuang/creditCard-Assistant/actions/runs/50007093401",
+    "note": "已執行本次程式回歸與新增案例；GitHub CI 尚待確認；不是完整資料查核。"
+  },
+  "reviewed_on": "",
+  "no_images_reason": ""
+}

@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "card_id": "taishin_richart",
+  "period": {
+    "from": "2027-01-01",
+    "until": "2027-12-31"
+  },
+  "checked_on": "2026-12-17",
+  "status": "partial",
+  "reviewer": "未完成",
+  "sources": [
+    {
+      "id": "main",
+      "url": "https://web.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/ab46dfa7-5d88-11f1-b50f-0050568c09e3",
+      "section": "切換刷、回饋計算及各方案注意事項",
+      "status": "partial",
+      "retrieval": "已閱官方網頁可見文字；尚非完整圖文查核",
+      "archive": "docs/benefit-audits/evidence/taishin_richart-2026-12-17-visible-text.md"
+    },
+    {
+      "id": "2027",
+      "url": "https://mkp.taishinbank.com.tw/TsCms/marketing/expose/WM_20260916154436415/index.html",
+      "section": "2027七大方案權益公告",
+      "status": "partial",
+      "retrieval": "已閱官方網頁可見文字；尚非完整圖文查核",
+      "archive": "docs/benefit-audits/evidence/taishin_richart-2026-12-17-visible-text.md"
+    },
+    {
+      "id": "common",
+      "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/rights/notice/restricteditems/",
+      "section": "權益不回饋消費項目",
+      "status": "partial",
+      "retrieval": "已閱官方網頁可見文字；尚非完整圖文查核",
+      "archive": "docs/benefit-audits/evidence/taishin_richart-2026-12-17-visible-text.md"
+    }
+  ],
+  "images": [
+    {
+      "name": "COCKTAIL.png",
+      "url": "https://web.taishinbank.com.tw/TSB/export/sites/TSB/images/creditcard/COCKTAIL.png",
+      "section": "Chill刷分類",
+      "status": "complete",
+      "retrieval": "網頁圖片實際呈現並目視",
+      "classification": "decorative",
+      "evidence": "docs/benefit-audits/evidence/taishin_richart-2026-12-17-visible-text.md",
+      "review_notes": "已檢視，為雞尾酒圖示，無文字或權益資訊；本紀錄僅涵蓋該圖。"
+    }
+  ],
+  "image_inventory_complete": false,
+  "checklist": {
+    "official_sources": "partial",
+    "official_text_archive": "partial",
+    "embedded_images": "blocked",
+    "old_new_diff": "partial",
+    "merchant_rates_exclusions": "partial",
+    "official_examples_tests": "partial",
+    "unknowns_flagged": "complete",
+    "regression_tests": "partial",
+    "independent_review": "pending"
+  },
+  "findings": [
+    {
+      "id": "cap",
+      "source": "main",
+      "section": "三、消費回饋 1(2)C及2(1)",
+      "summary": "指定消費與保費共用信用額度加30萬；程式接受可選額度資料，UI不新增欄位，預設完整額度估算。",
+      "code": "app.js: calcRewardForCard",
+      "test": "Richart cap overflow; Richart cap exhausted",
+      "status": "partial"
+    },
+    {
+      "id": "payments",
+      "source": "main",
+      "section": "三、消費回饋 1(3)及(4)",
+      "summary": "超商LINE Pay排除、台新Pay例外、LINE Pay台幣台灣限制；玩旅及Chill支付限制。",
+      "code": "app.js",
+      "test": "Richart official example 7-11 LINE Pay; Richart official example 7-11 Taishin Pay",
+      "status": "partial"
+    },
+    {
+      "id": "round",
+      "source": "main",
+      "section": "二、回饋方式",
+      "summary": "逐筆回饋總額無條件捨去至整數點。",
+      "code": "app.js",
+      "test": "Richart fractional reward",
+      "status": "complete"
+    },
+    {
+      "id": "period",
+      "source": "2027",
+      "section": "2027七大刷",
+      "summary": "常態七大方案及Chill到期。",
+      "code": "cardBenefitOverrides.js",
+      "test": "Richart Chill 2026; Richart Chill expired",
+      "status": "complete"
+    }
+  ],
+  "open_issues": [
+    {
+      "id": "images",
+      "section": "權益圖卡",
+      "detail": "僅檢視一個分類圖示，其他圖卡、SVG、背景及行銷活動素材尚未完整清查。",
+      "code": "app.js / cards.js / cardBenefitOverrides.js",
+      "status": "open",
+      "resolution": ""
+    },
+    {
+      "id": "merchants",
+      "section": "七方案特店條件",
+      "detail": "尚須逐店比對品項、MCC、收單、分店、LINEGO特殊支付、餐飲、海外及保費完整例外。",
+      "code": "app.js / cards.js / cardBenefitOverrides.js",
+      "status": "open",
+      "resolution": ""
+    },
+    {
+      "id": "plan",
+      "section": "方案選擇",
+      "detail": "現行單筆最佳方案不代表全日可疊加；固定方案與官方一日多筆算例、假日曆尚未完整建模。",
+      "code": "app.js / cards.js / cardBenefitOverrides.js",
+      "status": "open",
+      "resolution": ""
+    },
+    {
+      "id": "cap",
+      "section": "額度與排除",
+      "detail": "已支援一般消費超額試算；超額且一般消費排除的特店、保費資格、取整細節仍待驗證。",
+      "code": "app.js / cards.js / cardBenefitOverrides.js",
+      "status": "open",
+      "resolution": ""
+    },
+    {
+      "id": "history",
+      "section": "舊新權益差異",
+      "detail": "2026舊版及2027完整圖文、活動限制尚未逐項存檔對照。",
+      "code": "app.js / cards.js / cardBenefitOverrides.js",
+      "status": "open",
+      "resolution": ""
+    }
+  ],
+  "official_examples": [
+    {
+      "source": "main",
+      "section": "三、消費回饋 1(3) 舉例3",
+      "summary": "7-11台新Pay 3.8%，LINE Pay零回饋。",
+      "status": "complete",
+      "test": "Richart official example 7-11 LINE Pay; Richart official example 7-11 Taishin Pay",
+      "reason": ""
+    },
+    {
+      "source": "main",
+      "section": "三、消費回饋 1(2)A",
+      "summary": "高鐵及百貨同日依最後方案；未完成固定方案及多筆情境測試。",
+      "status": "blocked",
+      "test": "待補",
+      "reason": ""
+    }
+  ],
+  "regression": {
+    "status": "partial",
+    "tested_commit": "8ae62b91df33cf10b99de1411fc160ce9e79f63c",
+    "run_url": "https://github.com/JubeHuang/creditCard-Assistant/actions/runs/50007093401",
+    "note": "已執行本次程式回歸與新增案例；GitHub CI 尚待確認；不是完整資料查核。"
+  },
+  "reviewed_on": "",
+  "no_images_reason": ""
+}
