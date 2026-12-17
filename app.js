@@ -229,7 +229,7 @@ function searchMerchants(query, date = new Date()) {
 
 // Keep the buttons and automatic recommendations on the same country policy.
 const PAYMENTS_BY_COUNTRY = {
-  TW: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay', 'fullpay', 'allpay', 'pxpay', 'my_famipay', 'formosa_pay', 'jkopay'],
+  TW: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay', 'fullpay', 'allpay', 'pxpay', 'jkopay'],
   JP: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay_plus', 'paypay'],
   KR: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay_plus'],
 };
@@ -242,7 +242,7 @@ function isPaymentAllowed(pm, merchant, card) {
   if(pm==='my_famipay'||pm==='formosa_pay') {
     return card.cube_version==='2027-h1'&&!card.cube_expired&&Boolean(merchant)&&merchantInGroup(merchant,card,pm==='my_famipay'?'cube_family':'cube_formosa_fuel');
   }
-  if(pm==='allpay' && card.card_id==='esun_ubear') return true;
+  if(pm==='allpay' && card.card_id==='esun_ubear') return Boolean(merchant);
   if(pm==='allpay'||pm==='pxpay') {
     if(card.cube_version!=='2027-h1'||card.cube_expired) return false;
     return Boolean(merchant)&&merchantInGroup(merchant,card,pm==='allpay'?'cube_allpay':'cube_pxpay');
@@ -381,6 +381,7 @@ function calcRewardForCard(card, ctx, fxRate) {
       effectiveRate: 0,
       ruleDetails: [],
       notes: [{ type: 'warning', text: '此通路不支援這張卡' }],
+      paymentIneligible: true,
       needsPlanSwitch: false,
       fxFee: 0,
       usedPayments: ctx.payments,
@@ -878,6 +879,10 @@ function calculate() {
     return;
   }
 
+  if (!merchant && specifiedPayments.length > 0 && specifiedPayments.every(pm => ['allpay','pxpay'].includes(pm))) {
+    showError('請輸入消費商家，以確認全支付或 PX Pay 的適用回饋。');
+    return;
+  }
   let fxRate = 1;
   if (currency !== 'TWD') {
     fxRate = parseFloat(document.getElementById('fx-rate').value);
@@ -901,6 +906,7 @@ function calculate() {
       let best = null;
       for (const pm of ctx.payments) {
         const r = calcRewardForCard(card, { ...ctx, payments: [pm] }, fxRate);
+        if (r.paymentIneligible) continue;
         if (!best || r.netRewardTWD > best.netRewardTWD) {
           best = { ...r, suggestedPayment: pm };
         }
@@ -911,10 +917,14 @@ function calculate() {
     }
   });
 
-  results.sort((a, b) => b.netRewardTWD - a.netRewardTWD);
-
-  const top3 = results.slice(0, 3);
-  renderResults(top3, ctx, amountTWD, results);
+  const eligibleResults = results.filter(r => r && !r.paymentIneligible);
+  eligibleResults.sort((a, b) => b.netRewardTWD - a.netRewardTWD);
+  if (!eligibleResults.length || eligibleResults[0].netRewardTWD <= 0) {
+    showError(eligibleResults.length ? '目前沒有正回饋的信用卡，請確認消費條件。' : '目前沒有符合所選支付方式及商家條件的信用卡。');
+    return;
+  }
+  const top3 = eligibleResults.slice(0, 3);
+  renderResults(top3, ctx, amountTWD, eligibleResults);
 }
 
 function showError(msg) {
