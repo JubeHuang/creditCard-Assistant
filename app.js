@@ -159,7 +159,7 @@ function getSpendingLimitNotes(ruleDetails) {
     const labels = [...new Set(rules.map(rule => rule.display_name || (rule.description || '加碼回饋').split('（')[0]))].join('／');
     const period = periods[first.cap.period] || '活動期間';
     const shared = first.shared_cap_group ? '；與其他適用通路共用額度' : '';
-    return { type: 'info', text: `${labels}：${period}回饋上限 NT${format(first.cap.max_reward_twd)}；可刷金額約 NT${format(limit)}${shared}` };
+    return { type: 'info', text: `${labels}：${period}回饋上限 NT$${format(first.cap.max_reward_twd)}；可刷金額約 NT$${format(limit)}${shared}` };
   });
   notes.push({ type: 'info', text: '可刷金額指用完完整回饋額度所需的消費金額，外幣以折合台幣計；未扣除本期已使用額度。' });
   if (ruleDetails.some(({ rule }) => !rule.cap)) {
