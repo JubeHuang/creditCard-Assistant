@@ -71,7 +71,7 @@ test('page initializes and calculates without a holiday input', () => {
 
 test('country changes show exactly the requested payments and clear hidden selections', () => {
   const expected = {
-    TW: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay', 'fullpay'],
+    TW: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay', 'fullpay', 'allpay', 'pxpay', 'my_famipay', 'formosa_pay'],
     JP: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay_plus', 'paypay'],
     KR: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay_plus'],
   };
@@ -154,4 +154,198 @@ test('Korean Pay+ merchants are searchable and use the existing country/payment 
     assert.equal(result.notes.some(n => n.text.includes('韓國台新Pay+合作店家')), eligible);
     if (eligible) { assert.equal(result.netRewardTWD, 38); assert.equal(result.fxFee, 0); }
   }
+});
+
+function cubeQuote(merchant, transactionDate, overrides={}) {
+  const ctx={amount:1000,currency:'TWD',country:'TW',channel:'online',merchant,payments:['physical_card'],transactionDate,...overrides};
+  return run("calcRewardForCard(CARDS.find(c=>c.card_id==='cathay_cube'),"+JSON.stringify(ctx)+",1)");
+}
+test('CUBE date boundaries use Taipei midnight, retain 2026, expire 2027 H1',()=>{
+  assert.equal(cubeQuote('淘寶','2026-12-31').netRewardTWD,30);
+  assert.equal(cubeQuote('淘寶','2027-01-01').netRewardTWD,3);
+  assert.equal(cubeQuote('Booking.com','2026-12-31T15:59:59Z').netRewardTWD,30);
+  assert.equal(cubeQuote('Booking.com','2026-12-31T16:00:00Z').netRewardTWD,3);
+  assert.equal(cubeQuote('ChatGPT','2027-06-30').netRewardTWD,30);
+  assert.equal(cubeQuote('ChatGPT','2027-07-01').netRewardTWD,0);
+  assert.match(run("JSON.stringify(CARDS.find(c=>c.card_id==='cathay_cube'))"),/淘寶/);
+  assert.equal(run("getAllMerchants('2027-01-01')['淘寶']?.includes('CUBE 卡')||false"),false);
+  assert.equal(run("getAllMerchants('2027-01-01')['東橫INN'].includes('CUBE 卡')"),true);
+});
+test('CUBE merchant changes, channel restrictions and non-stacking plans',()=>{
+  for(const m of ['淘寶','天貓','Booking.com','Airbnb','Hotels.com','Expedia','IKEA 宜家家居','TAIL','臺鐵','iRent','和運租車','拓元售票']) assert.equal(cubeQuote(m,'2027-01-01').netRewardTWD,3,m);
+  for(const m of ['ChatGPT','Claude','HBO Max','Agoda','Trip.com','東橫INN','台灣高鐵']) assert.equal(cubeQuote(m,'2027-01-01').netRewardTWD,30,m);
+  assert.ok(cubeQuote('Uber Eats','2027-01-01').notes.some(n=>n.text.includes('樂饗購')));
+  const family=cubeQuote('全家','2027-01-01',{channel:'offline'});
+  assert.equal(family.netRewardTWD,20);assert.equal(family.ruleDetails.length,1);
+  assert.equal(cubeQuote('7-11','2027-01-01',{channel:'offline'}).netRewardTWD,20);
+  assert.equal(cubeQuote('7-11','2027-01-01',{channel:'offline',payments:['line_pay']}).netRewardTWD,0);
+  assert.equal(cubeQuote('7-11','2027-01-01').netRewardTWD,0);
+  assert.equal(cubeQuote('LOPIA','2027-01-01',{channel:'offline'}).netRewardTWD,20);
+  assert.equal(cubeQuote('Netflix','2027-01-01',{payments:['line_pay']}).netRewardTWD,3);
+  assert.equal(cubeQuote('Netflix','2027-01-01',{installment:true}).netRewardTWD,3);
+  assert.equal(cubeQuote('SUICA','2027-01-01',{payments:['apple_pay']}).netRewardTWD,30);
+});
+test('CUBE 全支付 / PX Pay distinct from 全盈+Pay',()=>{
+  for(const payment of ['allpay','pxpay']){
+    const result=cubeQuote('全聯','2027-01-01',{channel:'offline',payments:[payment]});
+    assert.equal(result.netRewardTWD,20);assert.ok(result.notes.some(n=>n.text.includes('全支付')));
+  }
+  assert.equal(cubeQuote('大全聯','2027-01-01',{channel:'offline',payments:['pxpay']}).netRewardTWD,0);
+  assert.equal(cubeQuote('大全聯','2027-01-01',{channel:'offline',payments:['allpay']}).netRewardTWD,20);
+  for(const payment of ['fullpay','physical_card','line_pay']) assert.equal(cubeQuote('全聯','2027-01-01',{channel:'offline',payments:[payment]}).netRewardTWD,0);
+  assert.equal(run("calcWithBestPayment(CARDS.find(c=>c.card_id==='cathay_cube'),{amount:1000,currency:'TWD',country:'TW',channel:'offline',merchant:'全聯',payments:null,transactionDate:'2027-01-01'},1).suggestedPayment"),'allpay');
+});
+test('CUBE March 1 cap, partial overflow, excluded base',()=>{
+  const known={cubeCreditLimitTWD:100000,cubeMonthlySpecifiedSpendTWD:299500};
+  assert.equal(cubeQuote('ChatGPT','2027-02-28',known).netRewardTWD,30);
+  assert.equal(cubeQuote('ChatGPT','2027-03-01',known).netRewardTWD,17);
+  assert.equal(cubeQuote('ChatGPT','2027-03-01',{...known,cubeMonthlySpecifiedSpendTWD:300000}).netRewardTWD,3);
+  assert.equal(cubeQuote('7-11','2027-03-01',{...known,channel:'offline'}).netRewardTWD,10);
+  assert.ok(cubeQuote('ChatGPT','2027-03-01').notes.some(n=>n.text.includes('未填永久信用額度')));
+  assert.ok(cubeQuote('ChatGPT','2027-02-28').notes.some(n=>n.text.includes('500,000')));
+  assert.ok(cubeQuote('ChatGPT','2027-03-01').notes.some(n=>n.text.includes('200,000')));
+});
+test('CUBE foreign offline and fixed plan are distinct',()=>{
+  assert.equal(cubeQuote('任意海外實體店','2027-01-01',{country:'JP',channel:'offline'}).netRewardTWD,15);
+  assert.equal(cubeQuote('任意海外實體店','2027-01-01',{country:'JP',channel:'offline',cubePlan:'fixed'}).netRewardTWD,10);
+  assert.equal(cubeQuote('ChatGPT','2027-01-01',{cubePlan:'fixed'}).netRewardTWD,12);
+  assert.equal(cubeQuote('任意店家','2027-01-01').netRewardTWD,3);
+  assert.equal(cubeQuote('保費','2027-01-01',{cubePlan:'fixed'}).netRewardTWD,3);
+});
+
+test('CUBE official 2026-12-15 cap notice p2-3: exhausted, raised limit, two purchases',()=>{
+  // Merchant used as a representative qualifying Level 2 specified purchase;
+  // the bank example states that the overflow is eligible general spending.
+  const quote=(date,amount,limit,spent)=>cubeQuote('ChatGPT',date,{amount,cubeCreditLimitTWD:limit,cubeMonthlySpecifiedSpendTWD:spent}).netRewardTWD;
+  assert.equal(quote('2027-03-30',100000,800000,1000000),300);
+  const first=quote('2027-03-31',300000,1300000,1100000);
+  const second=quote('2027-03-31',300000,1300000,1400000);
+  assert.equal(first,9000);
+  assert.equal(second,3600);
+  assert.equal(first+second,12600);
+  // April purchase, with externally supplied April cumulative amount of zero.
+  // Does NOT test automatic cross-month refund accounting.
+  assert.equal(quote('2027-04-06',300000,1300000,0),9000);
+});
+test('CUBE pre-March estimates warn about month-end check and bank consumption date takes precedence',()=>{
+  const known={cubeCreditLimitTWD:100000,cubeMonthlySpecifiedSpendTWD:299500};
+  const jan=cubeQuote('ChatGPT','2027-02-28',known);
+  assert.ok(jan.notes.some(n=>n.text.includes('月底信用額度檢核')));
+  assert.equal(cubeQuote('ChatGPT','2027-02-28',{...known,consumptionDate:'2027-03-01'}).netRewardTWD,17);
+  assert.equal(cubeQuote('淘寶','2026-12-31',{consumptionDate:'2027-01-01'}).netRewardTWD,3);
+});
+test('CUBE verified branch names and explicitly excluded transactions',()=>{
+  for(const merchant of ['LaLaport','LaLaport其他分店','MITSUI OUTLET PARK','Max'])assert.equal(cubeQuote(merchant,'2027-03-01').netRewardTWD,3,merchant);
+  for(const merchant of ['LaLaport南港','LaLaport台中','MITSUI OUTLET PARK 林口','HBO Max'])assert.equal(cubeQuote(merchant,'2027-03-01').netRewardTWD,30,merchant);
+  assert.equal(cubeQuote('PChome','2027-03-01',{cubeExcludedSpecified:true}).netRewardTWD,3);
+  assert.equal(cubeQuote('PChome','2027-03-01',{cubeExcludedAllRewards:true}).netRewardTWD,0);
+  assert.equal(cubeQuote('全聯','2027-03-01',{payments:['allpay'],cubeExcludedAllRewards:true}).netRewardTWD,0);
+});
+
+test('CUBE common terms 2-3,7 official examples: final plan and rounded points',()=>{
+  const travel=cubeQuote('雄獅旅遊','2027-01-10',{amount:1800,cubePlan:'le_savor'});
+  assert.equal(travel.netRewardTWD,5);
+  const shopping=cubeQuote('新光三越','2027-01-10',{amount:3000,cubePlan:'le_savor',channel:'offline'});
+  assert.equal(shopping.netRewardTWD,90);
+  assert.equal(shopping.needsPlanSwitch,false);
+  const agoda=cubeQuote('Agoda','2027-01-20',{amount:5000,authorizationDate:'2027-01-15',consumptionDate:'2027-01-20',cubePlan:'fun_travel'});
+  assert.equal(agoda.netRewardTWD,150);
+  assert.ok(agoda.notes.some(n=>n.text.includes('授權日與消費日不同')));
+  assert.equal(cubeQuote('Agoda','2027-01-20',{amount:5000,cubePlan:'le_savor'}).netRewardTWD,15);
+  assert.ok(cubeQuote('ChatGPT','2027-03-01').notes.some(n=>n.text.includes('每日限切換一次')));
+});
+test('CUBE common terms 4,12,14-15,17,19: exclusions and cross-border fee',()=>{
+  for(const m of ['國泰人壽躉繳保費','國泰人壽投資型保費','國泰人壽利率變動型年金保費','信用卡年費','帳單分期','醫療費','國泰不動產租金代收'])assert.equal(cubeQuote(m,'2027-03-01').netRewardTWD,0,m);
+  assert.equal(cubeQuote('保費','2027-03-01').netRewardTWD,3);
+  assert.equal(cubeQuote('ChatGPT','2027-03-01',{installment:true}).netRewardTWD,3);
+  assert.equal(cubeQuote('ChatGPT','2027-03-01',{payments:['line_pay']}).netRewardTWD,3);
+  assert.equal(cubeQuote('ChatGPT','2027-03-01',{cubeIneligibleAccount:true}).netRewardTWD,0);
+  assert.equal(cubeQuote('任意小額支付店家','2027-03-01',{cubeSmallPayment:true}).netRewardTWD,0);
+  assert.equal(cubeQuote('全家','2027-03-01',{channel:'offline',cubeSmallPayment:true,cubePlan:'selected'}).netRewardTWD,20);
+  assert.equal(cubeQuote('ChatGPT','2027-03-01',{cubeCrossBorder:true}).fxFee,15);
+  assert.equal(cubeQuote('ChatGPT','2027-03-01',{cubeCrossBorder:true}).netRewardTWD,15);
+  assert.equal(cubeQuote('ChatGPT','2027-03-01',{currency:'USD'}).fxFee,15);
+  assert.equal(cubeQuote('任意網店','2027-03-01',{cubeCrossBorder:true}).ruleDetails.some(d=>d.rule.scope.plan==='fun_travel'),false);
+});
+
+test('CUBE visible merchant restrictions: explicit exclusions across six plans',()=>{
+  const date='2027-03-01';
+  const q=(m,kind,more={})=>cubeQuote(m,date,{cubeTransactionType:kind,...more});
+  for(const [m,kind,more] of [
+    ['PChome','stored_value',{}],['小樹購','electronic_ticket',{}],['酷澎','non_taiwan_merchant',{}],
+    ['新光三越','independent_counter',{channel:'offline'}],['國內餐飲','meal_voucher',{}],
+    ['Uber','airport_transfer',{}],['中華航空','airline_non_ticket',{}],['東橫INN','package',{}],
+    ['雄獅旅行社','franchise',{}],['車麻吉','fuel',{}],['車麻吉','charging',{}],['uTagGo','monthly_parking',{}],
+    ['台塑石油加油站','wallet_topup',{channel:'offline'}],['統一速邁樂','wrong_branch',{channel:'offline'}],
+    ['台塑生醫','third_party_gateway',{channel:'offline'}],['台塑生醫','eligible',{channel:'online'}],
+    ['全聯','tobacco_alcohol',{payments:['allpay'],channel:'offline'}],['大全聯','infant_formula',{payments:['allpay'],channel:'offline'}],
+  ]) {
+    const r=q(m,kind,more);assert.ok(!r.ruleDetails.some(d=>d.rule.cube_specified),m+' '+kind);
+  }
+  assert.equal(q('全聯','tobacco_alcohol',{payments:['allpay'],channel:'offline'}).netRewardTWD,0);
+  assert.equal(q('大全聯','eligible',{payments:['allpay'],channel:'offline',cubeCrossBorder:true}).netRewardTWD,0);
+  assert.equal(q('PChome','eligible').netRewardTWD,30);
+  assert.equal(q('中華航空','eligible').netRewardTWD,30);
+  assert.equal(q('車麻吉','eligible').netRewardTWD,20);
+  assert.equal(q('台塑生醫','eligible',{channel:'offline'}).netRewardTWD,20);
+  assert.equal(q('全聯','eligible',{payments:['allpay'],channel:'offline'}).netRewardTWD,20);
+  assert.equal(q('Agoda','preauthorization').netRewardTWD,0);
+  assert.ok(q('中華航空','unknown').notes.some(n=>n.text.includes('條件式估算')));
+  assert.ok(q('U-POWER','unknown').notes.some(n=>n.text.includes('綠界')));
+  assert.equal(q('酷澎','eligible',{country:'KR'}).ruleDetails.some(d=>d.rule.cube_specified),false);
+});
+
+test('CUBE explicitly allowed payment exceptions do not extend to other plans',()=>{
+  assert.equal(cubeQuote('全家','2027-03-01',{channel:'offline',payments:['my_famipay'],cubePlan:'selected'}).netRewardTWD,20);
+  assert.equal(cubeQuote('全家','2027-03-01',{channel:'offline',payments:['my_famipay'],cubePlan:'formosa'}).netRewardTWD,0);
+  assert.equal(cubeQuote('台塑石油加油站','2027-03-01',{channel:'offline',payments:['formosa_pay']}).netRewardTWD,20);
+  assert.equal(cubeQuote('台塑石油加油站','2027-03-01',{channel:'offline',payments:['formosa_pay'],cubeTransactionType:'stored_value'}).ruleDetails.some(d=>d.rule.cube_specified),false);
+  assert.equal(cubeQuote('台塑生醫','2027-03-01',{channel:'offline',payments:['formosa_pay']}).netRewardTWD,0);
+  assert.equal(cubeQuote('KKday','2027-03-01',{cubeTransactionType:'electronic_ticket'}).netRewardTWD,30);
+  assert.equal(cubeQuote('任意小額支付店家','2027-03-01',{cubeSmallPayment:true,cubePlan:'fixed'}).netRewardTWD,0);
+});
+
+test('CUBE common third-party gateway exclusions and charging exception',()=>{
+  const q=(m,kind,more={})=>cubeQuote(m,'2027-03-01',{cubeTransactionType:kind,...more});
+  for(const m of ['ChatGPT','中華航空','新光三越','U-POWER'])assert.ok(!q(m,'third_party_gateway').ruleDetails.some(d=>d.rule.cube_specified),m);
+  assert.equal(q('ChatGPT','third_party_qr').netRewardTWD,3);
+  for(const m of ['U-POWER','EVOASIS','EVALUE','iCharging'])assert.equal(q(m,'approved_charging_gateway').netRewardTWD,20,m);
+  assert.equal(q('ChatGPT','approved_charging_gateway').netRewardTWD,3);
+  assert.ok(!q('全聯','eligible',{payments:['allpay'],channel:'offline',currency:'USD'}).ruleDetails.some(d=>d.rule.cube_specified));
+});
+
+test('CUBE quick comparison has only cross-border input; defaults to automatic plan and eligible estimate',()=>{
+  for(const id of ['cube-credit-limit','cube-monthly-spend','cube-plan','cube-transaction-type','cube-small-payment','cube-installment','cube-ineligible-account','cube-excluded-specified','cube-excluded-all']){
+    assert.equal(elements[id],undefined,id);
+  }
+  assert.ok(elements['cube-cross-border']);
+  assert.match(html,/CUBE 跨境交易/);
+  const source=fs.readFileSync(path.join(root,'app.js'),'utf8');
+  assert.match(source,/cubePlan:'auto', cubeTransactionType:'unknown'/);
+  assert.doesNotMatch(source,/getElementById\('cube-(?:credit-limit|monthly-spend|plan|transaction-type|small-payment|installment|ineligible-account|excluded-specified|excluded-all)'\)/);
+  assert.equal(cubeQuote('PChome','2027-03-01',{cubePlan:'auto'}).netRewardTWD,30);
+  assert.equal(cubeQuote('PChome','2027-03-01',{cubePlan:'auto',cubeTransactionType:'electronic_ticket'}).netRewardTWD,3);
+});
+test('CUBE ranking shows purchase/payment conditions without quota or internal diagnostic notes',()=>{
+  const ctx={amount:1000,currency:'TWD',country:'TW',channel:'online',merchant:'PChome',payments:null,transactionDate:'2027-03-01',cubePlan:'auto',cubeTransactionType:'unknown'};
+  const result=run("calcWithBestPayment(CARDS.find(c=>c.card_id==='cathay_cube'),"+JSON.stringify(ctx)+",1)");
+  assert.equal(result.netRewardTWD,30);
+  assert.ok(result.notes.some(n=>n.text.includes('200,000')),'internal cap details preserved');
+  const notes=run("getRankingNotes(calcWithBestPayment(CARDS.find(c=>c.card_id==='cathay_cube'),"+JSON.stringify(ctx)+",1),"+JSON.stringify(ctx)+")");
+  const shown=notes.map(n=>n.text).join('\n');
+  assert.match(shown,/需切換方案：玩數位/);
+  assert.match(shown,/直接刷卡/);
+  assert.match(shown,/購買合格一般商品/);
+  assert.match(shown,/儲值及電子票券不適用/);
+  assert.match(shown,/每日限切換一次/);
+  assert.doesNotMatch(shown,/指定消費上限|200,000|500,000|永久信用額度|已用指定消費|月底信用額度|退款/);
+  run("(()=>{const ctx="+JSON.stringify(ctx)+";const result=calcWithBestPayment(CARDS.find(c=>c.card_id==='cathay_cube'),ctx,1);renderResults([result],ctx,1000,'TWD',1,[result]);})()");
+  assert.match(elements.results.innerHTML,/購買合格一般商品/);
+  assert.doesNotMatch(elements.results.innerHTML,/指定消費上限|200,000|永久信用額度|部分規則已達上限/);
+  const allpay={...ctx,merchant:'全聯',channel:'offline'};
+  const allpayNotes=run("getRankingNotes(calcWithBestPayment(CARDS.find(c=>c.card_id==='cathay_cube'),"+JSON.stringify(allpay)+",1),"+JSON.stringify(allpay)+")");
+  assert.ok(allpayNotes.some(n=>n.text.includes('使用 全支付 付款')));
+  assert.ok(allpayNotes.some(n=>n.text.includes('菸酒')));
+  const other=run("calcRewardForCard(CARDS.find(c=>c.card_id==='sinopac_dawho'),{amount:1000,currency:'TWD',country:'TW',channel:'online',merchant:'',payments:['physical_card']},1)");
+  assert.ok(other.notes.some(n=>n.text.includes('16,000')));
 });
