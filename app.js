@@ -237,7 +237,12 @@ function isPaymentAvailableInCountry(pm, country) {
   return (PAYMENTS_BY_COUNTRY[country] || ['apple_pay', 'physical_card']).includes(pm);
 }
 
+function isPXPayMerchant(merchant) {
+  return ['全聯','全聯福利中心','大全聯'].includes((merchant || '').trim());
+}
+
 function isPaymentAllowed(pm, merchant, card) {
+  if (pm === 'pxpay' && !isPXPayMerchant(merchant)) return false;
   if (pm === 'jkopay') return ['esun_kumamon_jpy', 'esun_ubear'].includes(card.card_id);
   if(pm==='my_famipay'||pm==='formosa_pay') {
     return card.cube_version==='2027-h1'&&!card.cube_expired&&Boolean(merchant)&&merchantInGroup(merchant,card,pm==='my_famipay'?'cube_family':'cube_formosa_fuel');
@@ -811,7 +816,8 @@ function updatePaymentAvailability() {
   koreaCheckbox.disabled = !isKorea;
   if (!isKorea) koreaCheckbox.checked = false;
   document.querySelectorAll('#payment-group .toggle').forEach(button => {
-    const available = isPaymentAvailableInCountry(button.dataset.val, country);
+    const available = isPaymentAvailableInCountry(button.dataset.val, country) &&
+      (button.dataset.val !== 'pxpay' || isPXPayMerchant(document.getElementById('merchant').value));
     button.hidden = !available;
     button.disabled = !available;
     if (!available) button.classList.remove('active');
@@ -840,6 +846,7 @@ const merchantInput = document.getElementById('merchant');
 const autocompleteList = document.getElementById('autocomplete-list');
 
 merchantInput.addEventListener('input', function() {
+  updatePaymentAvailability();
   const val = this.value.trim().toLowerCase();
   if (!val) { autocompleteList.classList.remove('visible'); return; }
   const matches = searchMerchants(val).slice(0, 8);
@@ -859,6 +866,7 @@ document.addEventListener('click', e => {
 
 function selectMerchant(name) {
   merchantInput.value = name;
+  updatePaymentAvailability();
   autocompleteList.classList.remove('visible');
 }
 
@@ -872,7 +880,7 @@ function calculate() {
   const country = document.getElementById('country').value;
   const channel = getToggleVal('channel-group') || 'online';
   const specifiedPayments = getMultiToggleVals('payment-group')
-    .filter(pm => isPaymentAvailableInCountry(pm, country)); // array, may be empty
+    .filter(pm => isPaymentAvailableInCountry(pm, country) && (pm !== 'pxpay' || isPXPayMerchant(merchant))); // array, may be empty
 
   if (!amount || amount <= 0) {
     showError('請輸入有效的消費金額');
