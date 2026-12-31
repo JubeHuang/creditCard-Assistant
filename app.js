@@ -208,6 +208,11 @@ function getAllMerchants(date = new Date()) {
     if (!card.merchant_groups || card.cube_expired) continue;
     for (const [group,merchants] of Object.entries(card.merchant_groups)) {
       if(group.startsWith('cube_base_')||group==='cube_never_reward'||group==='cube_insurance') continue;
+      if(card.card_id==='taishin_richart' && group.startsWith('chill_')) {
+        const day=taipeiBenefitDate(date);
+        if((group.endsWith('_2027') && (day<'2027-01-01'||day>'2027-03-31')) ||
+           (!group.endsWith('_2027') && day>'2026-12-31')) continue;
+      }
       for (const merchant of merchants) {
         const display = getMerchantDisplayName(merchant);
         if (!index.has(display)) index.set(display,new Map());
@@ -235,6 +240,13 @@ const PAYMENTS_BY_COUNTRY = {
 };
 function isPaymentAvailableInCountry(pm, country) {
   return (PAYMENTS_BY_COUNTRY[country] || ['apple_pay', 'physical_card']).includes(pm);
+}
+
+// Removed UI options must never appear in automatic recommendations. Keep the
+// explicitly selected bank-rule calculation available for internal verification.
+function isPaymentCalculableInCountry(pm, country) {
+  return isPaymentAvailableInCountry(pm, country) ||
+    (country === 'TW' && ['my_famipay', 'formosa_pay'].includes(pm));
 }
 
 function isPXPayMerchant(merchant) {
@@ -376,7 +388,7 @@ function calcRewardForCard(card, ctx, fxRate) {
   card=cardForBenefitDate(card,benefitDate);
   // Pre-filter payments by merchant restrictions
   const _allowedPayments = ctx.payments
-    ? ctx.payments.filter(pm => isPaymentAvailableInCountry(pm, ctx.country) && isPaymentAllowed(pm, ctx.merchant, card) && (pm !== 'jkopay' || isJKOPayInPeriod(card, benefitDate)))
+    ? ctx.payments.filter(pm => isPaymentCalculableInCountry(pm, ctx.country) && isPaymentAllowed(pm, ctx.merchant, card) && (pm !== 'jkopay' || isJKOPayInPeriod(card, benefitDate)))
     : null;
   if (ctx.payments && _allowedPayments.length === 0 && (ctx.merchant || ctx.payments.some(pm=>['allpay','pxpay','my_famipay','formosa_pay','jkopay'].includes(pm)))) {
     return {
@@ -423,6 +435,8 @@ function calcRewardForCard(card, ctx, fxRate) {
     if (isUBear && r.exclusive_group === 'ubear_online_bonus' && ctx.channel === 'offline' && !(_allowedPayments || []).some(pm=>['line_pay','jkopay','allpay','fullpay'].includes(pm))) return false;
     if (isRichart) {
       if (richartUnrewarded) return false;
+      if (r.rule_id === 'richart_linepay_coupon_2027' &&
+          (ctx.richartLinePayCouponQualified !== true || richartRetailExcluded)) return false;
       if (r.exclusive_group === 'richart_plan_bonus') {
         const id=r.rule_id;
         const pm=_allowedPayments || [];
@@ -430,6 +444,7 @@ function calcRewardForCard(card, ctx, fxRate) {
         if (richartRetailExcluded && (/全聯|大全聯/.test(ctx.merchant || '') || !pm.includes('taishin_pay') || amountTWD>3000)) return false;
         if (id==='richart_wanlv_foreign_currency_bonus_3pct' && !pm.some(p=>['physical_card','apple_pay','taishin_pay'].includes(p))) return false;
         if (id.startsWith('richart_chill_') && !pm.some(p=>['physical_card','apple_pay','taishin_pay','line_pay'].includes(p))) return false;
+        if (id.startsWith('richart_chill_') && id.endsWith('_2027') && ctx.channel === 'offline' && ctx.country !== 'TW') return false;
       }
     }
     if(card.cube_version){
@@ -508,7 +523,7 @@ function calcRewardForCard(card, ctx, fxRate) {
       }
     }
     if(card.cube_version) reward=Math.round(reward);
-    if(isUBear) reward=Math.floor(reward+1e-9);
+    if(isUBear || rule.rule_id === 'richart_linepay_coupon_2027') reward=Math.floor(reward+1e-9);
     totalRewardTWD += reward;
     ruleDetails.push({ rule, rewardTWD: reward });
   }
@@ -541,6 +556,11 @@ function calcRewardForCard(card, ctx, fxRate) {
     notes.push({type:'info',text:'每期指定消費可刷金額：永久信用額度＋NT$300,000；切換刷與保費共用，超額僅計合格一般消費0.3%。'});
     if(!richartLimitKnown) notes.push({type:'info',text:'未輸入當期已用額度，暫按完整指定消費額度估算。'});
     else notes.push({type:'info',text:'本期剩餘指定消費額度 NT$'+Math.max(0,ctx.richartCreditLimitTWD+300000-ctx.richartSpecifiedSpendTWD).toLocaleString('zh-TW')});
+  }
+  if(isRichart && benefitDate >= '2027-01-01' && benefitDate <= '2027-03-31' &&
+      ctx.country === 'TW' && ctx.currency === 'TWD' && (_allowedPayments || []).includes('line_pay') && !richartRetailExcluded && !richartUnrewarded) {
+    if(ctx.richartLinePayCouponQualified !== true) notes.push({type:'info',text:'LINE Pay 領券加碼0.7%未列入：須確認當月已領券、自扣及LINE個人化服務綁定。'});
+    else notes.push({type:'info',text:'LINE Pay 領券加碼每月300點，按尚有完整額度及次月15日前入帳估算。'});
   }
   if (esunExcluded) notes.push({ type: 'warning', text: '玉山一般消費排除項目：本筆不提供回饋。' });
   if (ubearBonusExcluded) notes.push({ type: 'info', text: 'U Bear 保費不列入網路消費加碼；基本回饋仍須符合一般消費定義。' });
@@ -769,7 +789,7 @@ function renderCardList() {
     }
 
     // Rule-level valid_until (only if different from card-level)
-    card.reward_rules.filter(r => r.valid_until && r.valid_until !== card.promo_until).forEach(r => {
+    card.reward_rules.filter(r => r.valid_until && r.valid_until !== card.promo_until && (!r.valid_from || r.valid_from <= taipeiBenefitDate(today))).forEach(r => {
       const expiry = new Date(r.valid_until);
       const daysLeft = Math.ceil((expiry - today) / (1000 * 60 * 60 * 24));
       if (daysLeft >= 0) promoDates.push({ date: r.valid_until, daysLeft, label: r.display_name || r.description?.split('（')[0] || '限時優惠' });
@@ -815,6 +835,14 @@ function updatePaymentAvailability() {
   koreaQualification.style.display = isKorea ? '' : 'none';
   koreaCheckbox.disabled = !isKorea;
   if (!isKorea) koreaCheckbox.checked = false;
+  const couponField = document.getElementById('richart-linepay-qualification');
+  const couponCheckbox = document.getElementById('richart-linepay-qualified');
+  const date = taipeiBenefitDate();
+  const showCoupon = country === 'TW' && date >= '2027-01-01' && date <= '2027-03-31';
+  couponField.hidden = !showCoupon;
+  couponField.style.display = showCoupon ? '' : 'none';
+  couponCheckbox.disabled = !showCoupon;
+  if (!showCoupon) couponCheckbox.checked = false;
   document.querySelectorAll('#payment-group .toggle').forEach(button => {
     const available = isPaymentAvailableInCountry(button.dataset.val, country) &&
       (button.dataset.val !== 'pxpay' || isPXPayMerchant(document.getElementById('merchant').value));
@@ -904,6 +932,7 @@ function calculate() {
   // Detailed exclusions/limits remain available to calcRewardForCard and its tests.
   const ctx = { amount, currency, country, channel, merchant, payments: specifiedPayments.length > 0 ? specifiedPayments : null,
     kumamonKoreaQualified: country === 'KR' && document.getElementById('kumamon-korea-qualified')?.checked === true,
+    richartLinePayCouponQualified: country === 'TW' && currency === 'TWD' && document.getElementById('richart-linepay-qualified')?.checked === true,
     cubePlan:'auto', cubeTransactionType:'unknown' };
   const amountTWD = currency === 'TWD' ? amount : amount * fxRate;
 

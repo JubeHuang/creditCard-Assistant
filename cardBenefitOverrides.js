@@ -47,7 +47,43 @@
       valid_from: "2027-01-01", valid_until: "2027-12-31",
       description: "合格國內一次付清保費加碼1%（含一般0.3%共1.3%；不含躉繳、投資型、彈性繳及0利率分期）"
     });
-    // LINE Pay/全盈+Pay常態2.3%；2026年底領券加碼與Chill不延長。
+    // 2027 Q1 Chill 2.0 uses a new merchant matrix; keep the 2026 lists and rules for historical dates.
+    const q1 = { valid_from: "2027-01-01", valid_until: "2027-03-31" };
+    r.merchant_groups.chill_10pct_2027 = [
+      "詹記麻辣火鍋","詹記","萬客什鍋","海底撈","屋馬燒肉","屋馬","茶六燒肉堂","茶六",
+      "新村站著吃","燒肉政宗","碳佐麻里","雞湯大叔","gonna共樂遊","gonna","BRUN","不然",
+      "The Antipodean","貳樓","樂子 the Diner","樂子","Fake Sober","Draft Land","臺虎精釀","ABV",
+      "Bar TCRC","Bar Home","Phowa","MOONROCK","台灣代駕","Motodomo","愛車管家",
+      "50嵐","得正","五桐號","龜記","UG TEA","叮哥茶飲","叮哥","可不可熟成茶行",
+      "一沐日","大茗本位製茶堂","青山-青茶專業製作","季緣","路易莎咖啡","LOUISA COFFEE",
+      "CAFE!N","%Arabica","COMPOSE COFFEE","万茶川","平安京茶事","Aki Matcha Bar","Orii Matcha",
+      "Naka Matcha","壽司郎","藏壽司","起家雞","bb.q CHICKEN","橋村炸雞","The Slice Shop"
+    ];
+    r.merchant_groups.chill_5pct_2027 = [
+      "WEVERSE","K-MONSTAR","微樂客","五大唱片","仙女樹","FANME","NOL","巴哈姆特","BOOK WALKER",
+      "Animate","樂天KOBO","Readmoo讀墨","Readmoo","Netflix","Disney+","愛爾達",
+      "寵物公園","魚中魚水族","東森寵物雲","汪喵星球","怪獸部落","寵物好事","寵物樂園",
+      "好好生醫","POPCARE好在乎","POPCARE","營養師輕食","VITABOX","MYPROTEIN","UrMart",
+      "Anytime Fitness","健身工廠","World Gym","超核心 Hypercore","超核心","KX PILATES",
+      "虎鐵健身","虎鐵","X 器械皮拉提斯","17FIT","Adidas","New Balance","Nike","lululemon",
+      "Pinkoi","HAY","瑪黑家居","眠豆腐","UR LIVING"
+    ];
+    r.merchant_groups.chill_3_3pct_2027 = ["DJI","Insta360","蝦皮","酷澎","Uber Eats"];
+    for (const [group, rate, total] of [["chill_10pct",0.097,10],["chill_5pct",0.047,5],["chill_3_3pct",0.03,3.3]]) {
+      r.reward_rules.push({
+        rule_id: "richart_chill_"+group.slice(6)+"_2027", scope: { requires_plan_switch: true, plan: "chill_shua", merchant_group: group+"_2027" },
+        rate, cap:null, stackable:true, priority:4, requires:{user_level:"level2",autopay_enabled:true},
+        exclusive_group:"richart_plan_bonus", ...q1, display_name:"Chill刷指定通路加碼",
+        description:"Chill刷 2.0 指定通路加碼（合計最高 "+total+"%；須切換方案及符合官網／指定門市交易條件）"
+      });
+    }
+    // Coupon is a separate capped promotion. Do not assume the user has claimed it.
+    r.reward_rules.push({
+      rule_id:"richart_linepay_coupon_2027", scope:{country:"TW",currency:"TWD",payment_method:"line_pay"},
+      rate:0.007, cap:{period:"calendar_month",max_reward_twd:300}, stackable:true, priority:2,
+      requires:{autopay_enabled:true}, ...q1, display_name:"LINE Pay 領券加碼",
+      description:"LINE Pay 領券 +0.7%（每月上限300點；須領券、自扣、LINE個人化服務綁定；次月15日前入帳）"
+    });
   }
 })();
 
