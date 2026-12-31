@@ -284,7 +284,7 @@
     "status": "partial",
     "tested_commit": "8ae62b91df33cf10b99de1411fc160ce9e79f63c",
     "run_url": "https://github.com/JubeHuang/creditCard-Assistant/actions/runs/50007093401",
-    "note": "2026-12-31 本機 36/38 通過；既有兩個 main 支付/CUBE 失敗仍存在，新增 Richart 測試皆通過；非完整資料查核。"
+    "note": "2026-12-31 本機全套 39/39 通過，含 Richart 新增案例、原支付選項及 CUBE 例外的回歸修復；完整資料查核及獨立覆核仍未完成。"
   },
   "reviewed_on": "",
   "no_images_reason": "",

@@ -83,10 +83,11 @@ test('page initializes and calculates without a holiday input', () => {
 
 test('country changes show exactly the requested payments and clear hidden selections', () => {
   const expected = {
-    TW: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay', 'fullpay', 'allpay', 'pxpay', 'my_famipay', 'formosa_pay', 'jkopay'],
+    TW: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay', 'fullpay', 'allpay', 'jkopay'],
     JP: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay_plus', 'paypay'],
     KR: ['line_pay', 'apple_pay', 'physical_card', 'taishin_pay_plus'],
   };
+  elements.merchant.value = '';
   for (const country of ['TW', 'JP', 'KR', 'US', 'EU', 'TH', 'SG', 'OTHER', 'TW']) {
     paymentButtons.forEach(b => b.classList.add('active'));
     elements.country.value = country;
@@ -516,4 +517,24 @@ test('Richart Q1 coupon is opt-in in the actual calculate UI', () => {
     assert.equal(elements['richart-linepay-qualified'].checked,false);
     assert.equal(elements['richart-linepay-qualified'].disabled,true);
   } finally { context.Date=oldDate; }
+});
+
+
+test('unused payments remain hidden, PX Pay only appears at eligible supermarkets', () => {
+  assert.doesNotMatch(html,/data-val="(?:my_famipay|formosa_pay)"/);
+  elements.country.value='TW';
+  for (const merchant of ['全聯','全聯福利中心','大全聯','餐廳','全家','']) {
+    elements.merchant.value=merchant;
+    run('updatePaymentAvailability()');
+    const px=paymentButtons.find(b=>b.dataset.val==='pxpay');
+    assert.equal(px.hidden,!['全聯','全聯福利中心','大全聯'].includes(merchant),merchant);
+  }
+  for (const merchant of ['全家','台塑石油加油站','全聯','餐廳']) {
+    const result=run(`calcWithBestPayment(CARDS.find(c=>c.card_id==='cathay_cube'),{
+      amount:1000,currency:'TWD',country:'TW',channel:'offline',merchant:${JSON.stringify(merchant)},
+      benefitDate:'2027-03-01',payments:null
+    },1)`);
+    assert.ok(!['my_famipay','formosa_pay'].includes(result.suggestedPayment),merchant);
+  }
+  assert.equal(cubeQuote('全家','2027-03-01',{country:'JP',channel:'offline',payments:['my_famipay']}).paymentIneligible,true);
 });

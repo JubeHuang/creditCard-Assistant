@@ -5,3 +5,5 @@
 - 影像：2026-12-31 目視主頁 Chill 10 個分類圖（COCKTAIL.png、tapioca.png、dining.png、fandom2.png、movie.png、pet.png、camera.png、vitamin.png、EXERCISE.png、shopping.png），皆為無文字的裝飾分類圖；另檢視主頁喇叭圖（3-1_B_20190808.png）及領券頁 4 個社群圖示，無額外權益文字。全頁 SVG、背景、其他活動圖卡尚未完整清查。
 - 測試：條款推導的日期邊界、Pinkoi/KX、商家變動、LINE Pay 未領/已領、幣別、超商及全盈排除、每月上限、逐筆取整、同一單筆 Chill 搭配券、實際 calculate UI。維持 userProfile.js 不變，不修改其他卡。
 - 2026-12-31 本機全套測試：36 通過，2 失敗（原 main 已有的支付選項與 CUBE My FamiPay 回歸）；Richart 新增測試全部通過。獨立覆核及完整資料查核仍未完成，本分支不可合併或部署。
+
+- 後續同日修復 main 原有兩項失敗：UI 與自動推薦不顯示 My FamiPay／台塑Pay，PX Pay 只在全聯等指定商家出現；內部直接計算仍保留已核實的 CUBE 規則及正反例，避免 UI 移除改變銀行權益。最新本機全套 39/39 通過。完整資料查核仍為 partial。

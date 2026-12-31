@@ -242,6 +242,13 @@ function isPaymentAvailableInCountry(pm, country) {
   return (PAYMENTS_BY_COUNTRY[country] || ['apple_pay', 'physical_card']).includes(pm);
 }
 
+// Removed UI options must never appear in automatic recommendations. Keep the
+// explicitly selected bank-rule calculation available for internal verification.
+function isPaymentCalculableInCountry(pm, country) {
+  return isPaymentAvailableInCountry(pm, country) ||
+    (country === 'TW' && ['my_famipay', 'formosa_pay'].includes(pm));
+}
+
 function isPXPayMerchant(merchant) {
   return ['全聯','全聯福利中心','大全聯'].includes((merchant || '').trim());
 }
@@ -381,7 +388,7 @@ function calcRewardForCard(card, ctx, fxRate) {
   card=cardForBenefitDate(card,benefitDate);
   // Pre-filter payments by merchant restrictions
   const _allowedPayments = ctx.payments
-    ? ctx.payments.filter(pm => isPaymentAvailableInCountry(pm, ctx.country) && isPaymentAllowed(pm, ctx.merchant, card) && (pm !== 'jkopay' || isJKOPayInPeriod(card, benefitDate)))
+    ? ctx.payments.filter(pm => isPaymentCalculableInCountry(pm, ctx.country) && isPaymentAllowed(pm, ctx.merchant, card) && (pm !== 'jkopay' || isJKOPayInPeriod(card, benefitDate)))
     : null;
   if (ctx.payments && _allowedPayments.length === 0 && (ctx.merchant || ctx.payments.some(pm=>['allpay','pxpay','my_famipay','formosa_pay','jkopay'].includes(pm)))) {
     return {
