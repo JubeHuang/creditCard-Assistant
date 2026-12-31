@@ -494,3 +494,26 @@ test('merchant aliases keep bank restrictions and distinct services',()=>{
   assert.equal(cubeQuote('LOPIA','2027-01-15',{country:'JP',channel:'online'}).ruleDetails.some(d=>d.rule.cube_specified),false);
   for(const [a,b] of [['Uber','Uber Eats'],['NOL','NOL World'],['NET','Netflix'],['LaLaport','LaLaport南港'],['全聯','大全聯'],['ATT','ATT 4 FUN']]) assert.equal(run("merchantMatches("+JSON.stringify(a)+","+JSON.stringify(b)+")"),false,a);
 });
+
+
+test('Richart Q1 coupon is opt-in in the actual calculate UI', () => {
+  const oldDate = context.Date;
+  try {
+    context.Date = class extends Date { constructor(...args) { super(...(args.length ? args : ['2027-01-05T10:00:00+08:00'])); } };
+    elements.country.value='TW'; elements.currency.value='TWD'; elements.amount.value='1000'; elements.merchant.value='餐廳';
+    run('updatePaymentAvailability()');
+    assert.equal(elements['richart-linepay-qualification'].hidden,false);
+    paymentButtons.forEach(b=>b.classList.remove('active'));
+    paymentButtons.find(b=>b.dataset.val==='line_pay').classList.add('active');
+    elements['richart-linepay-qualified'].checked=false;
+    run('calculate()');
+    const before=elements.results.innerHTML;
+    elements['richart-linepay-qualified'].checked=true;
+    run('calculate()');
+    assert.notEqual(elements.results.innerHTML,before);
+    assert.match(elements.results.innerHTML,/領券/);
+    elements.country.value='JP';run('updatePaymentAvailability()');
+    assert.equal(elements['richart-linepay-qualified'].checked,false);
+    assert.equal(elements['richart-linepay-qualified'].disabled,true);
+  } finally { context.Date=oldDate; }
+});

@@ -5,7 +5,7 @@
     "from": "2027-01-01",
     "until": "2027-12-31"
   },
-  "checked_on": "2026-12-17",
+  "checked_on": "2026-12-31",
   "status": "partial",
   "reviewer": "未完成",
   "sources": [
@@ -15,7 +15,7 @@
       "section": "切換刷、回饋計算及各方案注意事項",
       "status": "partial",
       "retrieval": "已閱官方網頁可見文字；尚非完整圖文查核",
-      "archive": "docs/benefit-audits/evidence/taishin_richart-2026-12-17-visible-text.md"
+      "archive": "docs/benefit-audits/evidence/taishin_richart-2026-12-31-q1.md"
     },
     {
       "id": "2027",
@@ -32,6 +32,14 @@
       "status": "partial",
       "retrieval": "已閱官方網頁可見文字；尚非完整圖文查核",
       "archive": "docs/benefit-audits/evidence/taishin_richart-2026-12-17-visible-text.md"
+    },
+    {
+      "id": "coupon2027",
+      "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/77509a62-84c5-11f0-b432-0050568c09e3",
+      "section": "領券加碼、注意事項 1–3",
+      "status": "partial",
+      "retrieval": "可見文字已查核，完整圖文仍未核完",
+      "archive": "docs/benefit-audits/evidence/taishin_richart-2026-12-31-q1.md"
     }
   ],
   "images": [
@@ -44,6 +52,96 @@
       "classification": "decorative",
       "evidence": "docs/benefit-audits/evidence/taishin_richart-2026-12-17-visible-text.md",
       "review_notes": "已檢視，為雞尾酒圖示，無文字或權益資訊；本紀錄僅涵蓋該圖。"
+    },
+    {
+      "name": "tapioca.png",
+      "url": "https://web.taishinbank.com.tw/TSB/export/sites/TSB/images/creditcard/tapioca.png",
+      "section": "Chill 2.0 分類",
+      "status": "complete",
+      "retrieval": "2026-12-31 實際呈現並目視",
+      "classification": "decorative",
+      "evidence": "docs/benefit-audits/evidence/taishin_richart-2026-12-31-q1.md",
+      "review_notes": "裝飾分類圖，未含額外權益文字。"
+    },
+    {
+      "name": "dining.png",
+      "url": "https://web.taishinbank.com.tw/TSB/export/sites/TSB/images/creditcard/dining.png",
+      "section": "Chill 2.0 分類",
+      "status": "complete",
+      "retrieval": "2026-12-31 實際呈現並目視",
+      "classification": "decorative",
+      "evidence": "docs/benefit-audits/evidence/taishin_richart-2026-12-31-q1.md",
+      "review_notes": "裝飾分類圖，未含額外權益文字。"
+    },
+    {
+      "name": "fandom2.png",
+      "url": "https://web.taishinbank.com.tw/TSB/export/sites/TSB/images/creditcard/fandom2.png",
+      "section": "Chill 2.0 分類",
+      "status": "complete",
+      "retrieval": "2026-12-31 實際呈現並目視",
+      "classification": "decorative",
+      "evidence": "docs/benefit-audits/evidence/taishin_richart-2026-12-31-q1.md",
+      "review_notes": "裝飾分類圖，未含額外權益文字。"
+    },
+    {
+      "name": "movie.png",
+      "url": "https://web.taishinbank.com.tw/TSB/export/sites/TSB/images/creditcard/movie.png",
+      "section": "Chill 2.0 分類",
+      "status": "complete",
+      "retrieval": "2026-12-31 實際呈現並目視",
+      "classification": "decorative",
+      "evidence": "docs/benefit-audits/evidence/taishin_richart-2026-12-31-q1.md",
+      "review_notes": "裝飾分類圖，未含額外權益文字。"
+    },
+    {
+      "name": "pet.png",
+      "url": "https://web.taishinbank.com.tw/TSB/export/sites/TSB/images/creditcard/pet.png",
+      "section": "Chill 2.0 分類",
+      "status": "complete",
+      "retrieval": "2026-12-31 實際呈現並目視",
+      "classification": "decorative",
+      "evidence": "docs/benefit-audits/evidence/taishin_richart-2026-12-31-q1.md",
+      "review_notes": "裝飾分類圖，未含額外權益文字。"
+    },
+    {
+      "name": "camera.png",
+      "url": "https://web.taishinbank.com.tw/TSB/export/sites/TSB/images/creditcard/camera.png",
+      "section": "Chill 2.0 分類",
+      "status": "complete",
+      "retrieval": "2026-12-31 實際呈現並目視",
+      "classification": "decorative",
+      "evidence": "docs/benefit-audits/evidence/taishin_richart-2026-12-31-q1.md",
+      "review_notes": "裝飾分類圖，未含額外權益文字。"
+    },
+    {
+      "name": "vitamin.png",
+      "url": "https://web.taishinbank.com.tw/TSB/export/sites/TSB/images/creditcard/vitamin.png",
+      "section": "Chill 2.0 分類",
+      "status": "complete",
+      "retrieval": "2026-12-31 實際呈現並目視",
+      "classification": "decorative",
+      "evidence": "docs/benefit-audits/evidence/taishin_richart-2026-12-31-q1.md",
+      "review_notes": "裝飾分類圖，未含額外權益文字。"
+    },
+    {
+      "name": "EXERCISE.png",
+      "url": "https://web.taishinbank.com.tw/TSB/export/sites/TSB/images/creditcard/EXERCISE.png",
+      "section": "Chill 2.0 分類",
+      "status": "complete",
+      "retrieval": "2026-12-31 實際呈現並目視",
+      "classification": "decorative",
+      "evidence": "docs/benefit-audits/evidence/taishin_richart-2026-12-31-q1.md",
+      "review_notes": "裝飾分類圖，未含額外權益文字。"
+    },
+    {
+      "name": "shopping.png",
+      "url": "https://web.taishinbank.com.tw/TSB/export/sites/TSB/images/creditcard/shopping.png",
+      "section": "Chill 2.0 分類",
+      "status": "complete",
+      "retrieval": "2026-12-31 實際呈現並目視",
+      "classification": "decorative",
+      "evidence": "docs/benefit-audits/evidence/taishin_richart-2026-12-31-q1.md",
+      "review_notes": "裝飾分類圖，未含額外權益文字。"
     }
   ],
   "image_inventory_complete": false,
@@ -90,10 +188,28 @@
       "id": "period",
       "source": "2027",
       "section": "2027七大刷",
-      "summary": "常態七大方案及Chill到期。",
+      "summary": "常態七大方案維持；2027 Q1 Chill 新清單及日期，舊版保留。",
       "code": "cardBenefitOverrides.js",
-      "test": "Richart Chill 2026; Richart Chill expired",
-      "status": "complete"
+      "test": "Richart Chill 2026; Richart Chill 2027 continued; Richart Pinkoi expired",
+      "status": "partial"
+    },
+    {
+      "id": "chill2027",
+      "source": "main",
+      "section": "Chill 2.0 及三、1(4)",
+      "summary": "三層新特店清單及 2027 Q1 有效日期。Pinkoi、KX 5%；舊特店不無條件延用。",
+      "code": "cardBenefitOverrides.js; app.js",
+      "test": "Richart Pinkoi first day; Richart KX last day; Richart new merchant; Richart removed merchant",
+      "status": "partial"
+    },
+    {
+      "id": "coupon2027",
+      "source": "coupon2027",
+      "section": "領券活動及注意事項 1–3",
+      "summary": "合格 LINE Pay 獨立 +0.7%，上限300點，須確認領券、自扣、LINE綁定；保留單筆完整額度假設。",
+      "code": "cardBenefitOverrides.js; app.js; index.html",
+      "test": "Richart coupon claimed; Richart coupon cap; Richart coupon floor; Richart Q1 coupon is opt-in in the actual calculate UI",
+      "status": "partial"
     }
   ],
   "open_issues": [
@@ -136,6 +252,14 @@
       "code": "app.js / cards.js / cardBenefitOverrides.js",
       "status": "open",
       "resolution": ""
+    },
+    {
+      "id": "coupon",
+      "section": "領券活動",
+      "detail": "領券實際狀態由使用者勾選；入帳期限、完整排除及剩餘額度尚無逐筆帳務追蹤，完整圖文、獨立覆核待完成。",
+      "code": "app.js",
+      "status": "open",
+      "resolution": ""
     }
   ],
   "official_examples": [
@@ -160,7 +284,7 @@
     "status": "partial",
     "tested_commit": "8ae62b91df33cf10b99de1411fc160ce9e79f63c",
     "run_url": "https://github.com/JubeHuang/creditCard-Assistant/actions/runs/50007093401",
-    "note": "已執行本次程式回歸與新增案例；GitHub CI 尚待確認；不是完整資料查核。"
+    "note": "2026-12-31 本機 36/38 通過；既有兩個 main 支付/CUBE 失敗仍存在，新增 Richart 測試皆通過；非完整資料查核。"
   },
   "reviewed_on": "",
   "no_images_reason": "",
